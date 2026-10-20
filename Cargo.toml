@@ -1,0 +1,34 @@
+[package]
+name = "jev-gen-detect"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "AI-generated image detection with TypeSafe Jev Image + Jev Box"
+
+[dependencies]
+anyhow = "1"
+thiserror = "2"
+clap = { version = "4", features = ["derive", "env"] }
+tokio = { version = "1", features = ["full"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+toml = "0.8"
+dotenvy = "0.15"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+base64 = "0.22"
+regex = "1"
+rand = "0.8"
+rand_chacha = "0.3"
+chrono = { version = "0.4", features = ["serde"] }
+futures = "0.3"
+axum = { version = "0.8", features = ["multipart"] }
+parquet = { version = "60", default-features = false, features = ["arrow", "snap", "zstd", "lz4", "flate2", "flate2-zlib-rs"] }
+arrow-array = "60"
+arrow-schema = "60"
+arrow-cast = "60"
+
+[dev-dependencies]
+wiremock = "0.6"
+tempfile = "3"
+tower = { version = "0.5", features = ["util"] }
