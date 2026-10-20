@@ -2390,6 +2390,12 @@ Run: `~/.cargo/bin/cargo run -q -- fetch --dataset openimages-inpainted --per-cl
 `python3 -c "import json;[print(r['width'],r['height'],r['fields']['original_size']) for r in map(json.loads,open('data/openimages-inpainted/manifest.jsonl'))]"`
 Expected: `width height` match `original_size` (same values, or the same aspect ratio). If they don't (for example `image_aft` is a crop), switch `image_column` to an image whose size matches `original_size`, or switch the box truth to `bbox_crop_aft` with `crop_aft_size` in `config/datasets.toml`. Then rerun with `--overwrite`.
 
+- [ ] **Step 13b: Live check: CommunityForensics generator names → Mode 2 classes**
+
+Run: `~/.cargo/bin/cargo run -q -- fetch --dataset community-forensics --per-class 2 --max-shards 40`, then
+`python3 -c "import json,collections;c=collections.Counter((r['fields'].get('model_name'),r['fields'].get('architecture'),r['mode2']) for r in map(json.loads,open('data/community-forensics/manifest.jsonl')) if r['fields'].get('label')=='1');[print(*k,n) for k,n in sorted(c.items())]"`
+Expected: one line per (model_name, architecture, mode2 class). Check each mapping by hand. Most CF generators are community Stable Diffusion fine-tunes with arbitrary names, so any SD-derived model that falls into `other_diffusion` needs a fix. Use the `architecture` field if it marks SD-family models (for example "LDM"/"SD"), or add explicit `model_name` patterns, to the `mode2` rules in `config/datasets.toml`. Do this before the `stable_diffusion` rule's fallthrough applies. Then rerun the fetch with `--overwrite` and add the corrected mapping as a case in `community_forensics_labels_and_nsfw_exclusion`.
+
 - [ ] **Step 14: Commit**
 
 ```bash
