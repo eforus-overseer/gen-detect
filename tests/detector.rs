@@ -138,18 +138,44 @@ fn missing_verdict_is_a_shape_error() {
 #[tokio::test]
 async fn detect_end_to_end_against_mock() {
     let server = MockServer::start().await;
+    // Box sits inside the content band so un-padding produces non-trivial coordinates.
+    let mock_body = json!({
+        "model": "typesafe/jev-1.14-20261001",
+        "answers": {
+            "verdict": {"type": "choice", "choice": "generated", "confidence": 0.6,
+                        "probabilities": {"generated": 0.8, "authentic": 0.2}},
+            "artifact": {"type": "box",
+                         "box": {"top": 0.5, "bottom": 0.7, "left": 0.2, "right": 0.8},
+                         "confidence": 0.9}
+        },
+        "usage": {"input_tokens": 1, "cost": 0.0002}
+    });
     Mock::given(method("POST"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(decision("generated").raw))
+        .respond_with(ResponseTemplate::new(200).set_body_json(mock_body))
         .mount(&server)
         .await;
     let det = Detector::new(
         JevClient::new(server.uri(), "k", "~typesafe/jev-latest"),
         modes(),
     );
-    let (d, raw) = det
-        .detect(&prepare(&png(300, 300)).unwrap(), Mode::Binary)
-        .await
-        .unwrap();
+    // 4000×100 → target (1568, 39) → canvas (1568, 256); content is centred in the padding.
+    let img = prepare(&png(4000, 100)).unwrap();
+    assert!(
+        !img.passthrough,
+        "image should be padded, not passed through"
+    );
+    let (d, raw) = det.detect(&img, Mode::Binary).await.unwrap();
     assert_eq!(d.verdict, "generated");
     assert_eq!(raw["model"], "typesafe/jev-1.14-20261001");
+    // Verify box un-padding: left/right are unchanged (no horizontal padding); top is lifted
+    // out of the gray band and is therefore > 0; bottom clamps to 1.0.
+    let b = d.artifact_box.unwrap();
+    assert!((b.left - 0.2).abs() < 1e-9, "left = {}", b.left);
+    assert!((b.right - 0.8).abs() < 1e-9, "right = {}", b.right);
+    assert!(
+        b.top > 0.0,
+        "top should be un-padded above zero, got {}",
+        b.top
+    );
+    assert!((b.bottom - 1.0).abs() < 1e-9, "bottom = {}", b.bottom);
 }
