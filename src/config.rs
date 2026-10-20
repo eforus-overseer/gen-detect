@@ -1,15 +1,17 @@
 use anyhow::{bail, Context, Result};
+use regex::Regex;
 use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
 use std::path::Path;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, clap::ValueEnum)]
 #[serde(rename_all = "lowercase")]
 pub enum Mode {
     /// Mode 1: generated vs authentic
-    #[value(name = "1")]
+    #[value(name = "1", alias = "binary")]
     Binary,
     /// Mode 2: generator attribution
-    #[value(name = "2")]
+    #[value(name = "2", alias = "generator")]
     Generator,
 }
 
@@ -31,12 +33,14 @@ impl Mode {
 }
 
 #[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct ModeOption {
     pub name: String,
     pub description: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct ModeConfig {
     pub title: String,
     pub instructions: String,
@@ -52,6 +56,7 @@ impl ModeConfig {
 }
 
 #[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct ModesFile {
     pub state_caption: String,
     pub box_instructions: String,
@@ -68,9 +73,31 @@ impl ModesFile {
 
     pub fn parse(text: &str) -> Result<Self> {
         let m: ModesFile = toml::from_str(text)?;
+        if m.state_caption.trim().is_empty() {
+            bail!("state_caption is empty");
+        }
+        if m.box_instructions.trim().is_empty() {
+            bail!("box_instructions is empty");
+        }
+        let name_re = Regex::new(r"^[a-z0-9_]+$").expect("static regex");
         for (label, mode) in [("mode1", &m.mode1), ("mode2", &m.mode2)] {
-            if mode.options.is_empty() {
-                bail!("{label} has no options");
+            if mode.instructions.trim().is_empty() {
+                bail!("{label}.instructions is empty");
+            }
+            if mode.options.len() < 2 {
+                bail!("{label} needs at least 2 options");
+            }
+            let mut seen = HashSet::new();
+            for o in &mode.options {
+                if !name_re.is_match(&o.name) {
+                    bail!("{label} option name `{}` must match ^[a-z0-9_]+$", o.name);
+                }
+                if !seen.insert(o.name.as_str()) {
+                    bail!("{label} has duplicate option name `{}`", o.name);
+                }
+                if o.description.trim().is_empty() {
+                    bail!("{label} option `{}` has an empty description", o.name);
+                }
             }
             if !mode.options.iter().any(|o| o.name == mode.negative) {
                 bail!(
@@ -91,11 +118,21 @@ impl ModesFile {
 }
 
 /// Runtime settings from the environment (`.env` is loaded by main).
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct Settings {
     pub api_key: String,
     pub model: String,
     pub base_url: String,
+}
+
+impl std::fmt::Debug for Settings {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Settings")
+            .field("api_key", &"<redacted>")
+            .field("model", &self.model)
+            .field("base_url", &self.base_url)
+            .finish()
+    }
 }
 
 impl Settings {
@@ -107,11 +144,12 @@ impl Settings {
         let env_or = |k: &str, d: &str| {
             std::env::var(k)
                 .ok()
-                .filter(|v| !v.trim().is_empty())
+                .map(|v| v.trim().to_string())
+                .filter(|v| !v.is_empty())
                 .unwrap_or_else(|| d.to_string())
         };
         Ok(Settings {
-            api_key,
+            api_key: api_key.trim().to_string(),
             model: env_or("JEV_MODEL", crate::jev::DEFAULT_MODEL),
             base_url: env_or("OPENROUTER_BASE_URL", crate::jev::DEFAULT_BASE_URL),
         })
