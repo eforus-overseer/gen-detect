@@ -4,9 +4,10 @@
 
 use crate::boxes::Rect;
 use base64::Engine;
+use image::codecs::png::PngDecoder;
 use image::imageops::FilterType;
 use image::metadata::Orientation;
-use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader, RgbImage};
+use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader, Limits, Rgb, RgbImage};
 use std::io::Cursor;
 
 pub const MIN_SIDE: u32 = 256;
@@ -14,6 +15,10 @@ pub const MAX_SIDE: u32 = 1568;
 pub const MIN_PIXELS: u64 = 78_400;
 pub const MAX_PIXELS: u64 = 2_458_624;
 pub const MAX_BYTES: usize = 16 * 1024 * 1024;
+/// Decoder allocation cap, so a hostile or huge input fails fast instead of eating gigabytes.
+pub const MAX_DECODE_ALLOC: u64 = 256 * 1024 * 1024;
+/// Matte and padding colour: neutral gray is less of an out-of-distribution cue than black bars.
+pub const PAD_GRAY: u8 = 128;
 
 #[derive(Debug, thiserror::Error)]
 pub enum PrepError {
@@ -64,7 +69,13 @@ pub fn target_size(w: u32, h: u32) -> (u32, u32) {
     } else {
         1.0
     };
-    let round = |v: f64| if s > 1.0 { (v - 1e-6).ceil() } else { v.round() };
+    let round = |v: f64| {
+        if s > 1.0 {
+            (v - 1e-6).ceil()
+        } else {
+            v.round()
+        }
+    };
     (
         (round(wf * s) as u32).clamp(1, MAX_SIDE),
         (round(hf * s) as u32).clamp(1, MAX_SIDE),
@@ -84,9 +95,21 @@ pub fn canvas_size(w: u32, h: u32) -> (u32, u32) {
     (cw, ch)
 }
 
-fn is_apng(bytes: &[u8]) -> bool {
-    let end = bytes.windows(4).position(|w| w == b"IDAT").unwrap_or(bytes.len());
-    bytes[..end].windows(4).any(|w| w == b"acTL")
+fn decode_limits() -> Limits {
+    let mut limits = Limits::default();
+    limits.max_alloc = Some(MAX_DECODE_ALLOC);
+    limits
+}
+
+/// Composite straight alpha onto a solid PAD_GRAY matte: out = a*c + (1-a)*PAD_GRAY.
+fn flatten_alpha(img: &DynamicImage) -> RgbImage {
+    let rgba = img.to_rgba8();
+    RgbImage::from_fn(rgba.width(), rgba.height(), |x, y| {
+        let p = rgba.get_pixel(x, y).0;
+        let a = p[3] as f32 / 255.0;
+        let mix = |c: u8| (a * c as f32 + (1.0 - a) * PAD_GRAY as f32).round() as u8;
+        Rgb([mix(p[0]), mix(p[1]), mix(p[2])])
+    })
 }
 
 fn decode_err(e: impl std::fmt::Display) -> PrepError {
@@ -95,12 +118,17 @@ fn decode_err(e: impl std::fmt::Display) -> PrepError {
 
 pub fn prepare(bytes: &[u8]) -> Result<PreparedImage, PrepError> {
     let format = image::guess_format(bytes).map_err(decode_err)?;
-    if format == ImageFormat::Png && is_apng(bytes) {
-        return Err(PrepError::Animated);
+    if format == ImageFormat::Png {
+        // Parsed chunk info, not a byte scan: text chunks may legitimately contain "acTL"/"IDAT".
+        let png =
+            PngDecoder::with_limits(Cursor::new(bytes), decode_limits()).map_err(decode_err)?;
+        if png.is_apng().map_err(decode_err)? {
+            return Err(PrepError::Animated);
+        }
     }
-    let mut decoder = ImageReader::with_format(Cursor::new(bytes), format)
-        .into_decoder()
-        .map_err(decode_err)?;
+    let mut reader = ImageReader::with_format(Cursor::new(bytes), format);
+    reader.limits(decode_limits());
+    let mut decoder = reader.into_decoder().map_err(decode_err)?;
     let orientation = decoder.orientation().unwrap_or(Orientation::NoTransforms);
     let mut img = DynamicImage::from_decoder(decoder).map_err(decode_err)?;
     let (w, h) = (img.width(), img.height());
@@ -124,6 +152,9 @@ pub fn prepare(bytes: &[u8]) -> Result<PreparedImage, PrepError> {
     }
 
     img.apply_orientation(orientation); // Jev ignores EXIF, so bake it in
+    if img.color().has_alpha() {
+        img = DynamicImage::ImageRgb8(flatten_alpha(&img)); // full-res, before resampling
+    }
     let (w, h) = (img.width(), img.height());
     let (tw, th) = target_size(w, h);
     let resized = if (tw, th) == (w, h) {
@@ -133,7 +164,8 @@ pub fn prepare(bytes: &[u8]) -> Result<PreparedImage, PrepError> {
     };
     let (cw, ch) = canvas_size(tw, th);
     let (ox, oy) = ((cw - tw) / 2, (ch - th) / 2);
-    let mut canvas = RgbImage::new(cw, ch);
+    // Neutral gray is less of an out-of-distribution cue than black bars.
+    let mut canvas = RgbImage::from_pixel(cw, ch, Rgb([PAD_GRAY; 3]));
     image::imageops::overlay(&mut canvas, &resized, ox as i64, oy as i64);
 
     let mut out = Vec::new();
@@ -149,5 +181,12 @@ pub fn prepare(bytes: &[u8]) -> Result<PreparedImage, PrepError> {
         top: oy as f64 / ch as f64,
         bottom: (oy + th) as f64 / ch as f64,
     };
-    Ok(PreparedImage { bytes: out, mime: "image/png", width: cw, height: ch, content, passthrough: false })
+    Ok(PreparedImage {
+        bytes: out,
+        mime: "image/png",
+        width: cw,
+        height: ch,
+        content,
+        passthrough: false,
+    })
 }

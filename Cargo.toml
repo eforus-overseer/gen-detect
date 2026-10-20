@@ -29,6 +29,10 @@ arrow-schema = "60"
 arrow-cast = "60"
 
 [dev-dependencies]
+png = "0.18"
 wiremock = "0.6"
 tempfile = "3"
 tower = { version = "0.5", features = ["util"] }
+
+[profile.dev.package."*"]
+opt-level = 3

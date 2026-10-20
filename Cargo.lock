@@ -1106,6 +1106,7 @@ dependencies = [
  "futures",
  "image",
  "parquet",
+ "png",
  "rand 0.8.8",
  "rand_chacha",
  "regex",

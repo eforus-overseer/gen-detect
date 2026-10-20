@@ -1,4 +1,4 @@
-use image::{ImageFormat, Rgb, RgbImage};
+use image::{ImageFormat, Rgb, RgbImage, Rgba, RgbaImage};
 use jev_gen_detect::boxes::Rect;
 use jev_gen_detect::image_prep::{canvas_size, prepare, target_size, PrepError};
 use std::io::Cursor;
@@ -26,7 +26,9 @@ fn in_bounds_jpeg_is_passed_through_untouched() {
     let bytes = encode(640, 480, ImageFormat::Jpeg);
     let p = prepare(&bytes).unwrap();
     assert!(p.passthrough);
+    assert_eq!(p.bytes, bytes);
     assert_eq!(p.mime, "image/jpeg");
+    assert_eq!((p.width, p.height), (640, 480));
 }
 
 #[test]
@@ -64,7 +66,10 @@ fn webp_is_converted_to_png() {
 
 #[test]
 fn garbage_is_rejected() {
-    assert!(matches!(prepare(b"definitely not an image"), Err(PrepError::Decode(_))));
+    assert!(matches!(
+        prepare(b"definitely not an image"),
+        Err(PrepError::Decode(_))
+    ));
 }
 
 #[test]
@@ -81,4 +86,81 @@ fn target_and_canvas_sizes() {
 fn data_url_has_mime_prefix() {
     let p = prepare(&encode(300, 300, ImageFormat::Png)).unwrap();
     assert!(p.data_url().starts_with("data:image/png;base64,iVBOR"));
+}
+
+#[test]
+fn square_256_is_upscaled_not_passed_through() {
+    // 256x256 = 65,536 px, below the 78,400 minimum
+    let p = prepare(&encode(256, 256, ImageFormat::Png)).unwrap();
+    assert!(!p.passthrough);
+    assert_eq!((p.width, p.height), (280, 280));
+}
+
+#[test]
+fn max_square_passes_through() {
+    let mut bytes = Vec::new();
+    RgbImage::new(1568, 1568)
+        .write_to(&mut Cursor::new(&mut bytes), ImageFormat::Png)
+        .unwrap();
+    let p = prepare(&bytes).unwrap();
+    assert!(p.passthrough);
+    assert_eq!((p.width, p.height), (1568, 1568));
+}
+
+fn png_encoder(out: &mut Vec<u8>, w: u32, h: u32) -> png::Encoder<'_, &mut Vec<u8>> {
+    let mut enc = png::Encoder::new(out, w, h);
+    enc.set_color(png::ColorType::Rgb);
+    enc.set_depth(png::BitDepth::Eight);
+    enc
+}
+
+#[test]
+fn static_png_with_actl_in_text_chunk_is_accepted() {
+    let mut bytes = Vec::new();
+    {
+        let mut enc = png_encoder(&mut bytes, 300, 300);
+        enc.add_text_chunk(
+            "parameters".into(),
+            "workflow mentions acTL and IDAT".into(),
+        )
+        .unwrap();
+        let mut writer = enc.write_header().unwrap();
+        writer.write_image_data(&vec![50u8; 300 * 300 * 3]).unwrap();
+        writer.finish().unwrap();
+    }
+    let p = prepare(&bytes).unwrap();
+    assert!(p.passthrough);
+}
+
+#[test]
+fn apng_is_rejected() {
+    let mut bytes = Vec::new();
+    {
+        let mut enc = png_encoder(&mut bytes, 300, 300);
+        enc.set_animated(2, 0).unwrap();
+        let mut writer = enc.write_header().unwrap();
+        writer.write_image_data(&vec![0u8; 300 * 300 * 3]).unwrap();
+        writer
+            .write_image_data(&vec![255u8; 300 * 300 * 3])
+            .unwrap();
+        writer.finish().unwrap();
+    }
+    assert!(matches!(prepare(&bytes), Err(PrepError::Animated)));
+}
+
+#[test]
+fn transparent_pixels_become_gray() {
+    let img = RgbaImage::from_pixel(300, 300, Rgba([255, 0, 0, 0]));
+    let mut bytes = Vec::new();
+    img.write_to(&mut Cursor::new(&mut bytes), ImageFormat::WebP)
+        .unwrap();
+    let p = prepare(&bytes).unwrap();
+    assert!(!p.passthrough);
+    let out = image::load_from_memory_with_format(&p.bytes, ImageFormat::Png)
+        .unwrap()
+        .to_rgb8();
+    assert_eq!(
+        out.get_pixel(out.width() / 2, out.height() / 2).0,
+        [128, 128, 128]
+    );
 }
