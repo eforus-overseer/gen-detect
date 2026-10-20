@@ -2428,6 +2428,7 @@ fn line(id: &str, status: Status, truth: &str, pred: Option<&str>, lat: u64, cos
         box_confidence: None,
         box_truth: None,
         iou,
+        passthrough: Some(true),
         latency_ms: Some(lat),
         cost: Some(cost),
         model: Some("typesafe/jev-1.14-20261001".into()),
@@ -2466,6 +2467,8 @@ fn report_uses_latest_line_per_id() {
     assert!((r.classification.accuracy - 2.0 / 3.0).abs() < 1e-12);
     assert_eq!(r.classification.classes, ["generated", "authentic"]);
     assert_eq!(r.latency_p50_ms, Some(200));
+    assert!((r.accuracy_passthrough.unwrap() - 2.0 / 3.0).abs() < 1e-12);
+    assert_eq!(r.accuracy_reencoded, None);
     assert!((r.total_cost_usd - 0.004).abs() < 1e-12);
     assert!((r.cost_per_1k_usd.unwrap() - 0.004 / 3.0 * 1000.0).abs() < 1e-9);
     let iou = r.iou.unwrap();
@@ -2557,6 +2560,7 @@ async fn eval_writes_results_and_resumes_without_new_calls() {
     assert_eq!(lines.iter().filter(|l| l.status == Status::Ok).count(), 2);
     assert_eq!(lines.iter().filter(|l| l.status == Status::SkippedInvalid).count(), 1);
     assert!(lines.iter().any(|l| l.raw.is_some()));
+    assert!(lines.iter().filter(|l| l.status == Status::Ok).all(|l| l.passthrough == Some(true)));
     assert!(run_dir.join("report.md").exists());
 
     // second run: every row is final, so no new API calls (the mock expects exactly 2 in total)
@@ -2633,6 +2637,9 @@ pub struct ResultLine {
     pub box_confidence: Option<f64>,
     pub box_truth: Option<Rect>,
     pub iou: Option<f64>,
+    /// True when the original bytes were sent untouched (no resample/re-encode).
+    #[serde(default)]
+    pub passthrough: Option<bool>,
     pub latency_ms: Option<u64>,
     pub cost: Option<f64>,
     pub model: Option<String>,
@@ -2694,6 +2701,7 @@ fn base_line(row: &ManifestRow, truth: &str, status: Status) -> ResultLine {
         box_confidence: None,
         box_truth: row.box_truth,
         iou: None,
+        passthrough: None,
         latency_ms: None,
         cost: None,
         model: None,
@@ -2703,8 +2711,9 @@ fn base_line(row: &ManifestRow, truth: &str, status: Status) -> ResultLine {
     }
 }
 
-pub fn line_from_detection(row: &ManifestRow, truth: &str, d: &Detection, raw: Value) -> ResultLine {
+pub fn line_from_detection(row: &ManifestRow, truth: &str, d: &Detection, raw: Value, passthrough: bool) -> ResultLine {
     let mut l = base_line(row, truth, Status::Ok);
+    l.passthrough = Some(passthrough);
     l.predicted = Some(d.verdict.clone());
     l.confidence = Some(d.confidence);
     l.probabilities = d.probabilities.clone();
@@ -2735,7 +2744,7 @@ async fn process_row(det: &Detector, ds_dir: &Path, mode: Mode, row: &ManifestRo
         Err(e) => return Ok(line_from_error(row, truth, Status::Error, e.to_string())),
     };
     match det.detect(&prepared, mode).await {
-        Ok((d, raw)) => Ok(line_from_detection(row, truth, &d, raw)),
+        Ok((d, raw)) => Ok(line_from_detection(row, truth, &d, raw, prepared.passthrough)),
         Err(e @ JevError::Fatal { .. }) => Err(e),
         Err(e @ JevError::Rejected { .. }) => Ok(line_from_error(row, truth, Status::SkippedInvalid, e.to_string())),
         Err(e) => Ok(line_from_error(row, truth, Status::Error, e.to_string())),
@@ -2872,6 +2881,10 @@ pub struct Report {
     pub errors: usize,
     pub skipped_invalid: usize,
     pub classification: ClassMetrics,
+    /// Accuracy split by whether the image was sent untouched. A large gap means
+    /// preprocessing (not the image content) may be driving the verdict.
+    pub accuracy_passthrough: Option<f64>,
+    pub accuracy_reencoded: Option<f64>,
     pub iou: Option<IouStats>,
     pub latency_p50_ms: Option<u64>,
     pub latency_p95_ms: Option<u64>,
@@ -2891,6 +2904,12 @@ pub fn build(run_dir: &Path, modes: &ModesFile) -> Result<Report> {
     let pairs: Vec<(String, String)> =
         ok_lines.iter().filter_map(|l| l.predicted.clone().map(|p| (l.truth.clone(), p))).collect();
     let classification = classification(&pairs, &modes.get(run.mode).option_names());
+    let acc_where = |want: bool| {
+        let sel: Vec<_> = ok_lines.iter().filter(|l| l.passthrough == Some(want)).collect();
+        (!sel.is_empty()).then(|| {
+            sel.iter().filter(|l| l.predicted.as_deref() == Some(l.truth.as_str())).count() as f64 / sel.len() as f64
+        })
+    };
 
     let ious: Vec<f64> = ok_lines.iter().filter_map(|l| l.iou).collect();
     let iou = mean(&ious).map(|m| IouStats {
@@ -2908,6 +2927,8 @@ pub fn build(run_dir: &Path, modes: &ModesFile) -> Result<Report> {
         errors: count(Status::Error),
         skipped_invalid: count(Status::SkippedInvalid),
         classification,
+        accuracy_passthrough: acc_where(true),
+        accuracy_reencoded: acc_where(false),
         iou,
         latency_p50_ms: percentile(&latencies, 50.0),
         latency_p95_ms: percentile(&latencies, 95.0),
@@ -2927,6 +2948,8 @@ pub fn render_markdown(r: &Report) -> String {
     let _ = writeln!(s, "- Requested model: `{}`; served by: {}", r.run.requested_model, served.join(", "));
     let _ = writeln!(s, "- Rows: {} total, {} ok, {} errors, {} skipped (invalid input)", r.total, r.ok, r.errors, r.skipped_invalid);
     let _ = writeln!(s, "- Accuracy: {:.3}, macro-F1: {:.3} (n = {})", c.accuracy, c.macro_f1, c.n);
+    let acc = |v: Option<f64>| v.map(|x| format!("{x:.3}")).unwrap_or_else(|| "n/a".into());
+    let _ = writeln!(s, "- Accuracy by preprocessing: original bytes {}, re-encoded {}", acc(r.accuracy_passthrough), acc(r.accuracy_reencoded));
     let ms = |v: Option<u64>| v.map(|x| format!("{x} ms")).unwrap_or_else(|| "n/a".into());
     let _ = writeln!(s, "- Latency p50 / p95: {} / {}", ms(r.latency_p50_ms), ms(r.latency_p95_ms));
     let per_1k = r.cost_per_1k_usd.map(|v| format!(", ${v:.3} per 1k images")).unwrap_or_default();
