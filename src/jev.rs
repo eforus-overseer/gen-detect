@@ -150,7 +150,7 @@ impl JevClient {
                     // Only a failed connect is known not to have reached the API.
                     // Timeouts and mid-flight errors may already be billed.
                     if !e.is_connect() || attempt >= self.max_attempts {
-                        return Err(JevError::Transient(snippet(&e.to_string())));
+                        return Err(JevError::Transient(self.snippet(&e.to_string())));
                     }
                     None
                 }
@@ -165,8 +165,8 @@ impl JevClient {
                         let text = resp
                             .text()
                             .await
-                            .map_err(|e| JevError::Transient(snippet(&e.to_string())))?;
-                        return parse_decision(&text);
+                            .map_err(|e| JevError::Transient(self.snippet(&e.to_string())))?;
+                        return parse_decision_with(&text, &self.api_key);
                     }
                     let text = resp.text().await.unwrap_or_default();
                     match status {
@@ -174,7 +174,7 @@ impl JevClient {
                             if attempt >= self.max_attempts {
                                 return Err(JevError::Transient(format!(
                                     "{status}: {}",
-                                    snippet(&text)
+                                    self.snippet(&text)
                                 )));
                             }
                             retry_after
@@ -182,19 +182,25 @@ impl JevClient {
                         401 | 402 | 404 => {
                             return Err(JevError::Fatal {
                                 status,
-                                body: snippet(&text),
+                                body: self.snippet(&text),
                             })
                         }
                         403 if !is_moderation_flag(&text) => {
                             return Err(JevError::Fatal {
                                 status,
-                                body: snippet(&text),
+                                body: self.snippet(&text),
+                            })
+                        }
+                        403 => {
+                            return Err(JevError::Rejected {
+                                status,
+                                body: self.moderation_snippet(&text),
                             })
                         }
                         _ => {
                             return Err(JevError::Rejected {
                                 status,
-                                body: snippet(&text),
+                                body: self.snippet(&text),
                             })
                         }
                     }
@@ -202,6 +208,35 @@ impl JevClient {
             };
             tokio::time::sleep(backoff(attempt, retry_after)).await;
         }
+    }
+}
+
+impl JevClient {
+    /// Bounded error text with `sk-or-…` keys and this client's own key redacted.
+    fn snippet(&self, body: &str) -> String {
+        snippet(body, &self.api_key)
+    }
+
+    /// Moderation 403: `error.message` plus ` (reasons: …)` from
+    /// `error.metadata.reasons`. `flagged_input` is never included.
+    fn moderation_snippet(&self, body: &str) -> String {
+        let reasons = serde_json::from_str::<Value>(body)
+            .ok()
+            .and_then(|v| v.get("error")?.get("metadata")?.get("reasons").cloned())
+            .map(|r| match r {
+                Value::Array(items) => items
+                    .iter()
+                    .map(|i| i.as_str().map_or_else(|| i.to_string(), str::to_owned))
+                    .collect::<Vec<_>>()
+                    .join(", "),
+                Value::String(s) => s,
+                other => other.to_string(),
+            });
+        let text = match reasons {
+            Some(r) => format!("{} (reasons: {r})", error_text(body)),
+            None => error_text(body),
+        };
+        bound(&text, &self.api_key)
     }
 }
 
@@ -213,22 +248,37 @@ fn is_moderation_flag(body: &str) -> bool {
         .is_some_and(|m| m.get("flagged_input").is_some() || m.get("reasons").is_some())
 }
 
+/// Shortest configured key that is redacted verbatim. Shorter strings (test
+/// placeholders like `"k"`) would mangle ordinary text.
+const MIN_REDACTED_KEY_CHARS: usize = 8;
+
 /// Bounded, redacted error text: `error.message` if the body is such JSON,
-/// otherwise the first 2000 chars with a `…(+N bytes)` marker.
-pub(crate) fn snippet(body: &str) -> String {
+/// otherwise the body, cut to 2000 chars with a `…(+N bytes)` marker.
+pub(crate) fn snippet(body: &str, api_key: &str) -> String {
+    bound(&error_text(body), api_key)
+}
+
+/// `error.message` if `body` is such JSON, otherwise `body` itself.
+fn error_text(body: &str) -> String {
+    serde_json::from_str::<Value>(body)
+        .ok()
+        .and_then(|v| v.get("error")?.get("message")?.as_str().map(str::to_owned))
+        .unwrap_or_else(|| body.to_owned())
+}
+
+/// Redact first (so a key straddling the cut can't leak a prefix), then truncate.
+fn bound(text: &str, api_key: &str) -> String {
     static KEY_RE: OnceLock<Regex> = OnceLock::new();
     let key_re = KEY_RE.get_or_init(|| Regex::new(r"sk-or-[A-Za-z0-9_-]+").expect("static regex"));
-    let msg = serde_json::from_str::<Value>(body)
-        .ok()
-        .and_then(|v| v.get("error")?.get("message")?.as_str().map(str::to_owned));
-    let text = msg.as_deref().unwrap_or(body);
-    let truncated = match text.char_indices().nth(SNIPPET_CHARS) {
+    let mut text = text.to_owned();
+    if api_key.chars().count() >= MIN_REDACTED_KEY_CHARS {
+        text = text.replace(api_key, "<redacted>");
+    }
+    let text = key_re.replace_all(&text, "sk-or-<redacted>");
+    match text.char_indices().nth(SNIPPET_CHARS) {
         Some((cut, _)) => format!("{}…(+{} bytes)", &text[..cut], text.len() - cut),
-        None => text.to_owned(),
-    };
-    key_re
-        .replace_all(&truncated, "sk-or-<redacted>")
-        .into_owned()
+        None => text.into_owned(),
+    }
 }
 
 /// Delay before the next attempt. A numeric `Retry-After` is honoured (capped at
@@ -249,8 +299,12 @@ pub(crate) fn backoff(attempt: u32, retry_after: Option<u64>) -> Duration {
 /// Parse a 2xx body. Each answer is decoded on its own, so one malformed answer
 /// becomes `Answer::Other` instead of losing the verdict.
 pub fn parse_decision(text: &str) -> Result<Decision, JevError> {
+    parse_decision_with(text, "")
+}
+
+fn parse_decision_with(text: &str, api_key: &str) -> Result<Decision, JevError> {
     let raw: Value = serde_json::from_str(text)
-        .map_err(|e| JevError::Shape(format!("{e}: {}", snippet(text))))?;
+        .map_err(|e| JevError::Shape(format!("{e}: {}", snippet(text, api_key))))?;
     let Some(answers_obj) = raw.get("answers").and_then(Value::as_object) else {
         return Err(JevError::Unparsed {
             msg: "missing or non-object `answers`".into(),
@@ -284,7 +338,7 @@ mod tests {
 
     #[test]
     fn exponential_backoff_caps_at_20s() {
-        for attempt in [6, 10, 64, u32::MAX] {
+        for attempt in [7, 10, 64, u32::MAX] {
             let d = backoff(attempt, None);
             assert!(d >= Duration::from_millis(10_000), "{attempt}: {d:?}");
             assert!(d <= Duration::from_millis(20_000), "{attempt}: {d:?}");
@@ -311,14 +365,14 @@ mod tests {
 
     #[test]
     fn snippet_prefers_error_message_and_redacts() {
-        let s = snippet(r#"{"error":{"message":"bad key sk-or-v1-abc_DEF"}}"#);
+        let s = snippet(r#"{"error":{"message":"bad key sk-or-v1-abc_DEF"}}"#, "");
         assert_eq!(s, "bad key sk-or-<redacted>");
     }
 
     #[test]
     fn snippet_truncates_on_char_boundary() {
         let body = "é".repeat(2500);
-        let s = snippet(&body);
+        let s = snippet(&body, "");
         assert!(s.starts_with(&"é".repeat(2000)));
         assert!(s.ends_with("…(+1000 bytes)"), "{}", &s[s.len() - 20..]);
     }

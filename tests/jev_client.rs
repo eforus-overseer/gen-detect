@@ -181,11 +181,14 @@ async fn plain_403_is_fatal() {
 #[tokio::test]
 async fn moderation_403_is_rejected() {
     let server = respond_once(ResponseTemplate::new(403).set_body_json(json!({
-        "error": {"message": "flagged", "metadata": {"flagged_input": "x", "reasons": ["violence"]}}
+        "error": {"message": "flagged", "metadata": {"flagged_input": "SECRET_PROMPT_TEXT", "reasons": ["violence", "hate"]}}
     })))
     .await;
     match decide_with(&server).await {
-        Err(JevError::Rejected { status: 403, body }) => assert_eq!(body, "flagged"),
+        Err(JevError::Rejected { status: 403, body }) => {
+            assert_eq!(body, "flagged (reasons: violence, hate)");
+            assert!(!body.contains("SECRET_PROMPT_TEXT"));
+        }
         other => panic!("unexpected {other:?}"),
     }
 }
@@ -223,6 +226,38 @@ async fn error_bodies_are_bounded_and_redacted() {
     let msg = decide_with(&server).await.unwrap_err().to_string();
     assert!(!msg.contains("sk-or-abc123"));
     assert!(msg.contains("sk-or-<redacted>"));
+}
+
+#[tokio::test]
+async fn key_straddling_the_cut_is_fully_redacted() {
+    for start in 1985..=2000 {
+        let body = format!("{}sk-or-abc123def{}", "x".repeat(start), "y".repeat(100));
+        let server = respond_once(ResponseTemplate::new(400).set_body_string(body)).await;
+        let msg = decide_with(&server).await.unwrap_err().to_string();
+        let tail: String = msg.chars().skip(1960).collect();
+        for frag in ["sk-or-a", "abc", "123", "def"] {
+            assert!(!msg.contains(frag), "start {start}: {frag} leaked: {tail}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn configured_key_echoed_in_body_is_redacted() {
+    let server = respond_once(
+        ResponseTemplate::new(401).set_body_string("invalid key k-custom-999 for this account"),
+    )
+    .await;
+    let err = JevClient::new(server.uri(), "k-custom-999", "m")
+        .decide(json!([]), json!({}))
+        .await
+        .unwrap_err();
+    match &err {
+        JevError::Fatal { status: 401, body } => {
+            assert!(!body.contains("k-custom-999"), "{body}");
+            assert!(body.contains("<redacted>"), "{body}");
+        }
+        other => panic!("unexpected {other:?}"),
+    }
 }
 
 #[tokio::test]
