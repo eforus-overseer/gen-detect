@@ -10,6 +10,8 @@
 
 **Spec:** `docs/specs/2026-10-20-jev-gen-detect-design.md`
 
+> **Review fixes supersede this text.** Tasks 2 and 3 were changed after code review: a parsed APNG check, decode limits, gray matte/padding, stricter `ModesFile` validation, a redacted `Settings` Debug, and broadened `config/modes.toml` wording. Where this plan and the committed code disagree for a finished task, **the code wins**. Don't paste plan snippets over it.
+
 **Conventions for every task:**
 - `cargo` isn't on the zsh PATH yet. Use `~/.cargo/bin/cargo` or run `. "$HOME/.cargo/env"` first.
 - Commit as the repo-local identity (already configured). **No AI attribution** in any commit message.
