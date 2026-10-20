@@ -54,6 +54,8 @@ fn extreme_aspect_is_padded_and_content_rect_recorded() {
     assert!((p.content.top - 108.0 / 256.0).abs() < 1e-9);
     assert!((p.content.bottom - 147.0 / 256.0).abs() < 1e-9);
     assert_eq!((p.content.left, p.content.right), (0.0, 1.0));
+    let out = image::load_from_memory(&p.bytes).unwrap().to_rgb8();
+    assert_eq!(*out.get_pixel(0, 0), Rgb([128, 128, 128]));
 }
 
 #[test]

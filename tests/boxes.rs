@@ -1,7 +1,12 @@
 use jev_gen_detect::boxes::Rect;
 
 fn r(left: f64, top: f64, right: f64, bottom: f64) -> Rect {
-    Rect { top, bottom, left, right }
+    Rect {
+        top,
+        bottom,
+        left,
+        right,
+    }
 }
 
 #[test]

@@ -11,7 +11,12 @@ pub struct Rect {
 
 impl Rect {
     pub fn full() -> Self {
-        Rect { top: 0.0, bottom: 1.0, left: 0.0, right: 1.0 }
+        Rect {
+            top: 0.0,
+            bottom: 1.0,
+            left: 0.0,
+            right: 1.0,
+        }
     }
 
     pub fn area(&self) -> f64 {
