@@ -1,0 +1,20 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*credential*.json
+
+# build
+target/
+
+# datasets and run outputs (may contain third-party images, never commit)
+data/
+runs/
+*.parquet
+
+# os / editor
+.DS_Store
+.idea/
+.vscode/
