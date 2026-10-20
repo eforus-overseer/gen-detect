@@ -1,0 +1,67 @@
+# One entry per Hugging Face dataset, all read by one generic parquet adapter.
+# fields.<name> = { column, names? }: `names` maps integer ClassLabel values to strings.
+# Rules are checked in order and the first match wins. A rule without `field` always matches.
+# Rows matching any `exclude` rule are dropped before sampling.
+# strata = fields whose joined values define the balanced-sampling buckets (--per-class each).
+
+[datasets.tiny-genimage]
+repo = "TheKernel01/Tiny-GenImage"
+file_prefix = "data/validation-"
+image_column = "image"
+strata = ["generator"]
+max_shards = 4
+license = "cc-by-nc-sa-4.0"
+fields.generator = { column = "generator", names = ["Real", "ADM", "BigGAN", "GLIDE", "Midjourney", "SD14", "SD15", "VQDM", "Wukong"] }
+mode1 = [
+  { field = "generator", pattern = "^Real$", class = "authentic" },
+  { class = "generated" },
+]
+mode2 = [
+  { field = "generator", pattern = "^Real$", class = "real" },
+  { field = "generator", pattern = "^Midjourney$", class = "midjourney" },
+  { field = "generator", pattern = "^(SD14|SD15|Wukong)$", class = "stable_diffusion" },
+  { field = "generator", pattern = "^BigGAN$", class = "gan" },
+  { field = "generator", pattern = "^(ADM|GLIDE|VQDM)$", class = "other_diffusion" },
+]
+
+[datasets.community-forensics]
+repo = "OwensLab/CommunityForensics-Eval"
+file_prefix = "data/CompEval-"
+image_column = "image_data"
+strata = ["label", "model_name"]
+max_shards = 40
+fields.label = { column = "label" }
+fields.model_name = { column = "model_name" }
+fields.architecture = { column = "architecture" }
+fields.nsfw_flag = { column = "nsfw_flag" }
+exclude = [{ field = "nsfw_flag", pattern = "(?i)^true$" }]
+mode1 = [
+  { field = "label", pattern = "^0$", class = "authentic" },
+  { field = "label", pattern = "^1$", class = "generated" },
+]
+mode2 = [
+  { field = "label", pattern = "^0$", class = "real" },
+  { field = "model_name", pattern = "(?i)dall", class = "dalle" },
+  { field = "model_name", pattern = "(?i)midjourney", class = "midjourney" },
+  { field = "model_name", pattern = "(?i)(stable|sdxl|^sd[-_ ]?\\d|^sd$)", class = "stable_diffusion" },
+  { field = "architecture", pattern = "(?i)gan", class = "gan" },
+  { field = "label", pattern = "^1$", class = "other_diffusion" },
+]
+
+[datasets.openimages-inpainted]
+repo = "XAI/OpenImages-Inpainted"
+file_prefix = "data/test-"
+image_column = "image_aft"
+max_shards = 1
+fields.label = { column = "label" }
+fields.original_size = { column = "original_size" }
+box_truth = { kind = "bbox_xyxy", column = "bbox_original", size_column = "original_size" }
+mode1 = [{ class = "generated" }]
+
+[datasets.coco-inpainted]
+repo = "KhangTruong/COCO-inpainted"
+file_prefix = "data/validation-"
+image_column = "image"
+max_shards = 1
+box_truth = { kind = "mask", column = "mask" }
+mode1 = [{ class = "generated" }]

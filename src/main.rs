@@ -1,7 +1,9 @@
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
 use jev_gen_detect::config::{Mode, ModesFile, Settings};
+use jev_gen_detect::datasets::DatasetsFile;
 use jev_gen_detect::detector::Detector;
+use jev_gen_detect::fetch::{self, FetchParams};
 use jev_gen_detect::image_prep;
 use jev_gen_detect::jev::JevClient;
 use std::path::{Path, PathBuf};
@@ -34,6 +36,24 @@ enum Cmd {
         #[arg(long, value_enum, default_value = "1")]
         mode: Mode,
     },
+    /// Download a dataset sample from Hugging Face into --data-dir
+    Fetch {
+        #[arg(long)]
+        dataset: String,
+        /// Images per stratum (e.g. per generator)
+        #[arg(long, default_value_t = 50)]
+        per_class: usize,
+        #[arg(long, default_value_t = 7)]
+        seed: u64,
+        /// Probability of keeping an eligible row (spreads the sample across each shard)
+        #[arg(long, default_value_t = 0.25)]
+        keep_prob: f64,
+        /// Override the dataset's max_shards from datasets.toml
+        #[arg(long)]
+        max_shards: Option<usize>,
+        #[arg(long)]
+        overwrite: bool,
+    },
 }
 
 #[tokio::main]
@@ -48,6 +68,26 @@ async fn main() -> Result<()> {
             let prepared = image_prep::prepare(&bytes)?;
             let (detection, _raw) = detector.detect(&prepared, mode).await?;
             println!("{}", serde_json::to_string_pretty(&detection)?);
+        }
+        Cmd::Fetch {
+            dataset,
+            per_class,
+            seed,
+            keep_prob,
+            max_shards,
+            overwrite,
+        } => {
+            let ds = DatasetsFile::load(&cli.config_dir.join("datasets.toml"))?;
+            let spec = ds.get(&dataset)?;
+            let params = FetchParams {
+                dataset: dataset.clone(),
+                repo: spec.repo.clone(),
+                per_class,
+                seed,
+                keep_prob,
+                max_shards: max_shards.unwrap_or(spec.max_shards),
+            };
+            fetch::fetch(spec, params, &cli.data_dir, overwrite).await?;
         }
     }
     Ok(())

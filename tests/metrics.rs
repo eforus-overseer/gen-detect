@@ -30,7 +30,7 @@ fn unseen_labels_are_appended_and_zero_support_classes_skip_macro() {
     assert_eq!(m.classes, ["a", "dalle", "z"]);
     assert_eq!(m.per_class["dalle"].support, 0);
     assert_eq!(m.macro_f1, 0.0); // only `a` has support, and its f1 is 0
-    // class `a`: predicted = 0 → precision = 0, recall = 0 (tp=0, support=1)
+                                 // class `a`: predicted = 0 → precision = 0, recall = 0 (tp=0, support=1)
     let a = &m.per_class["a"];
     assert_eq!(a.support, 1);
     assert_eq!(a.precision, 0.0);
