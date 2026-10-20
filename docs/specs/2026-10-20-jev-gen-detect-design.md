@@ -34,7 +34,7 @@ It's a personal POC, published on GitHub as `eforus-overseer/jev-gen-detect` (pu
 
 ## Modes
 
-Both modes are defined in `config/modes.yaml` (instructions and criteria), so prompts can be
+Both modes are defined in `config/modes.toml` (instructions and criteria), so prompts can be
 changed without recompiling.
 
 | Mode | Question | Options |
@@ -42,13 +42,15 @@ changed without recompiling.
 | 1 — binary | `choice` | `generated`, `authentic` |
 | 2 — generator attribution | `choice` | `real`, `midjourney`, `stable_diffusion`, `dalle`, `gan`, `other_diffusion` |
 
-**Box step (both modes):** when the verdict is not `authentic`/`real`, a second request asks a
-`box` question for "the region with the most telling generation artifact (e.g. malformed
-hands, garbled text, broken texture, impossible geometry)". The UI draws it, and the eval stores it.
+**Box step (both modes):** the `choice` and a `box` question go in **one request**: "the region
+with the most telling generation artifact (e.g. malformed hands, garbled text, broken texture,
+impossible geometry)". Because Box always answers, the UI only *shows* it when the verdict is not
+`authentic`/`real` (`show_box`). The eval stores it for every row so IoU can be computed on the
+inpainted sets. A single request halves latency and avoids paying image tokens twice.
 
 ## Datasets
 
-Each dataset has an adapter that maps its source labels to mode classes through `config/datasets.yaml`.
+Each dataset has an adapter that maps its source labels to mode classes through `config/datasets.toml`.
 
 | Key | HF id | Use |
 |-----|-------|-----|
@@ -63,7 +65,9 @@ generator index→name mapping is checked against the dataset card during implem
 
 ## Architecture
 
-A single Rust binary, `jev-gen-detect`, organized as a cargo workspace with a lib crate plus a thin bin.
+A single Rust binary, `jev-gen-detect`: one cargo package with `src/lib.rs` (all logic) and a thin `src/main.rs`.
+All datasets go through one generic parquet adapter driven by `config/datasets.toml` (column specs plus
+ordered regex label rules), so there's no per-dataset code.
 
 ### Subcommands
 
@@ -82,13 +86,16 @@ A single Rust binary, `jev-gen-detect`, organized as a cargo workspace with a li
 
 ### Library modules (each is independently testable)
 
-- `config`: loads `.env` and the YAML configs.
-- `image_prep`: decodes, converts to RGB, resizes and pads so each side is within 280–1568 px,
-  and re-encodes PNG/JPEG under 16 MiB. Animated images are rejected. Errors happen before any API spend.
+- `config`: loads `.env` and the TOML configs.
+- `image_prep`: if the image is already a PNG/JPEG within Jev's limits (each side 256–1568 px,
+  78,400–2,458,624 px total, ≤16 MiB) with no EXIF rotation, the **original bytes are sent untouched**
+  (resampling destroys generator fingerprints). Otherwise it applies EXIF orientation (Jev ignores it),
+  resizes with Lanczos, pads if needed, and encodes lossless PNG, recording the content rect so boxes can be
+  mapped back. Animated PNGs are rejected. Errors happen before any API spend.
 - `jev_client`: the OpenRouter Decisions client (reqwest + tokio). It retries 429/5xx with
   exponential backoff and jitter, and caps concurrency with a semaphore. It returns typed answers
   plus `usage` and the resolved model.
-- `modes`: builds the question payloads from `modes.yaml` and parses the answers into a `Verdict`.
+- `detector`: builds the state and question payloads from `modes.toml` and parses the answers into a `Detection`.
 - `datasets`: per-dataset adapters that map labels and handle the `nsfw_flag` filter.
 - `metrics`: accuracy, per-class precision/recall/F1, confusion matrix, IoU, latency p50/p95, cost.
   Pure functions.
@@ -96,8 +103,8 @@ A single Rust binary, `jev-gen-detect`, organized as a cargo workspace with a li
 
 ### Data flow
 
-image → `image_prep` → `modes` (choice payload) → `jev_client` → verdict →
-(if not authentic) box payload → `jev_client` → box → result line / UI response.
+image → `image_prep` → `detector` (choice + box in one payload) → `jev_client` → `Detection`
+(verdict, probabilities, box un-padded to original-image fractions, `show_box`) → result line / UI response.
 
 ## Error handling
 
@@ -115,7 +122,7 @@ image → `image_prep` → `modes` (choice payload) → `jev_client` → verdict
 
 ## Repo conventions
 
-- Layout: `crates/`, `config/`, `docs/`, `static/`, `tests/`. `.env.example` documents
+- Layout: `src/`, `config/`, `docs/`, `static/`, `tests/`. `.env.example` documents
   `OPENROUTER_API_KEY` and `JEV_MODEL`.
 - Gitignored: `.env`, `data/`, `runs/`, `target/`.
 - No AI/assistant attribution in commits, PRs, issues or code (hard rule in `CLAUDE.md`).
