@@ -3,7 +3,7 @@
 
 # Instructions refer to the image as "the image under review"; reword them if you change the caption.
 state_caption = "Image under review:"
-box_instructions = "the region of the image under review that was produced or altered by AI generation; if the whole image is generated, the region with the most visible generation artifact, such as malformed hands, garbled text, warped geometry, or unnatural texture (ignore any flat gray padding)"
+box_instructions = "the region of the image under review that was produced or altered by AI generation; if the whole image is generated, the region with the most visible generation artifact, such as malformed hands, garbled text, warped geometry, or unnatural texture, excluding any flat gray padding"
 
 [mode1]
 title = "Generated vs authentic"
