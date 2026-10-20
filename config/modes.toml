@@ -1,0 +1,47 @@
+# Prompts for both detector modes. Edit freely; no recompile needed.
+# Option order is preserved in the request and in report tables.
+
+state_caption = "Image under review:"
+box_instructions = "the region of the image under review that shows the most telling sign of AI generation, such as malformed hands or fingers, garbled or nonsensical text, warped geometry, inconsistent lighting or shadows, or unnaturally smooth or repeating texture"
+
+[mode1]
+title = "Generated vs authentic"
+instructions = "Was the image under review created by an AI image generator, or is it an authentic photograph of a real scene?"
+negative = "authentic"
+
+[[mode1.options]]
+name = "generated"
+description = "Fully or partly produced by an AI image generator (diffusion model, GAN, Midjourney, DALL-E, Stable Diffusion, or similar), including AI-inpainted or AI-edited regions."
+
+[[mode1.options]]
+name = "authentic"
+description = "An unaltered photograph captured by a real camera, with no AI-generated content."
+
+[mode2]
+title = "Generator attribution"
+instructions = "Which source most likely produced the image under review?"
+negative = "real"
+
+[[mode2.options]]
+name = "real"
+description = "An authentic camera photograph, not AI-generated."
+
+[[mode2.options]]
+name = "midjourney"
+description = "Midjourney: highly polished, aesthetic, often cinematic or painterly lighting and composition."
+
+[[mode2.options]]
+name = "stable_diffusion"
+description = "Stable Diffusion family (SD 1.x, SD 2.x, SDXL, and derivatives such as Wukong): latent-diffusion look, common hand and text failures."
+
+[[mode2.options]]
+name = "dalle"
+description = "OpenAI DALL-E 2 or DALL-E 3: clean, smooth, illustrative rendering, often centred subjects."
+
+[[mode2.options]]
+name = "gan"
+description = "A GAN (BigGAN, StyleGAN, DF-GAN, and similar): object-centric, lower-resolution images with GAN texture and checkerboard artifacts."
+
+[[mode2.options]]
+name = "other_diffusion"
+description = "Another diffusion or autoregressive generator (ADM, GLIDE, VQDM, Imagen, Kandinsky, and similar)."
