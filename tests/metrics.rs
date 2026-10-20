@@ -30,6 +30,11 @@ fn unseen_labels_are_appended_and_zero_support_classes_skip_macro() {
     assert_eq!(m.classes, ["a", "dalle", "z"]);
     assert_eq!(m.per_class["dalle"].support, 0);
     assert_eq!(m.macro_f1, 0.0); // only `a` has support, and its f1 is 0
+    // class `a`: predicted = 0 → precision = 0, recall = 0 (tp=0, support=1)
+    let a = &m.per_class["a"];
+    assert_eq!(a.support, 1);
+    assert_eq!(a.precision, 0.0);
+    assert_eq!(a.recall, 0.0);
 }
 
 #[test]
@@ -45,4 +50,10 @@ fn nearest_rank_percentiles() {
     assert_eq!(percentile(&[], 50.0), None);
     assert_eq!(mean(&[1.0, 2.0, 3.0]), Some(2.0));
     assert_eq!(mean(&[]), None);
+    // boundary: p=0.0 uses .max(1.0) guard → first element
+    assert_eq!(percentile(&[10, 20, 30], 0.0), Some(10));
+    // boundary: p=100.0 → .min(len) clamp keeps index in bounds
+    assert_eq!(percentile(&[10, 20, 30], 100.0), Some(30));
+    // single element
+    assert_eq!(percentile(&[42], 50.0), Some(42));
 }
