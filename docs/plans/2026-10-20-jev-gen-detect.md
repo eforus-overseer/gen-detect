@@ -1142,7 +1142,8 @@ fn generated_verdict_shows_box_mapped_out_of_padding() {
     assert_eq!(d.box_confidence, Some(0.9));
     assert_eq!(d.model, "typesafe/jev-1.14-20261001");
     assert_eq!(d.latency_ms, 42);
-    assert!((d.cost - 0.0002).abs() < 1e-12);
+    assert!((d.cost.unwrap() - 0.0002).abs() < 1e-12);
+    assert_eq!(d.confidence, Some(0.6));
 }
 
 #[test]
@@ -1202,13 +1203,15 @@ pub struct Detection {
     pub is_negative: bool,
     /// Box is always returned by Jev; only show it when the verdict is not the negative class.
     pub show_box: bool,
-    pub confidence: f64,
+    /// None when Jev omitted it (never faked as 0.0).
+    pub confidence: Option<f64>,
     pub probabilities: BTreeMap<String, f64>,
     /// Artifact box in fractions of the ORIGINAL image (padding removed).
     pub artifact_box: Option<Rect>,
     pub box_confidence: Option<f64>,
     pub model: String,
-    pub cost: f64,
+    /// USD from `usage.cost`; None when the response didn't report it.
+    pub cost: Option<f64>,
     pub latency_ms: u64,
 }
 
@@ -1231,7 +1234,7 @@ pub fn interpret(d: &Decision, mode: Mode, m: &ModeConfig, content: &Rect, laten
         other => return Err(JevError::Shape(format!("expected a choice answer for `{VERDICT_Q}`, got {other:?}"))),
     };
     let (artifact_box, box_confidence) = match d.answers.get(BOX_Q) {
-        Some(Answer::Locate { rect, confidence }) => (Some(rect.relative_to(content)), Some(*confidence)),
+        Some(Answer::Locate { rect, confidence }) => (Some(rect.relative_to(content)), *confidence),
         _ => (None, None),
     };
     let is_negative = verdict == m.negative;
@@ -1277,8 +1280,11 @@ impl Detector {
             .client
             .decide(build_state(&self.modes.state_caption, img), build_questions(m, &self.modes.box_instructions))
             .await?;
-        let detection = interpret(&decision, mode, m, &img.content, started.elapsed().as_millis() as u64)?;
-        Ok((detection, decision.raw))
+        match interpret(&decision, mode, m, &img.content, started.elapsed().as_millis() as u64) {
+            Ok(detection) => Ok((detection, decision.raw)),
+            // a paid response we can't use: keep the raw body for chain of custody
+            Err(e) => Err(JevError::Unparsed { msg: e.to_string(), raw: decision.raw }),
+        }
     }
 }
 ```
@@ -2723,13 +2729,13 @@ pub fn line_from_detection(row: &ManifestRow, truth: &str, d: &Detection, raw: V
     let mut l = base_line(row, truth, Status::Ok);
     l.passthrough = Some(passthrough);
     l.predicted = Some(d.verdict.clone());
-    l.confidence = Some(d.confidence);
+    l.confidence = d.confidence;
     l.probabilities = d.probabilities.clone();
     l.artifact_box = d.artifact_box;
     l.box_confidence = d.box_confidence;
     l.iou = row.box_truth.zip(d.artifact_box).map(|(t, b)| t.iou(&b));
     l.latency_ms = Some(d.latency_ms);
-    l.cost = Some(d.cost);
+    l.cost = d.cost;
     l.model = Some(d.model.clone());
     l.raw = Some(raw);
     l
@@ -2755,6 +2761,11 @@ async fn process_row(det: &Detector, ds_dir: &Path, mode: Mode, row: &ManifestRo
         Ok((d, raw)) => Ok(line_from_detection(row, truth, &d, raw, prepared.passthrough)),
         Err(e @ JevError::Fatal { .. }) => Err(e),
         Err(e @ JevError::Rejected { .. }) => Ok(line_from_error(row, truth, Status::SkippedInvalid, e.to_string())),
+        Err(JevError::Unparsed { msg, raw }) => {
+            let mut l = line_from_error(row, truth, Status::Error, format!("unparseable response: {msg}"));
+            l.raw = Some(raw); // paid response kept for chain of custody
+            Ok(l)
+        }
         Err(e) => Ok(line_from_error(row, truth, Status::Error, e.to_string())),
     }
 }
@@ -3210,16 +3221,17 @@ function render(j, rtt) {
   const meta = [
     ["served by", j.model],
     ["Jev latency", `${j.latency_ms} ms (round trip ${rtt} ms)`],
-    ["cost", `$${Number(j.cost).toFixed(6)}`],
+    ["cost", j.cost == null ? "n/a" : `$${Number(j.cost).toFixed(6)}`],
     ["sent", `${j.sent_width}x${j.sent_height} ${j.passthrough ? "(original bytes)" : "(resized)"}`],
   ];
   if (j.artifact_box) {
-    meta.push(["box", `${pct(j.box_confidence, 0)} conf${j.show_box ? "" : " (hidden: verdict is not generated)"}`]);
+    const bc = j.box_confidence == null ? "n/a" : pct(j.box_confidence, 0);
+    meta.push(["box", `${bc} conf${j.show_box ? "" : " (hidden: verdict is not generated)"}`]);
   }
   show(
     el("div", { class: "muted" }, "Verdict"),
     el("div", { class: `verdict ${j.is_negative ? "auth" : "gen"}` }, label(j.verdict)),
-    el("div", { class: "muted" }, `confidence ${pct(j.confidence, 0)}`),
+    el("div", { class: "muted" }, j.confidence == null ? "confidence n/a" : `confidence ${pct(j.confidence, 0)}`),
     el("div", { class: "bars" }, probs.map(([k, v]) =>
       el("div", { class: k === j.verdict ? "bar top" : "bar" },
         el("div", { class: "label" }, el("span", {}, label(k)), el("span", {}, pct(v))),
