@@ -84,7 +84,7 @@ rand_chacha = "0.3"
 chrono = { version = "0.4", features = ["serde"] }
 futures = "0.3"
 axum = { version = "0.8", features = ["multipart"] }
-parquet = { version = "60", default-features = false, features = ["arrow", "snap", "zstd", "lz4", "flate2"] }
+parquet = { version = "60", default-features = false, features = ["arrow", "snap", "zstd", "lz4", "flate2", "flate2-zlib-rs"] }
 arrow-array = "60"
 arrow-schema = "60"
 arrow-cast = "60"
