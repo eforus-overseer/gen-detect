@@ -39,3 +39,14 @@ fn relative_to_clamps_into_unit_square() {
     let b = r(0.0, 0.0, 1.0, 1.0).relative_to(&content);
     assert_eq!((b.left, b.right), (0.0, 1.0));
 }
+
+#[test]
+fn relative_to_removes_vertical_padding() {
+    // content occupies the middle half vertically (padding top/bottom)
+    let content = r(0.0, 0.25, 1.0, 0.75);
+    let b = r(0.2, 0.25, 0.6, 0.5).relative_to(&content);
+    assert!((b.top - 0.0).abs() < 1e-12);
+    assert!((b.bottom - 0.5).abs() < 1e-12);
+    assert!((b.left - 0.2).abs() < 1e-12);
+    assert!((b.right - 0.6).abs() < 1e-12);
+}
