@@ -60,10 +60,15 @@ def download_one(file_name: str, out_dir: Path, env: dict, retries: int = 3) -> 
     if dest.exists() and dest.stat().st_size > 0:
         return dest
     for attempt in range(retries):
-        out = subprocess.run(
-            ["kaggle", "datasets", "download", DATASET, "-f", file_name, "-p", str(out_dir), "--force"],
-            capture_output=True, text=True, env=env,
-        )
+        try:
+            out = subprocess.run(
+                ["kaggle", "datasets", "download", DATASET, "-f", file_name, "-p", str(out_dir), "--force"],
+                capture_output=True, text=True, env=env, timeout=90,
+            )
+        except subprocess.TimeoutExpired:
+            if attempt < retries - 1:
+                time.sleep(1.5 * (attempt + 1))
+            continue  # a hung Kaggle download must not block the whole batch
         if out.returncode == 0:
             # The CLI saves the raw file, or a <name>.zip for larger files; normalize to `dest`.
             if dest.exists():
