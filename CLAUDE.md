@@ -22,7 +22,8 @@ Design: `docs/specs/2026-10-20-jev-gen-detect-design.md`.
 - Images go inline in `state`: `{"type":"image_url","image_url":{"url":"data:image/png;base64,..."}}`.
 - Box returns 0-1 `{top,bottom,left,right}` + `confidence`, and **always returns a box** (no "not
   found"), so only ask it when the verdict isn't authentic.
-- Image constraints: PNG/JPEG, 280-1568 px per side, max 16 MiB.
+- Image constraints: PNG/JPEG, 256-1568 px per side, 78,400-2,458,624 px total, max 16 MiB.
+  (Images within limits are sent byte-for-byte; others are resized/padded. See `src/image_prep.rs`.)
 
 ## Commands
 
