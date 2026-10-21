@@ -28,14 +28,17 @@ EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 GEN, AUTH = "generated", "authentic"
 
 
+# Ground truth confirmed by the user: every image in this folder is AI-generated except
+# these three real photos.
+AUTHENTIC_STEMS = {
+    "5361638826901705179",
+    "5361638826901705180",
+    "5361638826901705181",
+}
+
+
 def infer_truth(name: str) -> str | None:
-    """Only the AI-tool export filenames reliably indicate ground truth (generated).
-    'WhatsApp Image' / numeric / drive-id names say nothing about the *content*
-    (an AI image is often shared over WhatsApp), so they're left unknown."""
-    low = name.lower()
-    if "gemini_generated" in low or low.startswith("chatgpt image") or "dalle" in low:
-        return GEN
-    return None  # unknown — verdict shown, not graded, until the user confirms labels
+    return AUTH if Path(name).stem in AUTHENTIC_STEMS else GEN
 
 
 def detect(binary: str, image: Path) -> dict | None:
