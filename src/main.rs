@@ -8,6 +8,7 @@ use jev_gen_detect::fetch::{self, FetchParams};
 use jev_gen_detect::image_prep;
 use jev_gen_detect::jev::JevClient;
 use jev_gen_detect::report;
+use jev_gen_detect::server;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -80,6 +81,11 @@ enum Cmd {
         #[arg(long)]
         run_id: String,
     },
+    /// Local web UI on 127.0.0.1
+    Serve {
+        #[arg(long, default_value_t = 8080)]
+        port: u16,
+    },
 }
 
 #[tokio::main]
@@ -142,6 +148,10 @@ async fn main() -> Result<()> {
             let run_dir = cli.runs_dir.join(run_id);
             report::write(&run_dir, &modes)?;
             println!("{}", std::fs::read_to_string(run_dir.join("report.md"))?);
+        }
+        Cmd::Serve { port } => {
+            let detector = Arc::new(build_detector(&cli.config_dir)?);
+            server::serve(detector, port).await?;
         }
     }
     Ok(())

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jev-gen-detect</title>
+<style>
+  :root { --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --text:#e6e8ee; --muted:#8b93a7; --gen:#ff5d5d; --auth:#3ecf8e; --accent:#7aa2ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.5 ui-sans-serif, system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); display:flex; gap:14px; align-items:baseline; }
+  header h1 { font-size:15px; margin:0; letter-spacing:.02em; }
+  header .sub, .muted { color:var(--muted); }
+  header .model { margin-left:auto; color:var(--muted); font:12px ui-monospace, monospace; }
+  main { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:24px; padding:24px; max-width:1240px; margin:0 auto; }
+  @media (max-width: 860px) { main { grid-template-columns:1fr; } }
+  #drop { border:1px dashed var(--line); border-radius:12px; min-height:440px; display:flex; align-items:center; justify-content:center; background:var(--panel); cursor:pointer; padding:16px; }
+  #drop.over { border-color:var(--accent); }
+  #stage { position:relative; display:none; }
+  #stage img { display:block; max-width:100%; max-height:72vh; border-radius:4px; }
+  #box { position:absolute; display:none; border:2px solid var(--gen); border-radius:2px; box-shadow:0 0 0 9999px rgba(0,0,0,.38); pointer-events:none; }
+  #box span { position:absolute; top:-21px; left:-2px; background:var(--gen); color:#fff; font-size:11px; padding:1px 6px; border-radius:3px; white-space:nowrap; }
+  aside { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; align-self:start; }
+  .modes { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:18px; }
+  .modes button { background:transparent; color:var(--muted); border:1px solid var(--line); border-radius:8px; padding:8px; font:inherit; font-size:12px; cursor:pointer; text-align:left; }
+  .modes button b { display:block; color:var(--text); font-size:13px; }
+  .modes button.active { border-color:var(--accent); background:rgba(122,162,255,.08); }
+  .verdict { font-size:26px; font-weight:650; margin:2px 0; text-transform:capitalize; }
+  .gen { color:var(--gen); } .auth { color:var(--auth); }
+  .bars { margin-top:14px; }
+  .bar { margin:7px 0; }
+  .bar .label { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); }
+  .bar.top .label { color:var(--text); }
+  .bar .track { height:6px; background:var(--line); border-radius:3px; overflow:hidden; }
+  .bar .fill { height:100%; background:var(--accent); transition:width .3s; }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:12px; color:var(--muted); margin:18px 0 0; }
+  dd { margin:0; color:var(--text); font-family:ui-monospace, monospace; word-break:break-all; }
+  .err { color:var(--gen); }
+</style>
+</head>
+<body>
+<header>
+  <h1>jev-gen-detect</h1>
+  <span class="sub">AI-generated image detection with Jev Image + Jev Box</span>
+  <span class="model" id="model"></span>
+</header>
+<main>
+  <section id="drop" title="Click, drop, or paste an image">
+    <p class="muted" id="hint">Drop an image here, click to choose, or paste (PNG, JPEG, WebP)</p>
+    <div id="stage"><img id="img" alt="image under review"><div id="box"><span>most telling artifact</span></div></div>
+    <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+  </section>
+  <aside>
+    <div class="modes">
+      <button data-mode="1" class="active"><b>Mode 1</b>generated / authentic</button>
+      <button data-mode="2"><b>Mode 2</b>which generator</button>
+    </div>
+    <div id="result"><p class="muted">No image yet.</p></div>
+  </aside>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+let mode = "1", file = null;
+
+// Build DOM nodes; string children become text nodes (never parsed as HTML).
+function el(tag, props = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "class") n.className = v;
+    else if (k === "style") Object.assign(n.style, v);
+    else n.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c !== null && c !== undefined) n.append(c);
+  return n;
+}
+const show = (...nodes) => $("#result").replaceChildren(...nodes);
+
+fetch("/api/health").then((r) => r.json()).then((h) => { $("#model").textContent = h.model; });
+
+document.querySelectorAll(".modes button").forEach((b) => (b.onclick = () => {
+  document.querySelectorAll(".modes button").forEach((x) => x.classList.toggle("active", x === b));
+  mode = b.dataset.mode;
+  if (file) run();
+}));
+
+const drop = $("#drop");
+drop.onclick = () => $("#file").click();
+$("#file").onchange = (e) => load(e.target.files[0]);
+drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); load(e.dataTransfer.files[0]); };
+document.onpaste = (e) => { const f = [...e.clipboardData.files][0]; if (f) load(f); };
+
+function load(f) {
+  if (!f) return;
+  file = f;
+  $("#img").src = URL.createObjectURL(f);
+  $("#stage").style.display = "inline-block";
+  $("#hint").style.display = "none";
+  run();
+}
+
+async function run() {
+  $("#box").style.display = "none";
+  show(el("p", { class: "muted" }, "Asking Jev..."));
+  const fd = new FormData();
+  fd.append("mode", mode);
+  fd.append("image", file);
+  const t0 = performance.now();
+  try {
+    const r = await fetch("/api/detect", { method: "POST", body: fd });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.statusText);
+    render(j, Math.round(performance.now() - t0));
+  } catch (e) {
+    show(el("p", { class: "err" }, String(e.message)));
+  }
+}
+
+function render(j, rtt) {
+  const label = (s) => String(s).replace(/_/g, " ");
+  const pct = (v, d = 1) => `${(v * 100).toFixed(d)}%`;
+  const probs = Object.entries(j.probabilities).sort((a, b) => b[1] - a[1]);
+  const meta = [
+    ["served by", j.model],
+    ["Jev latency", `${j.latency_ms} ms (round trip ${rtt} ms)`],
+    ["cost", j.cost == null ? "n/a" : `$${Number(j.cost).toFixed(6)}`],
+    ["sent", `${j.sent_width}x${j.sent_height} ${j.passthrough ? "(original bytes)" : "(resized)"}`],
+  ];
+  if (j.artifact_box) {
+    const bc = j.box_confidence == null ? "n/a" : pct(j.box_confidence, 0);
+    meta.push(["box", `${bc} conf${j.show_box ? "" : " (hidden: verdict is not generated)"}`]);
+  }
+  show(
+    el("div", { class: "muted" }, "Verdict"),
+    el("div", { class: `verdict ${j.is_negative ? "auth" : "gen"}` }, label(j.verdict)),
+    el("div", { class: "muted" }, j.confidence == null ? "confidence n/a" : `confidence ${pct(j.confidence, 0)}`),
+    el("div", { class: "bars" }, probs.map(([k, v]) =>
+      el("div", { class: k === j.verdict ? "bar top" : "bar" },
+        el("div", { class: "label" }, el("span", {}, label(k)), el("span", {}, pct(v))),
+        el("div", { class: "track" }, el("div", { class: "fill", style: { width: pct(v) } }))))),
+    el("dl", {}, meta.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, String(v))])),
+  );
+  if (j.show_box && j.artifact_box) {
+    const b = j.artifact_box;
+    Object.assign($("#box").style, {
+      display: "block",
+      left: `${b.left * 100}%`, top: `${b.top * 100}%`,
+      width: `${(b.right - b.left) * 100}%`, height: `${(b.bottom - b.top) * 100}%`,
+    });
+  }
+}
+</script>
+</body>
+</html>
