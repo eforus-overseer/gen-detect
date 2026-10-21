@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>jev-gen-detect</title>
 <style>
-  :root { --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --text:#e6e8ee; --muted:#8b93a7; --gen:#ff5d5d; --auth:#3ecf8e; --accent:#7aa2ff; }
+  :root { --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --text:#e6e8ee; --muted:#8b93a7; --gen:#ff5d5d; --auth:#3ecf8e; --accent:#7aa2ff; --box:#3b82f6; }
   * { box-sizing: border-box; }
   body { margin:0; font:14px/1.5 ui-sans-serif, system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--text); }
   header { padding:14px 24px; border-bottom:1px solid var(--line); display:flex; gap:14px; align-items:baseline; }
@@ -18,8 +18,8 @@
   #drop.over { border-color:var(--accent); }
   #stage { position:relative; display:none; }
   #stage img { display:block; max-width:100%; max-height:72vh; border-radius:4px; }
-  #box { position:absolute; display:none; border:2px solid var(--gen); border-radius:2px; box-shadow:0 0 0 9999px rgba(0,0,0,.38); pointer-events:none; }
-  #box span { position:absolute; top:-21px; left:-2px; background:var(--gen); color:#fff; font-size:11px; padding:1px 6px; border-radius:3px; white-space:nowrap; }
+  #box { position:absolute; display:none; border:2px solid var(--box); border-radius:2px; box-shadow:0 0 0 9999px rgba(0,0,0,.38); pointer-events:none; }
+  #box span { position:absolute; top:-21px; left:-2px; background:var(--box); color:#fff; font-size:11px; padding:1px 6px; border-radius:3px; white-space:nowrap; }
   aside { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; align-self:start; }
   .modes { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:18px; }
   .modes button { background:transparent; color:var(--muted); border:1px solid var(--line); border-radius:8px; padding:8px; font:inherit; font-size:12px; cursor:pointer; text-align:left; }
