@@ -44,8 +44,20 @@ pub fn router(detector: Arc<Detector>) -> Router {
         .route("/", get(index))
         .route("/api/health", get(health))
         .route("/api/detect", post(detect))
+        .route("/api/shutdown", post(shutdown))
         .layer(DefaultBodyLimit::max(MAX_UPLOAD))
         .with_state(detector)
+}
+
+/// The Exit button posts here. Replies, then exits the process a beat later so the
+/// response reaches the browser first. This is a single-user local tool, so a hard exit is fine.
+async fn shutdown() -> impl IntoResponse {
+    eprintln!("shutdown requested from the UI — stopping");
+    tokio::spawn(async {
+        tokio::time::sleep(std::time::Duration::from_millis(250)).await;
+        std::process::exit(0);
+    });
+    Json(json!({ "ok": true, "message": "server stopping" }))
 }
 
 async fn index() -> Html<&'static str> {
@@ -89,28 +101,76 @@ async fn detect(
         .await
         .map_err(|e| ApiError(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
         .map_err(|e| ApiError(StatusCode::UNPROCESSABLE_ENTITY, e.to_string()))?;
+    let (sw, sh, pass) = (prepared.width, prepared.height, prepared.passthrough);
     let (detection, _raw) = d
         .detect_excluding(&prepared, mode, &exclude)
         .await
-        .map_err(|e| match e {
-            JevError::Rejected { .. } => ApiError(StatusCode::UNPROCESSABLE_ENTITY, e.to_string()),
-            _ => ApiError(StatusCode::BAD_GATEWAY, e.to_string()),
+        .map_err(|e| {
+            eprintln!("  detect error (mode {}): {e}", mode.number());
+            match e {
+                JevError::Rejected { .. } => {
+                    ApiError(StatusCode::UNPROCESSABLE_ENTITY, e.to_string())
+                }
+                _ => ApiError(StatusCode::BAD_GATEWAY, e.to_string()),
+            }
         })?;
+    // Verbose per-request log so `serve` shows what's happening in the terminal.
+    let conf = detection
+        .confidence
+        .map(|c| format!("{:.0}%", c * 100.0))
+        .unwrap_or_else(|| "n/a".into());
+    eprintln!(
+        "  mode {} -> {} ({}) in {} ms, ${:.6}, sent {sw}x{sh}{}",
+        mode.number(),
+        detection.verdict,
+        conf,
+        detection.latency_ms,
+        detection.cost.unwrap_or(0.0),
+        if pass {
+            " (original bytes)"
+        } else {
+            " (resized)"
+        },
+    );
     Ok(Json(DetectResponse {
         detection,
-        sent_width: prepared.width,
-        sent_height: prepared.height,
-        passthrough: prepared.passthrough,
+        sent_width: sw,
+        sent_height: sh,
+        passthrough: pass,
     }))
 }
 
-pub async fn serve(detector: Arc<Detector>, port: u16) -> Result<()> {
+pub async fn serve(detector: Arc<Detector>, port: u16, open: bool) -> Result<()> {
     let addr = SocketAddr::from(([127, 0, 0, 1], port));
     let listener = tokio::net::TcpListener::bind(addr).await?;
-    eprintln!(
-        "jev-gen-detect UI on http://{addr} (model {})",
-        detector.model()
-    );
+    let url = format!("http://{addr}");
+    // Verbose startup banner so it's clear what's running.
+    eprintln!("─────────────────────────────────────────────");
+    eprintln!(" jev-gen-detect UI");
+    eprintln!("   url:    {url}");
+    eprintln!("   model:  {} (resolved per request)", detector.model());
+    eprintln!("   routes: GET /  ·  POST /api/detect  ·  GET /api/health  ·  POST /api/shutdown");
+    eprintln!("   bound to 127.0.0.1 only · Exit button in the UI (or Ctrl-C) stops the server");
+    eprintln!("─────────────────────────────────────────────");
+    if open {
+        open_browser(&url);
+    }
+    eprintln!("ready — waiting for requests (each detection logs a line below)");
     axum::serve(listener, router(detector)).await?;
     Ok(())
+}
+
+/// Best-effort open the UI in the default browser. macOS `open`, Linux `xdg-open`, Windows `start`.
+fn open_browser(url: &str) {
+    let (cmd, args): (&str, &[&str]) = if cfg!(target_os = "macos") {
+        ("open", &[])
+    } else if cfg!(target_os = "windows") {
+        ("cmd", &["/C", "start"])
+    } else {
+        ("xdg-open", &[])
+    };
+    match std::process::Command::new(cmd).args(args).arg(url).spawn() {
+        Ok(_) => eprintln!("opening {url} in your browser ..."),
+        Err(e) => eprintln!("couldn't auto-open the browser ({e}); open {url} manually"),
+    }
 }

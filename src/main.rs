@@ -81,10 +81,13 @@ enum Cmd {
         #[arg(long)]
         run_id: String,
     },
-    /// Local web UI on 127.0.0.1
+    /// Local web UI on 127.0.0.1 (opens your browser automatically)
     Serve {
         #[arg(long, default_value_t = 8080)]
         port: u16,
+        /// Don't auto-open the browser on startup
+        #[arg(long)]
+        no_open: bool,
     },
 }
 
@@ -149,9 +152,9 @@ async fn main() -> Result<()> {
             report::write(&run_dir, &modes)?;
             println!("{}", std::fs::read_to_string(run_dir.join("report.md"))?);
         }
-        Cmd::Serve { port } => {
+        Cmd::Serve { port, no_open } => {
             let detector = Arc::new(build_detector(&cli.config_dir)?);
-            server::serve(detector, port).await?;
+            server::serve(detector, port, !no_open).await?;
         }
     }
     Ok(())
