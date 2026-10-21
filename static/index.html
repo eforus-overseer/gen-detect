@@ -157,6 +157,8 @@ function render(j, rtt) {
   );
   if (j.show_box && j.artifact_box) {
     const b = j.artifact_box;
+    $("#box span").textContent =
+      j.box_confidence == null ? "artifact" : `artifact · ${pct(j.box_confidence, 0)}`;
     Object.assign($("#box").style, {
       display: "block",
       left: `${b.left * 100}%`, top: `${b.top * 100}%`,
