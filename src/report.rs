@@ -71,6 +71,7 @@ pub fn build(run_dir: &Path, modes: &ModesFile) -> Result<Report> {
         at_50: ious.iter().filter(|v| **v >= 0.5).count() as f64 / ious.len() as f64,
     });
     let latencies: Vec<u64> = ok_lines.iter().filter_map(|l| l.latency_ms).collect();
+    // `lines` is already deduplicated by latest_by_id, so no double-counting of retried rows.
     let total_cost_usd: f64 = lines.iter().filter_map(|l| l.cost).sum();
     let models: BTreeSet<String> = ok_lines.iter().filter_map(|l| l.model.clone()).collect();
 
@@ -85,6 +86,7 @@ pub fn build(run_dir: &Path, modes: &ModesFile) -> Result<Report> {
         iou,
         latency_p50_ms: percentile(&latencies, 50.0),
         latency_p95_ms: percentile(&latencies, 95.0),
+        // Denominator is ok_lines to match the accuracy metric; Error rows may also have incurred cost.
         cost_per_1k_usd: (!ok_lines.is_empty())
             .then(|| total_cost_usd / ok_lines.len() as f64 * 1000.0),
         total_cost_usd,

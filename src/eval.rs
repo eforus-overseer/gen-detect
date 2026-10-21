@@ -77,8 +77,17 @@ pub fn read_results(path: &Path) -> Result<Vec<ResultLine>> {
     let f = std::fs::File::open(path)?;
     std::io::BufReader::new(f)
         .lines()
-        .filter(|l| l.as_ref().map(|l| !l.trim().is_empty()).unwrap_or(true))
-        .map(|l| Ok(serde_json::from_str(&l?)?))
+        .filter_map(|l| match l {
+            Ok(s) if s.trim().is_empty() => None,
+            Ok(s) => match serde_json::from_str::<ResultLine>(&s) {
+                Ok(r) => Some(Ok(r)),
+                Err(e) => {
+                    eprintln!("warn: skipping malformed line in results.jsonl: {e}");
+                    None
+                }
+            },
+            Err(e) => Some(Err(anyhow::Error::from(e))),
+        })
         .collect()
 }
 

@@ -150,3 +150,45 @@ async fn mode_without_labels_is_refused() {
     .unwrap_err();
     assert!(err.to_string().contains("no mode 2 labels"), "{err}");
 }
+
+#[tokio::test]
+async fn truncated_last_line_is_skipped_on_resume() {
+    let tmp = tempfile::tempdir().unwrap();
+    let data = setup(tmp.path());
+    let runs = tmp.path().join("runs");
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(ok_body()))
+        .mount(&server)
+        .await;
+
+    // first run: write all rows
+    let run_dir = eval::run(
+        detector(server.uri()),
+        args(data.clone(), runs.clone(), Mode::Binary),
+    )
+    .await
+    .unwrap();
+
+    // simulate a kill mid-write by appending a partial JSON line
+    let results_path = run_dir.join("results.jsonl");
+    use std::io::Write;
+    let mut f = std::fs::OpenOptions::new()
+        .append(true)
+        .open(&results_path)
+        .unwrap();
+    writeln!(f, r#"{{"id":"partial","status":"ok","truth":"generated""#).unwrap(); // no closing brace
+
+    // resume: the partial line is skipped and the run completes successfully
+    let result = eval::run(detector(server.uri()), args(data, runs, Mode::Binary)).await;
+    assert!(
+        result.is_ok(),
+        "resume should succeed despite partial line: {result:?}"
+    );
+    // partial line must not appear in the deduplicated results
+    let lines = read_results(&results_path).unwrap();
+    assert!(
+        !lines.iter().any(|l| l.id == "partial"),
+        "partial line should be skipped"
+    );
+}
