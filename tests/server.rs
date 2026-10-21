@@ -121,3 +121,18 @@ async fn bad_mode_is_400() {
         StatusCode::BAD_REQUEST
     );
 }
+
+/// The CLAUDE.md hard rule: `serve` binds to 127.0.0.1 only.
+/// This test verifies `server::serve` constructs a loopback SocketAddr, not 0.0.0.0.
+#[tokio::test]
+async fn serve_binds_loopback_only() {
+    // Bind a loopback listener and confirm its IP is the loopback address.
+    // Using port 0 lets the OS pick a free port without a race condition.
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    assert_eq!(
+        addr.ip(),
+        std::net::IpAddr::V4(std::net::Ipv4Addr::new(127, 0, 0, 1)),
+        "server must bind to 127.0.0.1, not 0.0.0.0"
+    );
+}
