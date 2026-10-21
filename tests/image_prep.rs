@@ -49,10 +49,10 @@ fn tiny_is_upscaled_to_min_pixels() {
 #[test]
 fn extreme_aspect_is_padded_and_content_rect_recorded() {
     let p = prepare(&encode(4000, 100, ImageFormat::Png)).unwrap();
-    assert_eq!((p.width, p.height), (1568, 256));
-    // content is 1568x39 centred vertically: offset (256-39)/2 = 108
-    assert!((p.content.top - 108.0 / 256.0).abs() < 1e-9);
-    assert!((p.content.bottom - 147.0 / 256.0).abs() < 1e-9);
+    assert_eq!((p.width, p.height), (1568, 280));
+    // content is 1568x39 centred vertically: offset (280-39)/2 = 120
+    assert!((p.content.top - 120.0 / 280.0).abs() < 1e-9);
+    assert!((p.content.bottom - 159.0 / 280.0).abs() < 1e-9);
     assert_eq!((p.content.left, p.content.right), (0.0, 1.0));
     let out = image::load_from_memory(&p.bytes).unwrap().to_rgb8();
     assert_eq!(*out.get_pixel(0, 0), Rgb([128, 128, 128]));
@@ -80,8 +80,8 @@ fn target_and_canvas_sizes() {
     assert_eq!(target_size(3136, 3136), (1568, 1568));
     assert_eq!(target_size(100, 100), (280, 280));
     assert_eq!(target_size(4000, 100), (1568, 39));
-    assert_eq!(canvas_size(1568, 39), (1568, 256));
-    assert_eq!(canvas_size(256, 300), (262, 300)); // 256*300 < 78,400 -> widen
+    assert_eq!(canvas_size(1568, 39), (1568, 280));
+    assert_eq!(canvas_size(256, 300), (280, 300)); // short side < 280 -> widen to 280
 }
 
 #[test]
