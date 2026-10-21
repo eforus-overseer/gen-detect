@@ -377,7 +377,8 @@ pub async fn fetch(
     let counts = sampler.counts().clone();
     let rows = sampler.into_rows();
     // Write params first so both files exist atomically on completion.
-    // If killed between the two, only fetch.json.tmp exists; next run starts fresh.
+    // If killed after write_manifest but before the rename, manifest.jsonl exists but
+    // fetch.json does not; the idempotency guard requires both, so next run starts fresh.
     let params_tmp = params_path.with_extension("json.tmp");
     std::fs::write(&params_tmp, serde_json::to_vec_pretty(&params)?)?;
     write_manifest(&dir, &rows)?;
