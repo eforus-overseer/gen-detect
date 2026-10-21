@@ -5,31 +5,68 @@ and **Jev Box** (localization), called through OpenRouter.
 
 - **Mode 1** asks whether an image is `generated` or `authentic`.
 - **Mode 2** asks which generator made it: `real / midjourney / stable_diffusion / dalle / gan / other_diffusion`.
-- Each request also asks Jev Box for the **most telling artifact region**. The UI only draws it when the
+- Each request also asks Jev Box for the **most telling artifact region**. It's shown only when the
   verdict isn't authentic, because Box always returns a box.
 
 ## Setup
 
 ```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh   # if Rust isn't installed
-cp .env.example .env   # add OPENROUTER_API_KEY
+cp .env.example .env            # then edit .env (see below)
 cargo build --release
 ```
 
-## Use
+`.env` keys:
+
+| key | required | purpose |
+|---|---|---|
+| `OPENROUTER_API_KEY` | yes | reaches Jev through OpenRouter's Decisions API |
+| `JEV_MODEL` | no | model id; defaults to `~typesafe/jev-latest` (alias for the newest release) |
+| `HF_TOKEN` | no | only for gated Hugging Face datasets or higher download rate limits |
+
+If `cargo` isn't on your PATH after installing rustup, run `. "$HOME/.cargo/env"` (or open a new shell).
+
+## Web UI
 
 ```bash
-cargo run --release -- serve                       # http://127.0.0.1:8080
-cargo run --release -- detect photo.jpg --mode 2   # JSON to stdout
+cargo run --release -- serve                 # http://127.0.0.1:8080 (default port)
+cargo run --release -- serve --port 9000     # pick another port
 ```
 
-## Evaluate on Hugging Face datasets
+Open the printed URL, then **drop an image** onto the panel (or click to choose, or paste with ⌘V/Ctrl-V).
+Accepts PNG, JPEG, or WebP. Use the **Mode 1 / Mode 2** toggle top-right.
+
+You'll see the verdict, a probability bar per option, and — when the verdict isn't authentic/real — a
+blue box marking the region Jev found most telling, labelled with its confidence (e.g. `artifact · 72%`).
+Below that: the served model, latency, cost, and whether the image was sent byte-for-byte or resized.
+
+Behaviour worth knowing:
+
+- **Switching modes doesn't re-classify.** Each image's result is cached per mode, so flipping Mode 1 ↔ 2
+  shows the stored result instantly instead of making (and paying for) another call. Loading a new image
+  clears the cache.
+- **Mode 1 "generated" removes `real` from Mode 2.** Once Mode 1 has judged an image generated, switching
+  to Mode 2 drops the `real` option so Jev must name a generator. Run Mode 1 first for this to apply.
+
+The server binds to `127.0.0.1` only — it is not reachable from other machines. **Stop it with Ctrl-C**
+(or, if backgrounded: `lsof -ti:8080 | xargs kill`).
+
+## One-shot CLI
 
 ```bash
-cargo run --release -- fetch --dataset tiny-genimage --per-class 50
-cargo run --release -- eval  --dataset tiny-genimage --mode 1 --limit 5   # smoke test first
-cargo run --release -- eval  --dataset tiny-genimage --mode 2 --run-id tg-m2
-cargo run --release -- report --run-id tg-m2
+cargo run --release -- detect photo.jpg --mode 1   # prints JSON to stdout
+cargo run --release -- detect photo.jpg --mode 2
+```
+
+## Evaluate on Hugging Face datasets (Rust harness)
+
+Per-dataset accuracy, F1, confusion matrix, Box IoU, latency, and cost. Smoke-test with `--limit` first.
+
+```bash
+cargo run --release -- fetch  --dataset tiny-genimage --per-class 50
+cargo run --release -- eval   --dataset tiny-genimage --mode 1 --limit 5 --run-id smoke   # cheap check
+cargo run --release -- eval   --dataset tiny-genimage --mode 2 --run-id tg-m2             # full run
+cargo run --release -- report --run-id tg-m2                                              # re-render report
 ```
 
 | key | dataset | used for |
@@ -39,16 +76,52 @@ cargo run --release -- report --run-id tg-m2
 | `openimages-inpainted` | XAI/OpenImages-Inpainted | Box IoU against the inpainted bbox |
 | `coco-inpainted` | KhangTruong/COCO-inpainted | Box IoU against the inpainting mask |
 
-Each sample is deterministic (`--seed`). Runs can be resumed (rows already done are skipped), and
-`results.jsonl` is append-only and keeps every raw Jev response. `report.md` includes accuracy, per-class
-P/R/F1, the confusion matrix, Box IoU, p50/p95 latency, and cost per 1k images (from `usage.cost`).
+Each sample is deterministic (`--seed`). Runs resume (rows already done are skipped; `--overwrite` redoes
+them). `runs/<id>/results.jsonl` is append-only and keeps every raw Jev response; `report.md` has accuracy,
+per-class P/R/F1, the confusion matrix, Box IoU, p50/p95 latency, and cost per 1k images (from `usage.cost`).
 
-Datasets and prompts are configured in `config/datasets.toml` and `config/modes.toml`.
-`data/` and `runs/` are gitignored. Check each dataset's license before you reuse its images.
+## Binary precision/recall across datasets (Python harness)
+
+`scripts/binary_eval.py` pools several datasets into one balanced generated-vs-authentic set and scores
+each image through the Rust `detect` binary (Mode 1), so image prep, retries, and key redaction match the
+real detector. Pure stdlib — no extra Python packages. Reports precision, recall, F1, and a per-source
+accuracy breakdown for the `generated` class.
+
+```bash
+# build the binary the harness calls, and set OPENROUTER_API_KEY in .env, first
+cargo build --release
+
+python3 scripts/binary_eval.py --limit 10            # cheap smoke test (~$0.001)
+python3 scripts/binary_eval.py --target 5000         # full run; balances to whatever's available
+python3 scripts/binary_eval.py --skip-fetch          # reuse already-downloaded samples
+python3 scripts/binary_eval.py --overwrite           # re-score from scratch
+```
+
+Key flags: `--target N` (total images, balanced across the two classes), `--limit N` (cap scored images),
+`--concurrency N` (parallel `detect` calls, default 8), `--seed N`, `--out DIR` (default `runs/binary-eval`).
+It's resumable — errored rows are retried on the next run; successful verdicts are not re-scored. Output is
+`results.csv` (one row per image) plus `summary.json`. The datasets and sample sizes it pools are the
+`DATASETS` list near the top of the script; edit there to change the mix.
+
+## Measured results (live Jev API, Oct 2026)
+
+| task | n | result |
+|---|---|---|
+| Binary generated vs authentic (GenImage + CommunityForensics) | 1,644 | precision 0.857, recall 0.809, F1 0.832, accuracy 0.837 |
+| Mode 2 generator attribution (Tiny-GenImage) | 24 | accuracy ~0.38 — attribution is much harder than binary |
+
+Cost is about **$0.05 per 1,000 images**; median latency ~450 ms. Binary accuracy held steady across both
+source datasets (~0.84 each), so the signal isn't an artifact of one dataset.
 
 ## Notes
 
-- Images already inside Jev's limits (PNG/JPEG, 280-1568 px per side) are sent byte-for-byte, so generator
-  fingerprints survive. Anything else is EXIF-rotated, resized with Lanczos, and sent as lossless PNG.
-- `JEV_MODEL` defaults to `~typesafe/jev-latest`. Every result records the dated snapshot that served it.
-- The server only binds to `127.0.0.1`.
+- Images already inside Jev's limits (PNG/JPEG, **280–1568 px per side**, 78,400–2,458,624 px total) are sent
+  byte-for-byte, so generator fingerprints survive. Anything else is EXIF-rotated, resized with Lanczos, and
+  sent as lossless PNG. (280 = √78,400; the live API rejects a short side in [256, 279] even though an
+  OpenRouter doc says 256.)
+- Jev Box always returns a box, even on authentic images, so the box is only surfaced when the verdict is
+  not authentic/real.
+- `JEV_MODEL` defaults to `~typesafe/jev-latest`. Every result records the dated snapshot that actually
+  served it, so results stay reproducible as the alias moves.
+- Datasets and prompts are configured in `config/datasets.toml` and `config/modes.toml` — no recompile needed.
+- `data/`, `runs/`, and `.env` are gitignored. Check each dataset's license before reusing its images.

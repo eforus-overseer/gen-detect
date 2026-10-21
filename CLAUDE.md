@@ -29,6 +29,10 @@ Design: `docs/specs/2026-10-20-jev-gen-detect-design.md`.
 ## Commands
 
 - `cargo test`
-- `cargo run -- serve` | `fetch` | `eval` | `detect` (see README)
+- `cargo run --release -- serve` | `fetch` | `eval` | `detect` (see README for each)
+- `cargo run --release -- serve` runs the UI on 127.0.0.1:8080; stop with Ctrl-C (or
+  `lsof -ti:8080 | xargs kill` if backgrounded).
+- `python3 scripts/binary_eval.py --limit 10` — Python precision/recall harness (smoke-test first);
+  drives the release `detect` binary, so build it first. Full run: `--target 5000`.
 
 Conventional commits: `feat(scope): ...`, `fix(scope): ...`.
