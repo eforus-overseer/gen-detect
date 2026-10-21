@@ -12,6 +12,9 @@
   header h1 { font-size:15px; margin:0; letter-spacing:.02em; }
   header .sub, .muted { color:var(--muted); }
   header .model { margin-left:auto; color:var(--muted); font:12px ui-monospace, monospace; }
+  header #exit { margin-left:14px; background:transparent; color:var(--gen); border:1px solid var(--line); border-radius:7px; padding:5px 12px; font:inherit; font-size:12px; cursor:pointer; }
+  header #exit:hover { border-color:var(--gen); background:rgba(255,93,93,.1); }
+  #stopped { position:fixed; inset:0; display:none; align-items:center; justify-content:center; flex-direction:column; gap:8px; background:rgba(15,17,21,.92); color:var(--muted); z-index:10; text-align:center; }
   main { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:24px; padding:24px; max-width:1240px; margin:0 auto; }
   @media (max-width: 860px) { main { grid-template-columns:1fr; } }
   #drop { border:1px dashed var(--line); border-radius:12px; min-height:440px; display:flex; align-items:center; justify-content:center; background:var(--panel); cursor:pointer; padding:16px; }
@@ -39,10 +42,12 @@
 </style>
 </head>
 <body>
+<div id="stopped"><div style="font-size:15px;color:#e6e8ee">Server stopped</div><div>You can close this tab.</div></div>
 <header>
   <h1>jev-gen-detect</h1>
   <span class="sub">AI-generated image detection with Jev Image + Jev Box</span>
   <span class="model" id="model"></span>
+  <button id="exit" title="Stop the local server">Exit</button>
 </header>
 <main>
   <section id="drop" title="Click, drop, or paste an image">
@@ -79,6 +84,12 @@ function el(tag, props = {}, ...kids) {
 const show = (...nodes) => $("#result").replaceChildren(...nodes);
 
 fetch("/api/health").then((r) => r.json()).then((h) => { $("#model").textContent = h.model; });
+
+$("#exit").onclick = async () => {
+  if (!confirm("Stop the jev-gen-detect server?")) return;
+  try { await fetch("/api/shutdown", { method: "POST" }); } catch (e) { /* server is going down */ }
+  $("#stopped").style.display = "flex";
+};
 
 document.querySelectorAll(".modes button").forEach((b) => (b.onclick = () => {
   document.querySelectorAll(".modes button").forEach((x) => x.classList.toggle("active", x === b));
