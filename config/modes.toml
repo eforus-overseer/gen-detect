@@ -1,0 +1,48 @@
+# Prompts for both detector modes. Edit freely; no recompile needed.
+# Option order is preserved in the request and in report tables.
+
+# Instructions refer to the image as "the image under review"; reword them if you change the caption.
+state_caption = "Image under review:"
+box_instructions = "the region of the image under review that was produced or altered by AI generation; if the whole image is generated, the region with the most visible generation artifact, such as malformed hands, garbled text, warped geometry, or unnatural texture, excluding any flat gray padding"
+
+[mode1]
+title = "Generated vs authentic"
+instructions = "Was the image under review created or altered by an AI image generator, or is it authentic?"
+negative = "authentic"
+
+[[mode1.options]]
+name = "generated"
+description = "Fully or partly produced by an AI image generator (diffusion model, GAN, Midjourney, DALL-E, Stable Diffusion, or similar), including images where a region was AI-inpainted or AI-edited."
+
+[[mode1.options]]
+name = "authentic"
+description = "Not produced or altered by an AI image generator: a camera photograph or other human-made image, even if resized, cropped, compressed, or conventionally edited."
+
+[mode2]
+title = "Generator attribution"
+instructions = "Which source most likely produced the image under review? If only part of the image was AI-edited, choose the generator family that made the edit."
+negative = "real"
+
+[[mode2.options]]
+name = "real"
+description = "Not produced or altered by an AI image generator: a camera photograph or other human-made image, even if resized, cropped, compressed, or conventionally edited."
+
+[[mode2.options]]
+name = "midjourney"
+description = "Midjourney: highly polished, aesthetic rendering, often cinematic or painterly lighting and composition."
+
+[[mode2.options]]
+name = "stable_diffusion"
+description = "Stable Diffusion family (SD 1.x, SD 2.x, SDXL, and community fine-tunes or derivatives): latent-diffusion texture, common hand, text, and anatomy failures."
+
+[[mode2.options]]
+name = "dalle"
+description = "DALL-E 2 or DALL-E 3 (OpenAI): clean, smooth, illustrative rendering with soft, even lighting."
+
+[[mode2.options]]
+name = "gan"
+description = "A GAN generator (BigGAN, StyleGAN, DF-GAN, and similar): GAN-specific texture artifacts, checkerboard patterns, and warped or melted object structure."
+
+[[mode2.options]]
+name = "other_diffusion"
+description = "Another diffusion or autoregressive generator not listed above (ADM, GLIDE, VQDM, Imagen, Kandinsky, and similar)."

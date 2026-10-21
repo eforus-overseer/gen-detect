@@ -10,6 +10,8 @@
 
 **Spec:** `docs/specs/2026-10-20-jev-gen-detect-design.md`
 
+> **Review fixes supersede this text.** Tasks 2 and 3 were changed after code review: a parsed APNG check, decode limits, gray matte/padding, stricter `ModesFile` validation, a redacted `Settings` Debug, and broadened `config/modes.toml` wording. Where this plan and the committed code disagree for a finished task, **the code wins**. Don't paste plan snippets over it.
+
 **Conventions for every task:**
 - `cargo` isn't on the zsh PATH yet. Use `~/.cargo/bin/cargo` or run `. "$HOME/.cargo/env"` first.
 - Commit as the repo-local identity (already configured). **No AI attribution** in any commit message.
@@ -84,7 +86,7 @@ rand_chacha = "0.3"
 chrono = { version = "0.4", features = ["serde"] }
 futures = "0.3"
 axum = { version = "0.8", features = ["multipart"] }
-parquet = { version = "60", default-features = false, features = ["arrow", "snap", "zstd", "lz4", "flate2"] }
+parquet = { version = "60", default-features = false, features = ["arrow", "snap", "zstd", "lz4", "flate2", "flate2-zlib-rs"] }
 arrow-array = "60"
 arrow-schema = "60"
 arrow-cast = "60"
@@ -1140,7 +1142,8 @@ fn generated_verdict_shows_box_mapped_out_of_padding() {
     assert_eq!(d.box_confidence, Some(0.9));
     assert_eq!(d.model, "typesafe/jev-1.14-20261001");
     assert_eq!(d.latency_ms, 42);
-    assert!((d.cost - 0.0002).abs() < 1e-12);
+    assert!((d.cost.unwrap() - 0.0002).abs() < 1e-12);
+    assert_eq!(d.confidence, Some(0.6));
 }
 
 #[test]
@@ -1200,13 +1203,15 @@ pub struct Detection {
     pub is_negative: bool,
     /// Box is always returned by Jev; only show it when the verdict is not the negative class.
     pub show_box: bool,
-    pub confidence: f64,
+    /// None when Jev omitted it (never faked as 0.0).
+    pub confidence: Option<f64>,
     pub probabilities: BTreeMap<String, f64>,
     /// Artifact box in fractions of the ORIGINAL image (padding removed).
     pub artifact_box: Option<Rect>,
     pub box_confidence: Option<f64>,
     pub model: String,
-    pub cost: f64,
+    /// USD from `usage.cost`; None when the response didn't report it.
+    pub cost: Option<f64>,
     pub latency_ms: u64,
 }
 
@@ -1229,7 +1234,7 @@ pub fn interpret(d: &Decision, mode: Mode, m: &ModeConfig, content: &Rect, laten
         other => return Err(JevError::Shape(format!("expected a choice answer for `{VERDICT_Q}`, got {other:?}"))),
     };
     let (artifact_box, box_confidence) = match d.answers.get(BOX_Q) {
-        Some(Answer::Locate { rect, confidence }) => (Some(rect.relative_to(content)), Some(*confidence)),
+        Some(Answer::Locate { rect, confidence }) => (Some(rect.relative_to(content)), *confidence),
         _ => (None, None),
     };
     let is_negative = verdict == m.negative;
@@ -1275,8 +1280,11 @@ impl Detector {
             .client
             .decide(build_state(&self.modes.state_caption, img), build_questions(m, &self.modes.box_instructions))
             .await?;
-        let detection = interpret(&decision, mode, m, &img.content, started.elapsed().as_millis() as u64)?;
-        Ok((detection, decision.raw))
+        match interpret(&decision, mode, m, &img.content, started.elapsed().as_millis() as u64) {
+            Ok(detection) => Ok((detection, decision.raw)),
+            // a paid response we can't use: keep the raw body for chain of custody
+            Err(e) => Err(JevError::Unparsed { msg: e.to_string(), raw: decision.raw }),
+        }
     }
 }
 ```
@@ -2390,6 +2398,12 @@ Run: `~/.cargo/bin/cargo run -q -- fetch --dataset openimages-inpainted --per-cl
 `python3 -c "import json;[print(r['width'],r['height'],r['fields']['original_size']) for r in map(json.loads,open('data/openimages-inpainted/manifest.jsonl'))]"`
 Expected: `width height` match `original_size` (same values, or the same aspect ratio). If they don't (for example `image_aft` is a crop), switch `image_column` to an image whose size matches `original_size`, or switch the box truth to `bbox_crop_aft` with `crop_aft_size` in `config/datasets.toml`. Then rerun with `--overwrite`.
 
+- [ ] **Step 13b: Live check: CommunityForensics generator names → Mode 2 classes**
+
+Run: `~/.cargo/bin/cargo run -q -- fetch --dataset community-forensics --per-class 2 --max-shards 40`, then
+`python3 -c "import json,collections;c=collections.Counter((r['fields'].get('model_name'),r['fields'].get('architecture'),r['mode2']) for r in map(json.loads,open('data/community-forensics/manifest.jsonl')) if r['fields'].get('label')=='1');[print(*k,n) for k,n in sorted(c.items())]"`
+Expected: one line per (model_name, architecture, mode2 class). Check each mapping by hand. Most CF generators are community Stable Diffusion fine-tunes with arbitrary names, so any SD-derived model that falls into `other_diffusion` needs a fix. Use the `architecture` field if it marks SD-family models (for example "LDM"/"SD"), or add explicit `model_name` patterns, to the `mode2` rules in `config/datasets.toml`. Do this before the `stable_diffusion` rule's fallthrough applies. Then rerun the fetch with `--overwrite` and add the corrected mapping as a case in `community_forensics_labels_and_nsfw_exclusion`.
+
 - [ ] **Step 14: Commit**
 
 ```bash
@@ -2428,6 +2442,7 @@ fn line(id: &str, status: Status, truth: &str, pred: Option<&str>, lat: u64, cos
         box_confidence: None,
         box_truth: None,
         iou,
+        passthrough: Some(true),
         latency_ms: Some(lat),
         cost: Some(cost),
         model: Some("typesafe/jev-1.14-20261001".into()),
@@ -2466,6 +2481,8 @@ fn report_uses_latest_line_per_id() {
     assert!((r.classification.accuracy - 2.0 / 3.0).abs() < 1e-12);
     assert_eq!(r.classification.classes, ["generated", "authentic"]);
     assert_eq!(r.latency_p50_ms, Some(200));
+    assert!((r.accuracy_passthrough.unwrap() - 2.0 / 3.0).abs() < 1e-12);
+    assert_eq!(r.accuracy_reencoded, None);
     assert!((r.total_cost_usd - 0.004).abs() < 1e-12);
     assert!((r.cost_per_1k_usd.unwrap() - 0.004 / 3.0 * 1000.0).abs() < 1e-9);
     let iou = r.iou.unwrap();
@@ -2557,6 +2574,7 @@ async fn eval_writes_results_and_resumes_without_new_calls() {
     assert_eq!(lines.iter().filter(|l| l.status == Status::Ok).count(), 2);
     assert_eq!(lines.iter().filter(|l| l.status == Status::SkippedInvalid).count(), 1);
     assert!(lines.iter().any(|l| l.raw.is_some()));
+    assert!(lines.iter().filter(|l| l.status == Status::Ok).all(|l| l.passthrough == Some(true)));
     assert!(run_dir.join("report.md").exists());
 
     // second run: every row is final, so no new API calls (the mock expects exactly 2 in total)
@@ -2633,6 +2651,9 @@ pub struct ResultLine {
     pub box_confidence: Option<f64>,
     pub box_truth: Option<Rect>,
     pub iou: Option<f64>,
+    /// True when the original bytes were sent untouched (no resample/re-encode).
+    #[serde(default)]
+    pub passthrough: Option<bool>,
     pub latency_ms: Option<u64>,
     pub cost: Option<f64>,
     pub model: Option<String>,
@@ -2694,6 +2715,7 @@ fn base_line(row: &ManifestRow, truth: &str, status: Status) -> ResultLine {
         box_confidence: None,
         box_truth: row.box_truth,
         iou: None,
+        passthrough: None,
         latency_ms: None,
         cost: None,
         model: None,
@@ -2703,16 +2725,17 @@ fn base_line(row: &ManifestRow, truth: &str, status: Status) -> ResultLine {
     }
 }
 
-pub fn line_from_detection(row: &ManifestRow, truth: &str, d: &Detection, raw: Value) -> ResultLine {
+pub fn line_from_detection(row: &ManifestRow, truth: &str, d: &Detection, raw: Value, passthrough: bool) -> ResultLine {
     let mut l = base_line(row, truth, Status::Ok);
+    l.passthrough = Some(passthrough);
     l.predicted = Some(d.verdict.clone());
-    l.confidence = Some(d.confidence);
+    l.confidence = d.confidence;
     l.probabilities = d.probabilities.clone();
     l.artifact_box = d.artifact_box;
     l.box_confidence = d.box_confidence;
     l.iou = row.box_truth.zip(d.artifact_box).map(|(t, b)| t.iou(&b));
     l.latency_ms = Some(d.latency_ms);
-    l.cost = Some(d.cost);
+    l.cost = d.cost;
     l.model = Some(d.model.clone());
     l.raw = Some(raw);
     l
@@ -2735,9 +2758,14 @@ async fn process_row(det: &Detector, ds_dir: &Path, mode: Mode, row: &ManifestRo
         Err(e) => return Ok(line_from_error(row, truth, Status::Error, e.to_string())),
     };
     match det.detect(&prepared, mode).await {
-        Ok((d, raw)) => Ok(line_from_detection(row, truth, &d, raw)),
+        Ok((d, raw)) => Ok(line_from_detection(row, truth, &d, raw, prepared.passthrough)),
         Err(e @ JevError::Fatal { .. }) => Err(e),
         Err(e @ JevError::Rejected { .. }) => Ok(line_from_error(row, truth, Status::SkippedInvalid, e.to_string())),
+        Err(JevError::Unparsed { msg, raw }) => {
+            let mut l = line_from_error(row, truth, Status::Error, format!("unparseable response: {msg}"));
+            l.raw = Some(raw); // paid response kept for chain of custody
+            Ok(l)
+        }
         Err(e) => Ok(line_from_error(row, truth, Status::Error, e.to_string())),
     }
 }
@@ -2872,6 +2900,10 @@ pub struct Report {
     pub errors: usize,
     pub skipped_invalid: usize,
     pub classification: ClassMetrics,
+    /// Accuracy split by whether the image was sent untouched. A large gap means
+    /// preprocessing (not the image content) may be driving the verdict.
+    pub accuracy_passthrough: Option<f64>,
+    pub accuracy_reencoded: Option<f64>,
     pub iou: Option<IouStats>,
     pub latency_p50_ms: Option<u64>,
     pub latency_p95_ms: Option<u64>,
@@ -2891,6 +2923,12 @@ pub fn build(run_dir: &Path, modes: &ModesFile) -> Result<Report> {
     let pairs: Vec<(String, String)> =
         ok_lines.iter().filter_map(|l| l.predicted.clone().map(|p| (l.truth.clone(), p))).collect();
     let classification = classification(&pairs, &modes.get(run.mode).option_names());
+    let acc_where = |want: bool| {
+        let sel: Vec<_> = ok_lines.iter().filter(|l| l.passthrough == Some(want)).collect();
+        (!sel.is_empty()).then(|| {
+            sel.iter().filter(|l| l.predicted.as_deref() == Some(l.truth.as_str())).count() as f64 / sel.len() as f64
+        })
+    };
 
     let ious: Vec<f64> = ok_lines.iter().filter_map(|l| l.iou).collect();
     let iou = mean(&ious).map(|m| IouStats {
@@ -2908,6 +2946,8 @@ pub fn build(run_dir: &Path, modes: &ModesFile) -> Result<Report> {
         errors: count(Status::Error),
         skipped_invalid: count(Status::SkippedInvalid),
         classification,
+        accuracy_passthrough: acc_where(true),
+        accuracy_reencoded: acc_where(false),
         iou,
         latency_p50_ms: percentile(&latencies, 50.0),
         latency_p95_ms: percentile(&latencies, 95.0),
@@ -2927,6 +2967,8 @@ pub fn render_markdown(r: &Report) -> String {
     let _ = writeln!(s, "- Requested model: `{}`; served by: {}", r.run.requested_model, served.join(", "));
     let _ = writeln!(s, "- Rows: {} total, {} ok, {} errors, {} skipped (invalid input)", r.total, r.ok, r.errors, r.skipped_invalid);
     let _ = writeln!(s, "- Accuracy: {:.3}, macro-F1: {:.3} (n = {})", c.accuracy, c.macro_f1, c.n);
+    let acc = |v: Option<f64>| v.map(|x| format!("{x:.3}")).unwrap_or_else(|| "n/a".into());
+    let _ = writeln!(s, "- Accuracy by preprocessing: original bytes {}, re-encoded {}", acc(r.accuracy_passthrough), acc(r.accuracy_reencoded));
     let ms = |v: Option<u64>| v.map(|x| format!("{x} ms")).unwrap_or_else(|| "n/a".into());
     let _ = writeln!(s, "- Latency p50 / p95: {} / {}", ms(r.latency_p50_ms), ms(r.latency_p95_ms));
     let per_1k = r.cost_per_1k_usd.map(|v| format!(", ${v:.3} per 1k images")).unwrap_or_default();
@@ -3179,16 +3221,17 @@ function render(j, rtt) {
   const meta = [
     ["served by", j.model],
     ["Jev latency", `${j.latency_ms} ms (round trip ${rtt} ms)`],
-    ["cost", `$${Number(j.cost).toFixed(6)}`],
+    ["cost", j.cost == null ? "n/a" : `$${Number(j.cost).toFixed(6)}`],
     ["sent", `${j.sent_width}x${j.sent_height} ${j.passthrough ? "(original bytes)" : "(resized)"}`],
   ];
   if (j.artifact_box) {
-    meta.push(["box", `${pct(j.box_confidence, 0)} conf${j.show_box ? "" : " (hidden: verdict is not generated)"}`]);
+    const bc = j.box_confidence == null ? "n/a" : pct(j.box_confidence, 0);
+    meta.push(["box", `${bc} conf${j.show_box ? "" : " (hidden: verdict is not generated)"}`]);
   }
   show(
     el("div", { class: "muted" }, "Verdict"),
     el("div", { class: `verdict ${j.is_negative ? "auth" : "gen"}` }, label(j.verdict)),
-    el("div", { class: "muted" }, `confidence ${pct(j.confidence, 0)}`),
+    el("div", { class: "muted" }, j.confidence == null ? "confidence n/a" : `confidence ${pct(j.confidence, 0)}`),
     el("div", { class: "bars" }, probs.map(([k, v]) =>
       el("div", { class: k === j.verdict ? "bar top" : "bar" },
         el("div", { class: "label" }, el("span", {}, label(k)), el("span", {}, pct(v))),

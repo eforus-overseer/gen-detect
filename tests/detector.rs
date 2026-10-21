@@ -1,0 +1,181 @@
+use image::{ImageFormat, Rgb, RgbImage};
+use jev_gen_detect::boxes::Rect;
+use jev_gen_detect::config::{Mode, ModesFile};
+use jev_gen_detect::detector::{build_questions, build_state, interpret, Detector};
+use jev_gen_detect::image_prep::prepare;
+use jev_gen_detect::jev::{parse_decision, Decision, JevClient, JevError};
+use serde_json::json;
+use std::io::Cursor;
+use std::path::Path;
+use wiremock::matchers::method;
+use wiremock::{Mock, MockServer, ResponseTemplate};
+
+fn modes() -> ModesFile {
+    ModesFile::load(Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/config/modes.toml"
+    )))
+    .unwrap()
+}
+
+fn png(w: u32, h: u32) -> Vec<u8> {
+    let mut out = Vec::new();
+    RgbImage::from_pixel(w, h, Rgb([10, 20, 30]))
+        .write_to(&mut Cursor::new(&mut out), ImageFormat::Png)
+        .unwrap();
+    out
+}
+
+fn decision(verdict: &str) -> Decision {
+    parse_decision(
+        &json!({
+            "model": "typesafe/jev-1.14-20261001",
+            "answers": {
+                "verdict": {"type": "choice", "choice": verdict, "confidence": 0.6,
+                            "probabilities": {"generated": 0.8, "authentic": 0.2}},
+                "artifact": {"type": "box", "box": {"top": 0.0, "bottom": 1.0, "left": 0.25, "right": 0.5},
+                             "confidence": 0.9}
+            },
+            "usage": {"input_tokens": 1, "cost": 0.0002}
+        })
+        .to_string(),
+    )
+    .unwrap()
+}
+
+#[test]
+fn questions_contain_choice_and_box_with_ordered_criteria() {
+    let m = modes();
+    let q = build_questions(m.get(Mode::Generator), &m.box_instructions);
+    assert_eq!(q["verdict"]["type"], "choice");
+    let keys: Vec<_> = q["verdict"]["criteria"]
+        .as_object()
+        .unwrap()
+        .keys()
+        .cloned()
+        .collect();
+    assert_eq!(
+        keys,
+        [
+            "real",
+            "midjourney",
+            "stable_diffusion",
+            "dalle",
+            "gan",
+            "other_diffusion"
+        ]
+    );
+    assert_eq!(q["artifact"]["type"], "box");
+    assert!(q["artifact"].get("criteria").is_none());
+}
+
+#[test]
+fn state_is_caption_then_image_part() {
+    let img = prepare(&png(300, 300)).unwrap();
+    let s = build_state("Image under review:", &img);
+    assert_eq!(s[0], "Image under review:");
+    assert_eq!(s[1]["type"], "image_url");
+    assert!(s[1]["image_url"]["url"]
+        .as_str()
+        .unwrap()
+        .starts_with("data:image/png;base64,"));
+}
+
+#[test]
+fn generated_verdict_shows_box_mapped_out_of_padding() {
+    let m = modes();
+    let content = Rect {
+        left: 0.25,
+        right: 0.75,
+        top: 0.0,
+        bottom: 1.0,
+    };
+    let d = interpret(
+        &decision("generated"),
+        Mode::Binary,
+        m.get(Mode::Binary),
+        &content,
+        42,
+    )
+    .unwrap();
+    assert_eq!(d.verdict, "generated");
+    assert!(!d.is_negative && d.show_box);
+    let b = d.artifact_box.unwrap();
+    assert!((b.left - 0.0).abs() < 1e-12 && (b.right - 0.5).abs() < 1e-12);
+    assert_eq!(d.box_confidence, Some(0.9));
+    assert_eq!(d.model, "typesafe/jev-1.14-20261001");
+    assert_eq!(d.latency_ms, 42);
+    assert!((d.cost.unwrap() - 0.0002).abs() < 1e-12);
+    assert_eq!(d.confidence, Some(0.6));
+}
+
+#[test]
+fn authentic_verdict_hides_box_but_keeps_it() {
+    let m = modes();
+    let d = interpret(
+        &decision("authentic"),
+        Mode::Binary,
+        m.get(Mode::Binary),
+        &Rect::full(),
+        1,
+    )
+    .unwrap();
+    assert!(d.is_negative);
+    assert!(!d.show_box);
+    assert!(d.artifact_box.is_some());
+}
+
+#[test]
+fn missing_verdict_is_a_shape_error() {
+    let m = modes();
+    let d = parse_decision(r#"{"model":"x","answers":{}}"#).unwrap();
+    assert!(matches!(
+        interpret(&d, Mode::Binary, m.get(Mode::Binary), &Rect::full(), 0),
+        Err(JevError::Shape(_))
+    ));
+}
+
+#[tokio::test]
+async fn detect_end_to_end_against_mock() {
+    let server = MockServer::start().await;
+    // Box sits inside the content band so un-padding produces non-trivial coordinates.
+    let mock_body = json!({
+        "model": "typesafe/jev-1.14-20261001",
+        "answers": {
+            "verdict": {"type": "choice", "choice": "generated", "confidence": 0.6,
+                        "probabilities": {"generated": 0.8, "authentic": 0.2}},
+            "artifact": {"type": "box",
+                         "box": {"top": 0.5, "bottom": 0.7, "left": 0.2, "right": 0.8},
+                         "confidence": 0.9}
+        },
+        "usage": {"input_tokens": 1, "cost": 0.0002}
+    });
+    Mock::given(method("POST"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(mock_body))
+        .mount(&server)
+        .await;
+    let det = Detector::new(
+        JevClient::new(server.uri(), "k", "~typesafe/jev-latest"),
+        modes(),
+    );
+    // 4000×100 → target (1568, 39) → canvas (1568, 256); content is centred in the padding.
+    let img = prepare(&png(4000, 100)).unwrap();
+    assert!(
+        !img.passthrough,
+        "image should be padded, not passed through"
+    );
+    let (d, raw) = det.detect(&img, Mode::Binary).await.unwrap();
+    assert_eq!(d.verdict, "generated");
+    assert_eq!(raw["model"], "typesafe/jev-1.14-20261001");
+    // Verify box un-padding: left/right are unchanged (no horizontal padding); top is lifted
+    // out of the gray band and is therefore > 0; bottom clamps to 1.0.
+    let b = d.artifact_box.unwrap();
+    assert!((b.left - 0.2).abs() < 1e-9, "left = {}", b.left);
+    assert!((b.right - 0.8).abs() < 1e-9, "right = {}", b.right);
+    assert!(
+        b.top > 0.0,
+        "top should be un-padded above zero, got {}",
+        b.top
+    );
+    assert!((b.bottom - 1.0).abs() < 1e-9, "bottom = {}", b.bottom);
+}

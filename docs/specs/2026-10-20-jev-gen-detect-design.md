@@ -77,7 +77,7 @@ ordered regex label rules), so there's no per-dataset code.
 - `fetch --dataset <key> --per-class N --seed S`: downloads parquet shards with `hf-hub`,
   samples balanced classes deterministically, and writes `data/<key>/manifest.jsonl` plus image files.
   Running it again with the same args is a no-op.
-- `eval --mode 1|2 --dataset <key> [--limit N] [--concurrency 8] [--overwrite] [--no-box]`:
+- `eval --mode 1|2 --dataset <key> [--limit N] [--concurrency 8] [--overwrite]`:
   writes `runs/<run_id>/results.jsonl` (one line per image: id, truth, raw response, parsed
   answer, latency, cost, timestamp). It resumes by skipping ids already present. Raw responses
   are never overwritten unless `--overwrite` is passed. It finishes by writing `report.md` +
