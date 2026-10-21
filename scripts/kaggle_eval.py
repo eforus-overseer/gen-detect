@@ -61,11 +61,15 @@ def download_one(file_name: str, out_dir: Path, env: dict, retries: int = 3) -> 
         return dest
     for attempt in range(retries):
         try:
+            # DEVNULL (not a pipe) + start_new_session so a TimeoutExpired can't deadlock on a
+            # child that inherits and holds the stdout pipe (the kaggle CLI does this) — that
+            # deadlock is what hung the whole batch past the timeout.
             out = subprocess.run(
                 ["kaggle", "datasets", "download", DATASET, "-f", file_name, "-p", str(out_dir), "--force"],
-                capture_output=True, text=True, env=env, timeout=90,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env,
+                timeout=90, start_new_session=True,
             )
-        except subprocess.TimeoutExpired:
+        except (subprocess.TimeoutExpired, OSError):
             if attempt < retries - 1:
                 time.sleep(1.5 * (attempt + 1))
             continue  # a hung Kaggle download must not block the whole batch
