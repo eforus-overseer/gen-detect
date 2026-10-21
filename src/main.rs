@@ -3,10 +3,13 @@ use clap::{Parser, Subcommand};
 use jev_gen_detect::config::{Mode, ModesFile, Settings};
 use jev_gen_detect::datasets::DatasetsFile;
 use jev_gen_detect::detector::Detector;
+use jev_gen_detect::eval::{self, EvalArgs};
 use jev_gen_detect::fetch::{self, FetchParams};
 use jev_gen_detect::image_prep;
 use jev_gen_detect::jev::JevClient;
+use jev_gen_detect::report;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 #[derive(Parser)]
 #[command(
@@ -54,6 +57,29 @@ enum Cmd {
         #[arg(long)]
         overwrite: bool,
     },
+    /// Run the detector over a fetched dataset sample (resumable)
+    Eval {
+        #[arg(long)]
+        dataset: String,
+        #[arg(long, value_enum, default_value = "1")]
+        mode: Mode,
+        /// Only process the first N pending rows (cheap smoke test)
+        #[arg(long)]
+        limit: Option<usize>,
+        #[arg(long, default_value_t = 8)]
+        concurrency: usize,
+        /// Resume or extend an existing run
+        #[arg(long)]
+        run_id: Option<String>,
+        /// Move existing results aside and start the run over
+        #[arg(long)]
+        overwrite: bool,
+    },
+    /// Re-render report.md / report.json for a run (no API calls)
+    Report {
+        #[arg(long)]
+        run_id: String,
+    },
 }
 
 #[tokio::main]
@@ -88,6 +114,34 @@ async fn main() -> Result<()> {
                 max_shards: max_shards.unwrap_or(spec.max_shards),
             };
             fetch::fetch(spec, params, &cli.data_dir, overwrite).await?;
+        }
+        Cmd::Eval {
+            dataset,
+            mode,
+            limit,
+            concurrency,
+            run_id,
+            overwrite,
+        } => {
+            let detector = Arc::new(build_detector(&cli.config_dir)?);
+            let args = EvalArgs {
+                dataset,
+                mode,
+                limit,
+                concurrency,
+                run_id,
+                overwrite,
+                data_dir: cli.data_dir,
+                runs_dir: cli.runs_dir,
+            };
+            let run_dir = eval::run(detector, args).await?;
+            println!("{}", std::fs::read_to_string(run_dir.join("report.md"))?);
+        }
+        Cmd::Report { run_id } => {
+            let modes = ModesFile::load(&cli.config_dir.join("modes.toml"))?;
+            let run_dir = cli.runs_dir.join(run_id);
+            report::write(&run_dir, &modes)?;
+            println!("{}", std::fs::read_to_string(run_dir.join("report.md"))?);
         }
     }
     Ok(())
