@@ -48,7 +48,7 @@ Datasets and prompts are configured in `config/datasets.toml` and `config/modes.
 
 ## Notes
 
-- Images already inside Jev's limits (PNG/JPEG, 256-1568 px per side) are sent byte-for-byte, so generator
+- Images already inside Jev's limits (PNG/JPEG, 280-1568 px per side) are sent byte-for-byte, so generator
   fingerprints survive. Anything else is EXIF-rotated, resized with Lanczos, and sent as lossless PNG.
 - `JEV_MODEL` defaults to `~typesafe/jev-latest`. Every result records the dated snapshot that served it.
 - The server only binds to `127.0.0.1`.

@@ -10,7 +10,10 @@ use image::metadata::Orientation;
 use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader, Limits, Rgb, RgbImage};
 use std::io::Cursor;
 
-pub const MIN_SIDE: u32 = 256;
+// Jev's real minimum side is 280px (= sqrt(MIN_PIXELS)); the live Decisions API rejects a
+// short side in [256, 279] with "Invalid image dimensions" even though an OpenRouter doc says
+// 256. 280 is self-consistent with the 78,400-pixel floor.
+pub const MIN_SIDE: u32 = 280;
 pub const MAX_SIDE: u32 = 1568;
 pub const MIN_PIXELS: u64 = 78_400;
 pub const MAX_PIXELS: u64 = 2_458_624;
