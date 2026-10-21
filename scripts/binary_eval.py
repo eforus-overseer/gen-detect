@@ -131,7 +131,9 @@ def score(binary: str, records: list[Record], results_csv: Path,
     done: set[str] = set()
     if results_csv.exists() and not overwrite:
         with results_csv.open() as f:
-            done = {row["image"] for row in csv.DictReader(f)}
+            # Only a valid verdict counts as done; errored rows are retried on the next run.
+            done = {row["image"] for row in csv.DictReader(f)
+                    if row["predicted"] in (POSITIVE, NEGATIVE)}
     todo = [r for r in records if r.image not in done]
     mode = "w" if overwrite or not results_csv.exists() else "a"
     print(f"  scoring {len(todo)} images ({len(done)} already done), "
@@ -159,7 +161,11 @@ def score(binary: str, records: list[Record], results_csv: Path,
 
 
 def report(results_csv: Path) -> None:
-    rows = list(csv.DictReader(results_csv.open()))
+    # A retried image appears twice (old error, then a valid verdict); keep the last row per image.
+    by_image: dict[str, dict] = {}
+    for row in csv.DictReader(results_csv.open()):
+        by_image[row["image"]] = row
+    rows = list(by_image.values())
     scored = [r for r in rows if r["predicted"] in (POSITIVE, NEGATIVE)]
     errors = [r for r in rows if r["predicted"] not in (POSITIVE, NEGATIVE)]
 
