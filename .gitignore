@@ -18,3 +18,10 @@ runs/
 .DS_Store
 .idea/
 .vscode/
+
+# local example snapshots (may contain personal images; not for the public repo)
+docs/examples/
+
+# python
+__pycache__/
+*.pyc
