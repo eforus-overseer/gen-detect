@@ -122,6 +122,8 @@ impl<'a> Sampler<'a> {
             Some(n) => {
                 self.counts.len() >= n && self.counts.values().all(|c| *c >= self.params.per_class)
             }
+            // Multi-field strata: total cardinality is unknown, so we can't tell if we're done.
+            // The fetch always processes all shards up to max_shards. Use --max-shards to limit.
             None => false,
         }
     }
@@ -360,7 +362,13 @@ pub async fn fetch(
     for (i, file) in files.iter().enumerate() {
         eprintln!("[{}/{}] {} ...", i + 1, files.len(), file);
         let local = hf.download(&spec.repo, file, &dir.join("shards")).await?;
-        let kept = sampler.sample_shard(&local, i)?;
+        let kept = match sampler.sample_shard(&local, i) {
+            Ok(n) => n,
+            Err(e) => {
+                eprintln!("warning: skipping shard {} ({}): {e}", i + 1, file);
+                0
+            }
+        };
         eprintln!("    kept {kept}; strata so far: {:?}", sampler.counts());
         if sampler.is_complete() {
             break;
@@ -368,8 +376,12 @@ pub async fn fetch(
     }
     let counts = sampler.counts().clone();
     let rows = sampler.into_rows();
+    // Write params first so both files exist atomically on completion.
+    // If killed between the two, only fetch.json.tmp exists; next run starts fresh.
+    let params_tmp = params_path.with_extension("json.tmp");
+    std::fs::write(&params_tmp, serde_json::to_vec_pretty(&params)?)?;
     write_manifest(&dir, &rows)?;
-    std::fs::write(&params_path, serde_json::to_vec_pretty(&params)?)?;
+    std::fs::rename(&params_tmp, &params_path)?;
     let short: Vec<_> = counts
         .iter()
         .filter(|(_, c)| **c < params.per_class)

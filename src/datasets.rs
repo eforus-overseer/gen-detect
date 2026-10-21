@@ -172,7 +172,9 @@ pub fn cell_bytes(col: &ArrayRef, row: usize) -> Option<Vec<u8>> {
 }
 
 fn numbers(s: &str) -> Vec<f64> {
-    let re = Regex::new(r"-?\d+(?:\.\d+)?").expect("static regex");
+    use std::sync::OnceLock;
+    static RE: OnceLock<Regex> = OnceLock::new();
+    let re = RE.get_or_init(|| Regex::new(r"-?\d+(?:\.\d+)?").expect("static regex"));
     re.find_iter(s)
         .filter_map(|m| m.as_str().parse().ok())
         .collect()
