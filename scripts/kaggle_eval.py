@@ -33,8 +33,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from binary_eval import (
-    COST_PER_IMAGE, NEGATIVE, POSITIVE, Record, detect, report,
-    require_openrouter_key, running_pr, score,
+    COST_PER_IMAGE, NEGATIVE, POSITIVE, Record, add_shard_args, detect, report,
+    require_openrouter_key, running_pr, score, shard, shard_results_path,
 )
 
 DATASET = "alessandrasala79/ai-vs-human-generated-dataset"
@@ -88,6 +88,7 @@ def download_one(file_name: str, out_dir: Path, env: dict, retries: int = 3) -> 
 def run_all_batched(binary, rows, args, env, images_dir, results_csv) -> None:
     """Score every labeled row, downloading/scoring/deleting in batches so disk never holds
     more than one batch of images. Resumable: rows already scored (by filename) are skipped."""
+    rows = shard(rows, args.shards, args.shard_index)  # disjoint slice for this worker
     done: set[str] = set()
     if results_csv.exists() and not args.overwrite:
         for r in csv.DictReader(results_csv.open()):
@@ -96,10 +97,11 @@ def run_all_batched(binary, rows, args, env, images_dir, results_csv) -> None:
     todo = [r for r in rows if Path(r["file_name"]).name not in done]
     if args.limit:
         todo = todo[:args.limit]
-    print(f"all mode: {len(rows)} labeled, {len(done)} already scored, {len(todo)} to go; "
+    tag = f"shard {args.shard_index}/{args.shards}: " if args.shards > 1 else ""
+    print(f"{tag}all mode: {len(rows)} in this worker, {len(done)} already scored, {len(todo)} to go; "
           f"est. remaining Jev cost ${len(todo) * COST_PER_IMAGE:.2f}", flush=True)
     if not todo:
-        report(results_csv)
+        report(args.out if args.shards > 1 else results_csv)
         return
 
     new_file = args.overwrite or not results_csv.exists()
@@ -158,7 +160,7 @@ def run_all_batched(binary, rows, args, env, images_dir, results_csv) -> None:
                 pass
     f.close()
     print(f"done: {counter['ok']} scored OK, {counter['dl_fail']} downloads failed", flush=True)
-    report(results_csv)
+    report(args.out if args.shards > 1 else results_csv)
 
 
 def main() -> None:
@@ -179,6 +181,7 @@ def main() -> None:
     ap.add_argument("--data-dir", default=Path("data/kaggle-ai-human"), type=Path)
     ap.add_argument("--out", default=Path("runs/kaggle-ai-human"), type=Path)
     ap.add_argument("--overwrite", action="store_true", help="re-score from scratch")
+    add_shard_args(ap)
     args = ap.parse_args()
 
     binary = str(Path(args.bin).resolve())
@@ -194,11 +197,11 @@ def main() -> None:
     images_dir = args.data_dir / "images"
     images_dir.mkdir(parents=True, exist_ok=True)
     args.out.mkdir(parents=True, exist_ok=True)
-    results_csv = args.out / "results.csv"
+    results_csv = shard_results_path(args.out, args.shards, args.shard_index)
 
     if args.all:
         rng = random.Random(args.seed)
-        rng.shuffle(rows)  # mix labels so progress/early-stop stays balanced
+        rng.shuffle(rows)  # mix labels so progress stays balanced (same seed across shards)
         run_all_batched(binary, rows, args, env, images_dir, results_csv)
         return
 
@@ -213,6 +216,7 @@ def main() -> None:
         per_class = min(per_class, max(1, args.limit // 2))
     sample = pos[:per_class] + neg[:per_class]
     rng.shuffle(sample)
+    sample = shard(sample, args.shards, args.shard_index)  # disjoint slice for this worker
     print(f"sampled {len(sample)} ({per_class} generated, {per_class} authentic) of "
           f"{len(pos)}+{len(neg)} labeled; est. Jev cost ${len(sample) * COST_PER_IMAGE:.4f}",
           flush=True)
@@ -248,10 +252,8 @@ def main() -> None:
         sys.exit("no images downloaded; check Kaggle auth and connectivity")
     print(f"scoring {len(records)} downloaded images ...", flush=True)
 
-    args.out.mkdir(parents=True, exist_ok=True)
-    results_csv = args.out / "results.csv"
     score(binary, records, results_csv, args.concurrency, args.overwrite)
-    report(results_csv)
+    report(args.out if args.shards > 1 else results_csv)
 
 
 if __name__ == "__main__":

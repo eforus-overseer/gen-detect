@@ -54,6 +54,25 @@ def require_openrouter_key() -> None:
                  "running (every scored image calls the Jev API). Nothing else will succeed.")
 
 
+def shard(items: list, shards: int, index: int) -> list:
+    """Stride partition: worker `index` takes every `shards`-th item. Disjoint across workers,
+    union is the whole list. Callers must pass a deterministically-ordered list (fixed seed)."""
+    if shards <= 1:
+        return items
+    return items[index::shards]
+
+
+def shard_results_path(out: Path, shards: int, index: int) -> Path:
+    """Per-shard output file so parallel workers never write the same CSV."""
+    return out / (f"results.s{index}of{shards}.csv" if shards > 1 else "results.csv")
+
+
+def add_shard_args(ap: argparse.ArgumentParser) -> None:
+    ap.add_argument("--shards", type=int, default=1,
+                    help="split work across N parallel workers (run one process per shard)")
+    ap.add_argument("--shard-index", type=int, default=0, help="this worker's shard (0-based)")
+
+
 def running_pr(tp: int, fp: int, fn: int, tn: int) -> str:
     """One-line running precision/recall for `generated`, for verbose progress logs."""
     p = tp / (tp + fp) if tp + fp else 0.0
@@ -199,11 +218,14 @@ def score(binary: str, records: list[Record], results_csv: Path,
             list(pool.map(work, todo))
 
 
-def report(results_csv: Path) -> None:
-    # A retried image appears twice (old error, then a valid verdict); keep the last row per image.
+def report(results: Path) -> None:
+    # Accept a single CSV or a directory of shard files (results*.csv) to combine.
+    files = sorted(results.glob("results*.csv")) if results.is_dir() else [results]
+    # A retried image (or the same image across shards) may appear twice; keep the last row.
     by_image: dict[str, dict] = {}
-    for row in csv.DictReader(results_csv.open()):
-        by_image[row["image"]] = row
+    for fp_csv in files:
+        for row in csv.DictReader(fp_csv.open()):
+            by_image[row["image"]] = row
     rows = list(by_image.values())
     scored = [r for r in rows if r["predicted"] in (POSITIVE, NEGATIVE)]
     errors = [r for r in rows if r["predicted"] not in (POSITIVE, NEGATIVE)]
@@ -235,8 +257,9 @@ def report(results_csv: Path) -> None:
         "precision": precision, "recall": recall, "f1": f1, "accuracy": accuracy,
         "tp": tp, "fp": fp, "fn": fn, "tn": tn,
     }
-    (results_csv.parent / "summary.json").write_text(json.dumps(summary, indent=2))
-    print(f"\nwrote {results_csv} and {results_csv.parent / 'summary.json'}")
+    out_dir = results if results.is_dir() else results.parent
+    (out_dir / "summary.json").write_text(json.dumps(summary, indent=2))
+    print(f"\nwrote {out_dir / 'summary.json'}")
 
 
 def main() -> None:
@@ -251,6 +274,7 @@ def main() -> None:
     ap.add_argument("--out", default=Path("runs/binary-eval"), type=Path)
     ap.add_argument("--skip-fetch", action="store_true", help="reuse existing samples")
     ap.add_argument("--overwrite", action="store_true", help="re-score from scratch")
+    add_shard_args(ap)
     args = ap.parse_args()
 
     binary = str(Path(args.bin).resolve())
@@ -268,14 +292,18 @@ def main() -> None:
     if args.limit:
         records = records[:args.limit]
         print(f"  --limit {args.limit}: scoring {len(records)}", flush=True)
+    records = shard(records, args.shards, args.shard_index)
+    if args.shards > 1:
+        print(f"  shard {args.shard_index}/{args.shards}: this worker scores {len(records)}", flush=True)
     if not records:
         sys.exit("no labeled images found; run without --skip-fetch first")
 
     args.out.mkdir(parents=True, exist_ok=True)
-    results_csv = args.out / "results.csv"
+    results_csv = shard_results_path(args.out, args.shards, args.shard_index)
     print("scoring ...", flush=True)
     score(binary, records, results_csv, args.concurrency, args.overwrite)
-    report(results_csv)
+    # Combined report across all shard files in the out dir (one worker printing the whole picture).
+    report(args.out if args.shards > 1 else results_csv)
 
 
 if __name__ == "__main__":
