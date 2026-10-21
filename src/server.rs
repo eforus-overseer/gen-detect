@@ -62,6 +62,8 @@ async fn detect(
 ) -> Result<Json<DetectResponse>, ApiError> {
     let mut mode = Mode::Binary;
     let mut image = None;
+    // Comma-separated option names to drop from the choice question (e.g. "real").
+    let mut exclude: Vec<String> = Vec::new();
     while let Some(field) = mp.next_field().await.map_err(bad)? {
         let name = field.name().unwrap_or_default().to_string();
         match name.as_str() {
@@ -70,6 +72,15 @@ async fn detect(
                 mode = Mode::parse(t.trim()).ok_or_else(|| bad(format!("unknown mode `{t}`")))?;
             }
             "image" => image = Some(field.bytes().await.map_err(bad)?),
+            "exclude" => {
+                let t = field.text().await.map_err(bad)?;
+                exclude = t
+                    .split(',')
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .map(String::from)
+                    .collect();
+            }
             _ => {}
         }
     }
@@ -78,10 +89,13 @@ async fn detect(
         .await
         .map_err(|e| ApiError(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
         .map_err(|e| ApiError(StatusCode::UNPROCESSABLE_ENTITY, e.to_string()))?;
-    let (detection, _raw) = d.detect(&prepared, mode).await.map_err(|e| match e {
-        JevError::Rejected { .. } => ApiError(StatusCode::UNPROCESSABLE_ENTITY, e.to_string()),
-        _ => ApiError(StatusCode::BAD_GATEWAY, e.to_string()),
-    })?;
+    let (detection, _raw) = d
+        .detect_excluding(&prepared, mode, &exclude)
+        .await
+        .map_err(|e| match e {
+            JevError::Rejected { .. } => ApiError(StatusCode::UNPROCESSABLE_ENTITY, e.to_string()),
+            _ => ApiError(StatusCode::BAD_GATEWAY, e.to_string()),
+        })?;
     Ok(Json(DetectResponse {
         detection,
         sent_width: prepared.width,

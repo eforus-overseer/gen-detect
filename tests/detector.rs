@@ -46,7 +46,7 @@ fn decision(verdict: &str) -> Decision {
 #[test]
 fn questions_contain_choice_and_box_with_ordered_criteria() {
     let m = modes();
-    let q = build_questions(m.get(Mode::Generator), &m.box_instructions);
+    let q = build_questions(m.get(Mode::Generator), &m.box_instructions, &[]);
     assert_eq!(q["verdict"]["type"], "choice");
     let keys: Vec<_> = q["verdict"]["criteria"]
         .as_object()
@@ -67,6 +67,41 @@ fn questions_contain_choice_and_box_with_ordered_criteria() {
     );
     assert_eq!(q["artifact"]["type"], "box");
     assert!(q["artifact"].get("criteria").is_none());
+}
+
+#[test]
+fn build_questions_drops_excluded_options_but_keeps_at_least_two() {
+    let m = modes();
+    // Mode 1 said generated → Mode 2 excludes `real`.
+    let q = build_questions(
+        m.get(Mode::Generator),
+        &m.box_instructions,
+        &["real".into()],
+    );
+    let keys: Vec<_> = q["verdict"]["criteria"]
+        .as_object()
+        .unwrap()
+        .keys()
+        .cloned()
+        .collect();
+    assert_eq!(
+        keys,
+        [
+            "midjourney",
+            "stable_diffusion",
+            "dalle",
+            "gan",
+            "other_diffusion"
+        ]
+    );
+
+    // Excluding down to one option is ignored: Mode 1 keeps both of its options.
+    let q1 = build_questions(
+        m.get(Mode::Binary),
+        &m.box_instructions,
+        &["generated".into(), "authentic".into()],
+    );
+    assert_eq!(q1["verdict"]["criteria"].as_object().unwrap().len(), 2);
 }
 
 #[test]

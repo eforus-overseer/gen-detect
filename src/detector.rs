@@ -33,9 +33,20 @@ pub fn build_state(caption: &str, img: &PreparedImage) -> Value {
     json!([caption, { "type": "image_url", "image_url": { "url": img.data_url() } }])
 }
 
-pub fn build_questions(m: &ModeConfig, box_instructions: &str) -> Value {
-    let criteria: Map<String, Value> = m
+pub fn build_questions(m: &ModeConfig, box_instructions: &str, exclude: &[String]) -> Value {
+    // Drop excluded options (e.g. "real" once Mode 1 has ruled the image generated), but never
+    // fall below 2 options — a one-option choice would be meaningless, so ignore exclusions then.
+    let kept: Vec<&crate::config::ModeOption> = m
         .options
+        .iter()
+        .filter(|o| !exclude.contains(&o.name))
+        .collect();
+    let options = if kept.len() >= 2 {
+        kept
+    } else {
+        m.options.iter().collect()
+    };
+    let criteria: Map<String, Value> = options
         .iter()
         .map(|o| (o.name.clone(), Value::String(o.description.clone())))
         .collect();
@@ -109,13 +120,24 @@ impl Detector {
         img: &PreparedImage,
         mode: Mode,
     ) -> Result<(Detection, Value), JevError> {
+        self.detect_excluding(img, mode, &[]).await
+    }
+
+    /// Like `detect`, but drops the named options from the choice question. The UI uses this to
+    /// remove `real` from Mode 2 once Mode 1 has judged the image generated.
+    pub async fn detect_excluding(
+        &self,
+        img: &PreparedImage,
+        mode: Mode,
+        exclude: &[String],
+    ) -> Result<(Detection, Value), JevError> {
         let m = self.modes.get(mode);
         let started = Instant::now();
         let decision = self
             .client
             .decide(
                 build_state(&self.modes.state_caption, img),
-                build_questions(m, &self.modes.box_instructions),
+                build_questions(m, &self.modes.box_instructions, exclude),
             )
             .await?;
         match interpret(
