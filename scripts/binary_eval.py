@@ -58,7 +58,14 @@ def run_fetch(binary: str, data_dir: Path, ds: dict) -> None:
     ]
     print(f"  fetch {ds['key']} (per-class {ds['per_class']}, max-shards {ds['max_shards']}) ...",
           flush=True)
-    subprocess.run(cmd, check=True)
+    # Try idempotently first; if an older sample used different params, rebuild. `fetch`
+    # caches the downloaded parquet shards, so --overwrite only re-samples (no re-download).
+    out = subprocess.run(cmd, capture_output=True, text=True)
+    if out.returncode != 0 and "--overwrite" in out.stderr:
+        print("    existing sample used different params; rebuilding with --overwrite", flush=True)
+        subprocess.run(cmd + ["--overwrite"], check=True)
+    elif out.returncode != 0:
+        sys.exit(f"fetch {ds['key']} failed:\n{out.stderr}")
 
 
 def load_records(data_dir: Path) -> list[Record]:
