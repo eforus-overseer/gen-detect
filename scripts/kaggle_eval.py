@@ -21,17 +21,24 @@ from __future__ import annotations
 
 import argparse
 import csv
+import os
 import random
 import subprocess
 import sys
+import threading
+import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from binary_eval import COST_PER_IMAGE, NEGATIVE, POSITIVE, Record, report, score
+from binary_eval import COST_PER_IMAGE, NEGATIVE, POSITIVE, Record, detect, report, score
 
 DATASET = "alessandrasala79/ai-vs-human-generated-dataset"
+
+
+def truth_of(row: dict, ai_label: int) -> str:
+    return POSITIVE if int(row["label"]) == ai_label else NEGATIVE
 
 
 def kaggle_key(env_path: Path) -> str:
@@ -41,33 +48,106 @@ def kaggle_key(env_path: Path) -> str:
     sys.exit("KAGGLE_TOKEN not found in .env")
 
 
-def download_one(file_name: str, out_dir: Path, env: dict) -> Path | None:
-    """Download a single dataset file; return the local path, or None on failure."""
+def download_one(file_name: str, out_dir: Path, env: dict, retries: int = 3) -> Path | None:
+    """Download a single dataset file; return the local path, or None on failure.
+
+    Retries with backoff because Kaggle throttles rapid single-file requests.
+    """
     dest = out_dir / Path(file_name).name
     if dest.exists() and dest.stat().st_size > 0:
         return dest
-    out = subprocess.run(
-        ["kaggle", "datasets", "download", DATASET, "-f", file_name, "-p", str(out_dir), "--force"],
-        capture_output=True, text=True, env=env,
-    )
-    if out.returncode != 0:
-        return None
-    # The CLI saves the raw file, or a <name>.zip for larger files; normalize to `dest`.
-    if dest.exists():
-        return dest
-    zip_path = out_dir / (Path(file_name).name + ".zip")
-    if zip_path.exists():
-        with zipfile.ZipFile(zip_path) as z:
-            z.extractall(out_dir)
-        zip_path.unlink(missing_ok=True)
-        return dest if dest.exists() else None
+    for attempt in range(retries):
+        out = subprocess.run(
+            ["kaggle", "datasets", "download", DATASET, "-f", file_name, "-p", str(out_dir), "--force"],
+            capture_output=True, text=True, env=env,
+        )
+        if out.returncode == 0:
+            # The CLI saves the raw file, or a <name>.zip for larger files; normalize to `dest`.
+            if dest.exists():
+                return dest
+            zip_path = out_dir / (Path(file_name).name + ".zip")
+            if zip_path.exists():
+                with zipfile.ZipFile(zip_path) as z:
+                    z.extractall(out_dir)
+                zip_path.unlink(missing_ok=True)
+                if dest.exists():
+                    return dest
+        if attempt < retries - 1:
+            time.sleep(1.5 * (attempt + 1))  # back off on throttling
     return None
+
+
+def run_all_batched(binary, rows, args, env, images_dir, results_csv) -> None:
+    """Score every labeled row, downloading/scoring/deleting in batches so disk never holds
+    more than one batch of images. Resumable: rows already scored (by filename) are skipped."""
+    done: set[str] = set()
+    if results_csv.exists() and not args.overwrite:
+        for r in csv.DictReader(results_csv.open()):
+            if r["predicted"] in (POSITIVE, NEGATIVE):
+                done.add(Path(r["image"]).name)
+    todo = [r for r in rows if Path(r["file_name"]).name not in done]
+    if args.limit:
+        todo = todo[:args.limit]
+    print(f"all mode: {len(rows)} labeled, {len(done)} already scored, {len(todo)} to go; "
+          f"est. remaining Jev cost ${len(todo) * COST_PER_IMAGE:.2f}", flush=True)
+    if not todo:
+        report(results_csv)
+        return
+
+    new_file = args.overwrite or not results_csv.exists()
+    lock = threading.Lock()
+    counter = {"n": 0, "dl_fail": 0, "ok": 0}
+    total = len(todo)
+    f = results_csv.open("w" if new_file else "a", newline="")
+    writer = csv.writer(f)
+    if new_file:
+        writer.writerow(["image", "truth", "source", "stratum", "predicted", "error"])
+
+    def fetch(r):
+        return (r, download_one(r["file_name"], images_dir, env))
+
+    def work(rp):
+        r, p = rp
+        verdict, err = detect(binary, str(p))
+        with lock:
+            writer.writerow([str(p), truth_of(r, args.ai_label), "kaggle-ai-human",
+                             f"label{r['label']}", verdict or "", err or ""])
+            f.flush()
+            counter["n"] += 1
+            if verdict in (POSITIVE, NEGATIVE):
+                counter["ok"] += 1
+            if counter["n"] % 100 == 0 or counter["n"] == total:
+                print(f"  [{counter['n']}/{total}] scored, {counter['dl_fail']} dl-failed",
+                      flush=True)
+
+    for start in range(0, total, args.batch):
+        batch = todo[start:start + args.batch]
+        with ThreadPoolExecutor(max_workers=args.dl_concurrency) as pool:
+            fetched = list(pool.map(fetch, batch))
+        got = [(r, p) for r, p in fetched if p is not None]
+        with lock:
+            counter["dl_fail"] += len(batch) - len(got)
+        with ThreadPoolExecutor(max_workers=args.concurrency) as pool:
+            list(pool.map(work, got))
+        # free disk: this batch's images are scored and persisted in results.csv
+        for _, p in got:
+            try:
+                Path(p).unlink()
+            except OSError:
+                pass
+    f.close()
+    print(f"done: {counter['ok']} scored OK, {counter['dl_fail']} downloads failed", flush=True)
+    report(results_csv)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--target", type=int, default=1000, help="total images (balanced 50/50)")
+    ap.add_argument("--all", action="store_true",
+                    help="score every labeled row (batched download/score/delete)")
+    ap.add_argument("--batch", type=int, default=400,
+                    help="images held on disk at once in --all mode")
     ap.add_argument("--limit", type=int, help="cap scored images for a cheap smoke test")
     ap.add_argument("--ai-label", type=int, default=1, choices=[0, 1],
                     help="which CSV label means AI-generated (default 1)")
@@ -87,11 +167,20 @@ def main() -> None:
     if not train_csv.exists():
         sys.exit(f"{train_csv} not found; download train.csv from the dataset first")
 
-    import os
     env = {**os.environ, "KAGGLE_KEY": kaggle_key(Path(".env"))}
-
-    # Balance a sample: half AI-generated, half human, deterministically.
     rows = [r for r in csv.DictReader(train_csv.open()) if r.get("label") in ("0", "1")]
+    images_dir = args.data_dir / "images"
+    images_dir.mkdir(parents=True, exist_ok=True)
+    args.out.mkdir(parents=True, exist_ok=True)
+    results_csv = args.out / "results.csv"
+
+    if args.all:
+        rng = random.Random(args.seed)
+        rng.shuffle(rows)  # mix labels so progress/early-stop stays balanced
+        run_all_batched(binary, rows, args, env, images_dir, results_csv)
+        return
+
+    # Sampled mode: balance a subset, download all, then score.
     rng = random.Random(args.seed)
     pos = [r for r in rows if int(r["label"]) == args.ai_label]      # -> generated
     neg = [r for r in rows if int(r["label"]) != args.ai_label]      # -> authentic
