@@ -32,7 +32,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from binary_eval import COST_PER_IMAGE, NEGATIVE, POSITIVE, Record, detect, report, score
+from binary_eval import (
+    COST_PER_IMAGE, NEGATIVE, POSITIVE, Record, detect, report,
+    require_openrouter_key, running_pr, score,
+)
 
 DATASET = "alessandrasala79/ai-vs-human-generated-dataset"
 
@@ -96,7 +99,7 @@ def run_all_batched(binary, rows, args, env, images_dir, results_csv) -> None:
 
     new_file = args.overwrite or not results_csv.exists()
     lock = threading.Lock()
-    counter = {"n": 0, "dl_fail": 0, "ok": 0}
+    counter = {"n": 0, "dl_fail": 0, "ok": 0, "tp": 0, "fp": 0, "fn": 0, "tn": 0, "err": 0}
     total = len(todo)
     f = results_csv.open("w" if new_file else "a", newline="")
     writer = csv.writer(f)
@@ -108,17 +111,30 @@ def run_all_batched(binary, rows, args, env, images_dir, results_csv) -> None:
 
     def work(rp):
         r, p = rp
+        truth = truth_of(r, args.ai_label)
         verdict, err = detect(binary, str(p))
         with lock:
-            writer.writerow([str(p), truth_of(r, args.ai_label), "kaggle-ai-human",
+            writer.writerow([str(p), truth, "kaggle-ai-human",
                              f"label{r['label']}", verdict or "", err or ""])
             f.flush()
             counter["n"] += 1
-            if verdict in (POSITIVE, NEGATIVE):
+            if verdict == POSITIVE:
+                counter["tp" if truth == POSITIVE else "fp"] += 1
                 counter["ok"] += 1
-            if counter["n"] % 100 == 0 or counter["n"] == total:
-                print(f"  [{counter['n']}/{total}] scored, {counter['dl_fail']} dl-failed",
+            elif verdict == NEGATIVE:
+                counter["fn" if truth == POSITIVE else "tn"] += 1
+                counter["ok"] += 1
+            else:
+                counter["err"] += 1
+            # Verbose: running precision/recall every 50 scored (and a loud warning if errors pile up).
+            if counter["n"] % 50 == 0 or counter["n"] == total:
+                print(f"  [{counter['n']}/{total}] ok {counter['ok']} err {counter['err']} "
+                      f"dl-fail {counter['dl_fail']}  "
+                      f"{running_pr(counter['tp'], counter['fp'], counter['fn'], counter['tn'])}",
                       flush=True)
+            if counter["err"] == 25:
+                print("  WARNING: 25+ scoring errors — check OPENROUTER_API_KEY / rate limits "
+                      "(tail the log)", flush=True)
 
     for start in range(0, total, args.batch):
         batch = todo[start:start + args.batch]
@@ -163,6 +179,7 @@ def main() -> None:
     binary = str(Path(args.bin).resolve())
     if not Path(binary).exists():
         sys.exit(f"detect binary not found at {binary} (run `cargo build --release`)")
+    require_openrouter_key()  # fail fast + inject the Jev key into child detect processes
     train_csv = args.data_dir / "_meta" / "train.csv"
     if not train_csv.exists():
         sys.exit(f"{train_csv} not found; download train.csv from the dataset first")

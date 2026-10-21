@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import random
 import subprocess
 import sys
@@ -29,6 +30,37 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
+
+
+def load_dotenv_keys(keys=("OPENROUTER_API_KEY", "JEV_MODEL"), path=Path(".env")) -> None:
+    """Load selected keys from .env into os.environ so child `detect` processes inherit them,
+    regardless of their cwd (the Rust binary's dotenvy is cwd-dependent; this is not)."""
+    if not path.exists():
+        return
+    for line in path.read_text().splitlines():
+        if "=" not in line or line.lstrip().startswith("#"):
+            continue
+        k, v = line.split("=", 1)
+        k, v = k.strip(), v.strip().strip('"').strip("'")
+        if k in keys and v and not os.environ.get(k):
+            os.environ[k] = v
+
+
+def require_openrouter_key() -> None:
+    """Fail fast with a clear message rather than erroring on every image."""
+    load_dotenv_keys()
+    if not os.environ.get("OPENROUTER_API_KEY"):
+        sys.exit("OPENROUTER_API_KEY is not set in .env or the environment — add it before "
+                 "running (every scored image calls the Jev API). Nothing else will succeed.")
+
+
+def running_pr(tp: int, fp: int, fn: int, tn: int) -> str:
+    """One-line running precision/recall for `generated`, for verbose progress logs."""
+    p = tp / (tp + fp) if tp + fp else 0.0
+    r = tp / (tp + fn) if tp + fn else 0.0
+    f1 = 2 * p * r / (p + r) if p + r else 0.0
+    acc = (tp + tn) / (tp + fp + fn + tn) if (tp + fp + fn + tn) else 0.0
+    return f"P {p:.3f} R {r:.3f} F1 {f1:.3f} acc {acc:.3f}  [TP {tp} FP {fp} FN {fn} TN {tn}]"
 
 # Datasets to pool. per_class/max_shards are passed to the Rust `fetch`; both contribute
 # real (-> authentic) and generated rows via each dataset's mode1 label rules.
@@ -140,7 +172,7 @@ def score(binary: str, records: list[Record], results_csv: Path,
           f"est. cost ${len(todo) * COST_PER_IMAGE:.4f}", flush=True)
 
     lock = threading.Lock()
-    counter = {"n": 0}
+    c = {"n": 0, "tp": 0, "fp": 0, "fn": 0, "tn": 0, "err": 0}
     with results_csv.open(mode, newline="") as f:
         writer = csv.writer(f)
         if mode == "w":
@@ -152,9 +184,16 @@ def score(binary: str, records: list[Record], results_csv: Path,
                 writer.writerow([rec.image, rec.truth, rec.source, rec.stratum,
                                  verdict or "", err or ""])
                 f.flush()
-                counter["n"] += 1
-                if counter["n"] % 50 == 0 or counter["n"] == len(todo):
-                    print(f"    [{counter['n']}/{len(todo)}]", flush=True)
+                c["n"] += 1
+                if verdict == POSITIVE:
+                    c["tp" if rec.truth == POSITIVE else "fp"] += 1
+                elif verdict == NEGATIVE:
+                    c["fn" if rec.truth == POSITIVE else "tn"] += 1
+                else:
+                    c["err"] += 1
+                if c["n"] % 50 == 0 or c["n"] == len(todo):
+                    print(f"    [{c['n']}/{len(todo)}] {c['err']} err  "
+                          f"{running_pr(c['tp'], c['fp'], c['fn'], c['tn'])}", flush=True)
 
         with ThreadPoolExecutor(max_workers=concurrency) as pool:
             list(pool.map(work, todo))
@@ -217,6 +256,7 @@ def main() -> None:
     binary = str(Path(args.bin).resolve())
     if not Path(binary).exists():
         sys.exit(f"detect binary not found at {binary} (run `cargo build --release`)")
+    require_openrouter_key()  # fail fast + inject the key into child detect processes
 
     if not args.skip_fetch:
         print("fetching datasets ...", flush=True)
