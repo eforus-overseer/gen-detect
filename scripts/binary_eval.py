@@ -160,13 +160,20 @@ def balance(records: list[Record], target: int, seed: int) -> list[Record]:
     return chosen
 
 
+# Set by the CLI to compare other models (e.g. perplexity/pplx-decider-v1.2, which needs --no-box).
+DETECT_MODEL: str | None = None
+DETECT_NO_BOX: bool = False
+
+
 def detect(binary: str, image: str) -> tuple[str | None, str | None]:
     """Return (verdict, error). verdict is the Mode 1 choice, or None on failure."""
+    cmd = [binary, "detect", image, "--mode", "1"]
+    if DETECT_MODEL:
+        cmd += ["--model", DETECT_MODEL]
+    if DETECT_NO_BOX:
+        cmd.append("--no-box")
     try:
-        out = subprocess.run(
-            [binary, "detect", image, "--mode", "1"],
-            capture_output=True, text=True, timeout=240,
-        )
+        out = subprocess.run(cmd, capture_output=True, text=True, timeout=240)
     except subprocess.TimeoutExpired:
         return None, "timeout"
     if out.returncode != 0:
@@ -274,8 +281,13 @@ def main() -> None:
     ap.add_argument("--out", default=Path("runs/binary-eval"), type=Path)
     ap.add_argument("--skip-fetch", action="store_true", help="reuse existing samples")
     ap.add_argument("--overwrite", action="store_true", help="re-score from scratch")
+    ap.add_argument("--model", help="override the model id (e.g. perplexity/pplx-decider-v1.2)")
+    ap.add_argument("--no-box", action="store_true", help="omit the Box question (non-Jev models)")
     add_shard_args(ap)
     args = ap.parse_args()
+
+    global DETECT_MODEL, DETECT_NO_BOX
+    DETECT_MODEL, DETECT_NO_BOX = args.model, args.no_box
 
     binary = str(Path(args.bin).resolve())
     if not Path(binary).exists():
