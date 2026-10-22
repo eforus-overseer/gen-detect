@@ -68,7 +68,7 @@ fn community_forensics_labels_and_nsfw_exclusion() {
         ("model_name", "DALLE3"),
         ("architecture", "Diffusion"),
     ]);
-    assert_eq!(l.label(Mode::Generator, &dalle).as_deref(), Some("dalle"));
+    assert_eq!(l.label(Mode::Generator, &dalle).as_deref(), Some("openai"));
     let gan = fields(&[
         ("label", "1"),
         ("model_name", "DFGAN"),

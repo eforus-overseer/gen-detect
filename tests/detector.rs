@@ -60,7 +60,16 @@ fn questions_contain_choice_and_box_with_ordered_criteria() {
             "real",
             "midjourney",
             "stable_diffusion",
-            "dalle",
+            "flux",
+            "openai",
+            "google",
+            "qwen",
+            "seedream",
+            "hunyuan",
+            "kling",
+            "grok",
+            "firefly",
+            "ideogram",
             "gan",
             "other_diffusion"
         ]
@@ -90,7 +99,16 @@ fn build_questions_drops_excluded_options_but_keeps_at_least_two() {
         [
             "midjourney",
             "stable_diffusion",
-            "dalle",
+            "flux",
+            "openai",
+            "google",
+            "qwen",
+            "seedream",
+            "hunyuan",
+            "kling",
+            "grok",
+            "firefly",
+            "ideogram",
             "gan",
             "other_diffusion"
         ]

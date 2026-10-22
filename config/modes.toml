@@ -29,15 +29,51 @@ description = "Not produced or altered by an AI image generator: a camera photog
 
 [[mode2.options]]
 name = "midjourney"
-description = "Midjourney: highly polished, aesthetic rendering, often cinematic or painterly lighting and composition."
+description = "Midjourney (all versions): highly polished, aesthetic rendering, often cinematic or painterly lighting and composition."
 
 [[mode2.options]]
 name = "stable_diffusion"
-description = "Stable Diffusion family (SD 1.x, SD 2.x, SDXL, and community fine-tunes or derivatives): latent-diffusion texture, common hand, text, and anatomy failures."
+description = "Stability AI's Stable Diffusion family (SD 1.x, 2.x, SDXL, SD 3.x) and its many community fine-tunes and derivatives."
 
 [[mode2.options]]
-name = "dalle"
-description = "DALL-E 2 or DALL-E 3 (OpenAI): clean, smooth, illustrative rendering with soft, even lighting."
+name = "flux"
+description = "Black Forest Labs FLUX models (FLUX.1, FLUX 1.1, FLUX Kontext and similar)."
+
+[[mode2.options]]
+name = "openai"
+description = "OpenAI image models: DALL-E 2, DALL-E 3, and GPT-4o / GPT image generation."
+
+[[mode2.options]]
+name = "google"
+description = "Google image models: Imagen and Gemini image generation (including 'Nano Banana')."
+
+[[mode2.options]]
+name = "qwen"
+description = "Alibaba's Qwen-Image and related Alibaba / Tongyi image models."
+
+[[mode2.options]]
+name = "seedream"
+description = "ByteDance's Seedream and SeedEdit image models (including Doubao image generation)."
+
+[[mode2.options]]
+name = "hunyuan"
+description = "Tencent's Hunyuan image models."
+
+[[mode2.options]]
+name = "kling"
+description = "Kuaishou's Kling image generation and Kolors models."
+
+[[mode2.options]]
+name = "grok"
+description = "xAI's Grok image generation (Aurora)."
+
+[[mode2.options]]
+name = "firefly"
+description = "Adobe Firefly image models."
+
+[[mode2.options]]
+name = "ideogram"
+description = "Ideogram image models, known for rendering legible text and typography within images."
 
 [[mode2.options]]
 name = "gan"
@@ -45,4 +81,4 @@ description = "A GAN generator (BigGAN, StyleGAN, DF-GAN, and similar): GAN-spec
 
 [[mode2.options]]
 name = "other_diffusion"
-description = "Another diffusion or autoregressive generator not listed above (ADM, GLIDE, VQDM, Imagen, Kandinsky, and similar)."
+description = "Another AI image generator not listed above (for example ADM, GLIDE, VQDM, Kandinsky, Playground, Recraft, Leonardo)."
