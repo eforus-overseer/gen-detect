@@ -181,3 +181,27 @@ fn png_trailing_bytes_after_iend_are_trimmed_but_still_passthrough() {
         "trailing data must be cut exactly at the end of IEND"
     );
 }
+
+#[test]
+fn compact_reencodes_resized_png_as_jpeg_with_same_geometry() {
+    // A model with a small request-size limit (Cloudflare Clef) rejects multi-MB resized PNGs;
+    // compact() keeps the same pixels/geometry but as a much smaller high-quality JPEG.
+    // photo-like noise (a smooth gradient compresses better as PNG than JPEG, unlike real photos)
+    let mut seed: u32 = 7;
+    let noisy = RgbImage::from_fn(3000, 2000, |_, _| {
+        seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        let v = (seed >> 24) as u8;
+        Rgb([v, v.wrapping_add(40), v.wrapping_add(90)])
+    });
+    let mut png = Vec::new();
+    noisy
+        .write_to(&mut Cursor::new(&mut png), ImageFormat::Png)
+        .unwrap();
+    let p = prepare(&png).unwrap();
+    assert!(!p.passthrough);
+    let c = p.compact().unwrap();
+    assert_eq!(c.mime, "image/jpeg");
+    assert_eq!((c.width, c.height), (p.width, p.height));
+    assert_eq!(c.content, p.content);
+    assert!(c.bytes.len() < p.bytes.len());
+}

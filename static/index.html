@@ -108,6 +108,13 @@ const CLASS_LOGO = {
   grok: "/logos/grok.svg",
   firefly: "/logos/firefly.svg",
 };
+const CLASSIFIER_LOGO = {
+  "~typesafe/jev-latest": "/logos/typesafe.png",
+  "perplexity/pplx-decider-v1.2": "/logos/perplexity.svg",
+  "cloudflare/clef": "/logos/cloudflare.svg",
+  "cloudflare/clef-flash": "/logos/cloudflare.svg",
+  "cloudflare/clef-omni": "/logos/cloudflare.svg",
+};
 // Families/categories with no logo on Wikimedia Commons get a text badge.
 const CLASS_BADGE = {
   flux: "BFL", ideogram: "Ideogram", gan: "GAN", other_diffusion: "other", real: "camera / human",
@@ -119,8 +126,11 @@ function classMark(name, big = false) {
   return null;
 }
 function modelMark(id) {
-  if (id.startsWith("perplexity/")) return el("img", { class: "logo big", src: "/logos/perplexity.svg", alt: "Perplexity" });
-  return el("span", { class: "badge big" }, "TypeSafe Jev"); // no TypeSafe logo on Wikimedia Commons
+  const clean = id.replace(/^~/, "");
+  for (const [prefix, src] of Object.entries(CLASSIFIER_LOGO)) {
+    if (clean.startsWith(prefix)) return el("img", { class: "logo big", src, alt: clean });
+  }
+  return el("span", { class: "badge big" }, clean.split("/").pop());
 }
 const showBrand = () => $("#modelBrand").replaceChildren(modelMark(model));
 

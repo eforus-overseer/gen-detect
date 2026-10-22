@@ -145,6 +145,8 @@ impl Detector {
 
     /// Full control: drop choice options (`exclude`) and/or omit the Box question
     /// (`include_box = false`, required for non-Jev decision models that don't support box).
+    /// On a `Rejected` 422 we retry once with a compact JPEG — Cloudflare Clef rejects resized
+    /// PNGs above ~4 MB; the compact fallback keeps the same pixels at ~10× smaller.
     pub async fn detect_opts(
         &self,
         img: &PreparedImage,
@@ -154,13 +156,28 @@ impl Detector {
     ) -> Result<(Detection, Value), JevError> {
         let m = self.modes.get(mode);
         let started = Instant::now();
-        let decision = self
+        let questions = build_questions(m, &self.modes.box_instructions, exclude, include_box);
+        let result = self
             .client
             .decide(
                 build_state(&self.modes.state_caption, img),
-                build_questions(m, &self.modes.box_instructions, exclude, include_box),
+                questions.clone(),
             )
-            .await?;
+            .await;
+        let decision = match result {
+            Err(JevError::Rejected { .. }) if !img.passthrough => {
+                // Large resized PNG rejected (e.g. Cloudflare Clef size limit). Retry as JPEG.
+                match img.compact() {
+                    Ok(c) => {
+                        self.client
+                            .decide(build_state(&self.modes.state_caption, &c), questions)
+                            .await?
+                    }
+                    Err(_) => return result.map(|_| unreachable!()),
+                }
+            }
+            other => other?,
+        };
         match interpret(
             &decision,
             mode,

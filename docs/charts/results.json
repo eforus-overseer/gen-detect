@@ -1,0 +1,30 @@
+{
+  "_note": "Mode 1 (generated vs authentic), positive class = generated. Identical images for Jev and Perplexity; Clef covers all sets but Kaggle is n=599 (existing downloaded images). Source of truth for docs/RESULTS.md tables and the charts in this folder.",
+  "models": ["TypeSafe Jev", "Perplexity Decider", "Cloudflare Clef"],
+  "datasets": [
+    {"name": "GenImage + CommunityForensics", "short": "GenImage + CF", "n": 1644,
+     "TypeSafe Jev": {"precision": 0.857, "recall": 0.809, "f1": 0.832, "tp": 665, "fp": 111, "fn": 157, "tn": 711},
+     "Perplexity Decider": {"precision": 0.993, "recall": 0.354, "f1": 0.522, "tp": 291, "fp": 2, "fn": 531, "tn": 820},
+     "Cloudflare Clef": {"precision": 0.981, "recall": 0.313, "f1": 0.474, "tp": 257, "fp": 5, "fn": 565, "tn": 817}},
+    {"name": "Kaggle AI-vs-Human (stock photos)", "short": "Kaggle AI-vs-Human", "n": 4000,
+     "TypeSafe Jev": {"precision": 0.758, "recall": 0.973, "f1": 0.852, "tp": 1945, "fp": 622, "fn": 55, "tn": 1378},
+     "Perplexity Decider": {"precision": 0.978, "recall": 0.401, "f1": 0.569, "tp": 802, "fp": 18, "fn": 1198, "tn": 1982},
+     "Cloudflare Clef": {"precision": 0.962, "recall": 0.417, "f1": 0.581, "tp": 125, "fp": 5, "fn": 175, "tn": 294, "_note": "n=599, same images Jev scored"}},
+    {"name": "tristanzhang32 AI-vs-real (Kaggle)", "short": "tristanzhang32", "n": 1000,
+     "TypeSafe Jev": {"precision": 0.857, "recall": 0.974, "f1": 0.912, "tp": 487, "fp": 81, "fn": 13, "tn": 419},
+     "Perplexity Decider": {"precision": 0.967, "recall": 0.714, "f1": 0.822, "tp": 357, "fp": 12, "fn": 143, "tn": 488},
+     "Cloudflare Clef": {"precision": 0.957, "recall": 0.802, "f1": 0.873, "tp": 401, "fp": 18, "fn": 99, "tn": 482}},
+    {"name": "AI art vs real art (OmAlve)", "short": "AI art (OmAlve)", "n": 868,
+     "TypeSafe Jev": {"precision": 0.715, "recall": 0.940, "f1": 0.812, "tp": 408, "fp": 163, "fn": 26, "tn": 271},
+     "Perplexity Decider": {"precision": 0.893, "recall": 0.809, "f1": 0.849, "tp": 351, "fp": 42, "fn": 83, "tn": 392},
+     "Cloudflare Clef": {"precision": 0.862, "recall": 0.850, "f1": 0.856, "tp": 368, "fp": 59, "fn": 65, "tn": 375, "_note": "n=867"}},
+    {"name": "Face-swap deepfakes (Hemg)", "short": "Face swaps (Hemg)", "n": 1000,
+     "TypeSafe Jev": {"precision": 0.647, "recall": 0.334, "f1": 0.441, "tp": 167, "fp": 91, "fn": 333, "tn": 409},
+     "Perplexity Decider": {"precision": 1.000, "recall": 0.008, "f1": 0.016, "tp": 4, "fp": 0, "fn": 496, "tn": 500},
+     "Cloudflare Clef": {"precision": 1.000, "recall": 0.002, "f1": 0.004, "tp": 1, "fp": 0, "fn": 499, "tn": 500}},
+    {"name": "CIFAKE, 32x32 px (Kaggle)", "short": "CIFAKE 32x32", "n": 1000,
+     "TypeSafe Jev": {"precision": 0.564, "recall": 0.676, "f1": 0.615, "tp": 338, "fp": 261, "fn": 162, "tn": 239},
+     "Perplexity Decider": {"precision": 0.875, "recall": 0.014, "f1": 0.028, "tp": 7, "fp": 1, "fn": 493, "tn": 499},
+     "Cloudflare Clef": {"precision": 0.556, "recall": 0.010, "f1": 0.020, "tp": 5, "fp": 4, "fn": 495, "tn": 496}}
+  ]
+}
