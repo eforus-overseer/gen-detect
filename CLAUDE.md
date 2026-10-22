@@ -1,6 +1,6 @@
 # jev-gen-detect
 
-Personal project (GitHub: `eforus-overseer/jev-gen-detect`, public). It's an AI-generated-image
+Personal project (GitHub: `eforus-overseer/jev-gen-detect`, private). It's an AI-generated-image
 detector built on TypeSafe Jev Image (`choice`) + Jev Box (`box`), reached through OpenRouter. Rust.
 Design: `docs/specs/2026-10-20-jev-gen-detect-design.md`.
 

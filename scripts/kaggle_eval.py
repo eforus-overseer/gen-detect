@@ -51,7 +51,8 @@ def kaggle_key(env_path: Path) -> str:
     sys.exit("KAGGLE_TOKEN not found in .env")
 
 
-def download_one(file_name: str, out_dir: Path, env: dict, retries: int = 3) -> Path | None:
+def download_one(file_name: str, out_dir: Path, env: dict, retries: int = 3,
+                 dataset: str = DATASET) -> Path | None:
     """Download a single dataset file; return the local path, or None on failure.
 
     Retries with backoff because Kaggle throttles rapid single-file requests.
@@ -65,7 +66,7 @@ def download_one(file_name: str, out_dir: Path, env: dict, retries: int = 3) -> 
             # child that inherits and holds the stdout pipe (the kaggle CLI does this) — that
             # deadlock is what hung the whole batch past the timeout.
             out = subprocess.run(
-                ["kaggle", "datasets", "download", DATASET, "-f", file_name, "-p", str(out_dir), "--force"],
+                ["kaggle", "datasets", "download", dataset, "-f", file_name, "-p", str(out_dir), "--force"],
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env,
                 timeout=90, start_new_session=True,
             )

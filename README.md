@@ -101,6 +101,16 @@ python3 scripts/binary_eval.py --skip-fetch          # reuse already-downloaded 
 python3 scripts/binary_eval.py --overwrite           # re-score from scratch
 ```
 
+Folder-structured datasets (one folder per class, common on Kaggle) go through
+`scripts/folder_dataset.py`, which samples N per class and writes the same manifest `fetch` does:
+
+```bash
+python3 scripts/folder_dataset.py --key kg-cifake --local data/kg-cifake/raw --gen test/FAKE --real test/REAL
+python3 scripts/folder_dataset.py --key kg-tristan --kaggle tristanzhang32/ai-generated-images-vs-real-images \
+    --gen test/fake --real test/real            # downloads only the sampled files
+python3 scripts/binary_eval.py --datasets kg-cifake --target 1000
+```
+
 Key flags: `--datasets a,b` (score specific already-fetched dataset keys instead of the default pool),
 `--model <id>` + `--no-box` (compare another decision model), `--shards N --shard-index K` (parallel
 workers; `partial_metrics.py <out-dir>` combines them), `--target N` (total images, balanced across the two classes), `--limit N` (cap scored images),
@@ -109,15 +119,25 @@ It's resumable — errored rows are retried on the next run; successful verdicts
 `results.csv` (one row per image) plus `summary.json`. The datasets and sample sizes it pools are the
 `DATASETS` list near the top of the script; edit there to change the mix.
 
-## Measured results (live Jev API, Oct 2026)
+## Measured results (live API, Oct 2026)
 
-| task | n | result |
-|---|---|---|
-| Binary generated vs authentic (GenImage + CommunityForensics) | 1,644 | precision 0.857, recall 0.809, F1 0.832, accuracy 0.837 |
-| Mode 2 generator attribution (Tiny-GenImage) | 24 | accuracy ~0.38 — attribution is much harder than binary |
+Full write-up — every dataset, method, caveats, and reproduce commands — is in
+**[docs/RESULTS.md](docs/RESULTS.md)**. Example outputs are in [docs/showcase/](docs/showcase/).
 
-Cost is about **$0.05 per 1,000 images**; median latency ~450 ms. Binary accuracy held steady across both
-source datasets (~0.84 each), so the signal isn't an artifact of one dataset.
+Binary generated-vs-authentic, Jev vs Perplexity Decider on identical images (accuracy):
+
+| dataset | n | Jev | Perplexity |
+|---|---|---|---|
+| GenImage + CommunityForensics | 1,644 | **0.837** | 0.676 |
+| Kaggle AI-vs-Human (stock photos) | 4,000 | **0.831** | 0.696 |
+| AI art vs real art (OmAlve) | 868 | 0.782 | **0.856** |
+| Face-swap deepfakes (Hemg) | 1,000 | 0.576 | 0.504 |
+| tristanzhang32 AI-vs-real (Kaggle) | 1,000 | **0.906** | 0.845 |
+| CIFAKE, 32×32 (Kaggle) | 1,000 | 0.577 | 0.506 |
+
+Jev is high-recall, Perplexity high-precision (it almost never flags a real image, but misses many
+AI ones). Face swaps and tiny 32×32 images (CIFAKE) are blind spots for both. Cost is about **$0.05 per 1,000 images**; median
+latency ~450 ms. Mode 2 (which generator) is much harder: ~0.38 accuracy on a small sample.
 
 ## Notes
 
