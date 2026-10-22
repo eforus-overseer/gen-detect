@@ -199,6 +199,38 @@
         "fn": 495,
         "tn": 496
       }
+    },
+    {
+      "name": "Defactify (MS COCO real + 5 generators)",
+      "short": "Defactify",
+      "n": 7522,
+      "TypeSafe Jev": {
+        "precision": 0.926,
+        "recall": 0.858,
+        "f1": 0.891,
+        "tp": 3227,
+        "fp": 257,
+        "fn": 534,
+        "tn": 3504
+      },
+      "Perplexity Decider": {
+        "precision": 0.968,
+        "recall": 0.429,
+        "f1": 0.594,
+        "tp": 1612,
+        "fp": 54,
+        "fn": 2149,
+        "tn": 3707
+      },
+      "Cloudflare Clef": {
+        "precision": 0.996,
+        "recall": 0.442,
+        "f1": 0.612,
+        "tp": 1661,
+        "fp": 7,
+        "fn": 2099,
+        "tn": 3752
+      }
     }
   ]
 }
