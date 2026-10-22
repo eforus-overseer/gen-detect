@@ -22,6 +22,17 @@ recall, Perplexity favors precision.
 |---|---|
 | ![jev](img/ui-model-jev.png) | ![pplx](img/ui-model-pplx.png) |
 
+## Mode 2 follows Mode 1
+
+Mode 2 (which generator) is conditional on Mode 1, so the two always agree. On a real photo, opening
+Mode 2 runs Mode 1 first; Mode 1 says authentic, so Mode 2 shows **real** with no second API call
+(left). On an AI image, Mode 1 says generated, and only then does Mode 2 run, with `real` removed, so it
+names a generator (right).
+
+| real photo → Mode 2 = real (from Mode 1) | AI image → Mode 2 names a generator |
+|---|---|
+| ![](img/ui-mode2-gated-real.png) | ![](img/ui-mode2-gated-generator.png) |
+
 ## Annotated examples (Mode 1)
 
 All four are AI-generated (Gemini / ChatGPT), correctly flagged `generated` with the artifact box.
