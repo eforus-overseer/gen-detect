@@ -50,6 +50,27 @@ impl PreparedImage {
         let b64 = base64::engine::general_purpose::STANDARD.encode(&self.bytes);
         format!("data:{};base64,{b64}", self.mime)
     }
+
+    /// Same pixels and geometry, re-encoded as a high-quality JPEG (q92). Used as a one-time
+    /// fallback when a model rejects a resized PNG for size: a 1568px photo is 4-8 MB as PNG,
+    /// which some providers (Cloudflare Clef) refuse. Only meaningful for re-encoded images.
+    pub fn compact(&self) -> Result<PreparedImage, PrepError> {
+        let rgb = image::load_from_memory(&self.bytes)
+            .map_err(decode_err)?
+            .to_rgb8();
+        let mut out = Vec::new();
+        image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, 92)
+            .encode_image(&rgb)
+            .map_err(decode_err)?;
+        Ok(PreparedImage {
+            bytes: out,
+            mime: "image/jpeg",
+            width: self.width,
+            height: self.height,
+            content: self.content,
+            passthrough: false,
+        })
+    }
 }
 
 fn in_bounds(w: u32, h: u32) -> bool {

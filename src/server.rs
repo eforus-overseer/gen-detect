@@ -126,6 +126,10 @@ async fn logo(axum::extract::Path(file): axum::extract::Path<String>) -> Respons
         ),
         "hunyuan.png" => (include_bytes!("../static/logos/hunyuan.png"), "image/png"),
         "kuaishou.png" => (include_bytes!("../static/logos/kuaishou.png"), "image/png"),
+        "cloudflare.svg" => (
+            include_bytes!("../static/logos/cloudflare.svg"),
+            "image/svg+xml",
+        ),
         "perplexity.svg" => (
             include_bytes!("../static/logos/perplexity.svg"),
             "image/svg+xml",

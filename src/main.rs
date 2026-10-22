@@ -94,8 +94,8 @@ enum Cmd {
         /// Don't auto-open the browser on startup
         #[arg(long)]
         no_open: bool,
-        /// Second model offered in the UI's model dropdown (empty string to disable)
-        #[arg(long, default_value = "perplexity/pplx-decider-v1.2")]
+        /// Comma-separated extra models for the dropdown (e.g. "perplexity/pplx-decider-v1.2,cloudflare/clef")
+        #[arg(long, default_value = "perplexity/pplx-decider-v1.2,cloudflare/clef")]
         compare_model: String,
     },
 }
@@ -177,11 +177,20 @@ async fn main() -> Result<()> {
                 supports_box: true,
                 detector: Arc::new(build_detector(&cli.config_dir, None)?),
             }];
-            if !compare_model.is_empty() {
+            for spec in compare_model
+                .split(',')
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+            {
+                let label = match spec {
+                    s if s.starts_with("perplexity/") => "Perplexity Decider",
+                    s if s.starts_with("cloudflare/") => "Cloudflare Clef",
+                    s => s.split('/').next_back().unwrap_or(s),
+                };
                 models.push(server::ModelChoice {
-                    label: "Perplexity Decider".into(),
+                    label: label.into(),
                     supports_box: false,
-                    detector: Arc::new(build_detector(&cli.config_dir, Some(compare_model))?),
+                    detector: Arc::new(build_detector(&cli.config_dir, Some(spec.to_string()))?),
                 });
             }
             server::serve(server::AppState { models }, port, !no_open).await?;

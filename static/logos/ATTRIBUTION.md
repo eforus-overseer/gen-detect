@@ -18,6 +18,8 @@ resized; SVGs are unmodified.
 | `kuaishou.png` | Mode 2 `kling` (Kuaishou Kling / Kolors) | [File:Kuaishou logo.png](https://commons.wikimedia.org/wiki/File:Kuaishou_logo.png) | Public domain |
 | `grok.svg` | Mode 2 `grok` (xAI) | [File:Grok logo 2025 ja.svg](https://commons.wikimedia.org/wiki/File:Grok_logo_2025_ja.svg) | Public domain |
 | `firefly.svg` | Mode 2 `firefly` (Adobe) | [File:Adobe Firefly Logo.svg](https://commons.wikimedia.org/wiki/File:Adobe_Firefly_Logo.svg) | Public domain |
+| `cloudflare.svg` | classifier: Cloudflare Clef | [File:Cloudflare Logo.svg](https://commons.wikimedia.org/wiki/File:Cloudflare_Logo.svg) | Public domain |
+| `typesafe.png` | classifier: TypeSafe Jev | [typesafe.ai](https://typesafe.ai) favicon (official site CDN) | ® TypeSafe — used only as a model identity badge in a private research tool |
 | `perplexity.svg` | classifier: Perplexity Decider | [File:Perplexity AI logo.svg](https://commons.wikimedia.org/wiki/File:Perplexity_AI_logo.svg) | Public domain |
 
 Not on Wikimedia Commons, so shown as text badges instead of logos: **TypeSafe** (the Jev classifier),
