@@ -28,6 +28,11 @@
   .model-pick { display:flex; flex-direction:column; gap:4px; margin-bottom:12px; font-size:12px; color:var(--muted); }
   .model-pick select { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 8px; font:inherit; font-size:13px; cursor:pointer; }
   .model-pick select:focus { outline:none; border-color:var(--accent); }
+  .logo { height:15px; max-width:64px; object-fit:contain; background:#fff; border-radius:3px; padding:1px 3px; vertical-align:middle; margin-right:6px; }
+  .logo.big { height:22px; max-width:110px; }
+  .badge { display:inline-block; font-size:10px; line-height:15px; border:1px solid var(--line); border-radius:3px; padding:0 4px; margin-right:6px; color:var(--muted); vertical-align:middle; }
+  .badge.big { font-size:12px; line-height:20px; padding:0 6px; color:var(--text); }
+  #modelBrand { margin-top:4px; min-height:24px; }
   .modes button { background:transparent; color:var(--muted); border:1px solid var(--line); border-radius:8px; padding:8px; font:inherit; font-size:12px; cursor:pointer; text-align:left; }
   .modes button b { display:block; color:var(--text); font-size:13px; }
   .modes button.active { border-color:var(--accent); background:rgba(122,162,255,.08); }
@@ -61,6 +66,7 @@
   <aside>
     <label class="model-pick">Model
       <select id="modelSel" aria-label="Model"></select>
+      <span id="modelBrand"></span>
     </label>
     <div class="modes">
       <button data-mode="1" class="active"><b>Mode 1</b>generated / authentic</button>
@@ -87,7 +93,36 @@ function el(tag, props = {}, ...kids) {
   for (const c of kids.flat()) if (c !== null && c !== undefined) n.append(c);
   return n;
 }
-const show = (...nodes) => $("#result").replaceChildren(...nodes);
+const show = (...nodes) => $("#result").replaceChildren(...nodes.filter((n) => n != null));
+
+// Logos (Wikimedia Commons, see static/logos/ATTRIBUTION.md). Names without a logo get a text badge.
+const CLASS_LOGO = {
+  midjourney: "/logos/midjourney.svg",
+  stable_diffusion: "/logos/stability.png",
+  openai: "/logos/openai.svg",
+  google: "/logos/google.svg",
+  qwen: "/logos/qwen.svg",
+  seedream: "/logos/bytedance.svg",
+  hunyuan: "/logos/hunyuan.png",
+  kling: "/logos/kuaishou.png",
+  grok: "/logos/grok.svg",
+  firefly: "/logos/firefly.svg",
+};
+// Families/categories with no logo on Wikimedia Commons get a text badge.
+const CLASS_BADGE = {
+  flux: "BFL", ideogram: "Ideogram", gan: "GAN", other_diffusion: "other", real: "camera / human",
+};
+function classMark(name, big = false) {
+  const cls = big ? " big" : "";
+  if (CLASS_LOGO[name]) return el("img", { class: "logo" + cls, src: CLASS_LOGO[name], alt: name });
+  if (CLASS_BADGE[name]) return el("span", { class: "badge" + cls }, CLASS_BADGE[name]);
+  return null;
+}
+function modelMark(id) {
+  if (id.startsWith("perplexity/")) return el("img", { class: "logo big", src: "/logos/perplexity.svg", alt: "Perplexity" });
+  return el("span", { class: "badge big" }, "TypeSafe Jev"); // no TypeSafe logo on Wikimedia Commons
+}
+const showBrand = () => $("#modelBrand").replaceChildren(modelMark(model));
 
 fetch("/api/health").then((r) => r.json()).then((h) => {
   const sel = $("#modelSel");
@@ -96,10 +131,12 @@ fetch("/api/health").then((r) => r.json()).then((h) => {
     el("option", { value: m.id }, `${m.label} — ${m.id}${m.box ? "" : " (no box)"}`)));
   model = list[0].id;
   $("#model").textContent = model;
+  showBrand();
 });
 $("#modelSel").onchange = (e) => {
   model = e.target.value;
   $("#model").textContent = model;
+  showBrand();
   if (!file) return;
   const k = key();
   if (cache[k]) render(cache[k].j, cache[k].rtt);
@@ -223,11 +260,11 @@ function render(j, rtt) {
       ? el("p", { class: "muted" }, "Mode 1 judged this image authentic, so there is no generator to attribute (no extra API call).")
       : null,
     el("div", { class: "muted" }, "Verdict"),
-    el("div", { class: `verdict ${j.is_negative ? "auth" : "gen"}` }, label(j.verdict)),
+    el("div", { class: `verdict ${j.is_negative ? "auth" : "gen"}` }, classMark(j.verdict, true), label(j.verdict)),
     el("div", { class: "muted" }, j.confidence == null ? "confidence n/a" : `confidence ${pct(j.confidence, 0)}`),
     el("div", { class: "bars" }, probs.map(([k, v]) =>
       el("div", { class: k === j.verdict ? "bar top" : "bar" },
-        el("div", { class: "label" }, el("span", {}, label(k)), el("span", {}, pct(v))),
+        el("div", { class: "label" }, el("span", {}, classMark(k), label(k)), el("span", {}, pct(v))),
         el("div", { class: "track" }, el("div", { class: "fill", style: { width: pct(v) } }))))),
     el("dl", {}, meta.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, String(v))])),
   );

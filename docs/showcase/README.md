@@ -22,6 +22,15 @@ recall, Perplexity favors precision.
 |---|---|
 | ![jev](img/ui-model-jev.png) | ![pplx](img/ui-model-pplx.png) |
 
+## Generator families with logos (Mode 2)
+
+Mode 2 now distinguishes 15 model families, each with its logo from Wikimedia Commons (text badges where
+Commons has none). Note the verdict: this image was made by **Google Gemini**, yet Jev ranks `flux` first and
+`google` at 4%. Attribution remains much harder than real-vs-generated detection; more classes make the
+output more specific, not more accurate.
+
+![Mode 2 with family logos](img/ui-logos-mode2.png)
+
 ## Mode 2 follows Mode 1
 
 Mode 2 (which generator) is conditional on Mode 1, so the two always agree. On a real photo, opening

@@ -82,6 +82,7 @@ pub fn router_with(state: AppState) -> Router {
         .route("/api/health", get(health))
         .route("/api/detect", post(detect))
         .route("/api/shutdown", post(shutdown))
+        .route("/logos/{file}", get(logo))
         .layer(DefaultBodyLimit::max(MAX_UPLOAD))
         .with_state(Arc::new(state))
 }
@@ -95,6 +96,51 @@ async fn shutdown() -> impl IntoResponse {
         std::process::exit(0);
     });
     Json(json!({ "ok": true, "message": "server stopping" }))
+}
+
+/// Model / generator-family logos from Wikimedia Commons (see static/logos/ATTRIBUTION.md),
+/// embedded in the binary so the UI stays self-contained.
+async fn logo(axum::extract::Path(file): axum::extract::Path<String>) -> Response {
+    let (bytes, mime): (&'static [u8], &str) = match file.as_str() {
+        "midjourney.svg" => (
+            include_bytes!("../static/logos/midjourney.svg"),
+            "image/svg+xml",
+        ),
+        "openai.svg" => (
+            include_bytes!("../static/logos/openai.svg"),
+            "image/svg+xml",
+        ),
+        "google.svg" => (
+            include_bytes!("../static/logos/google.svg"),
+            "image/svg+xml",
+        ),
+        "qwen.svg" => (include_bytes!("../static/logos/qwen.svg"), "image/svg+xml"),
+        "bytedance.svg" => (
+            include_bytes!("../static/logos/bytedance.svg"),
+            "image/svg+xml",
+        ),
+        "grok.svg" => (include_bytes!("../static/logos/grok.svg"), "image/svg+xml"),
+        "firefly.svg" => (
+            include_bytes!("../static/logos/firefly.svg"),
+            "image/svg+xml",
+        ),
+        "hunyuan.png" => (include_bytes!("../static/logos/hunyuan.png"), "image/png"),
+        "kuaishou.png" => (include_bytes!("../static/logos/kuaishou.png"), "image/png"),
+        "perplexity.svg" => (
+            include_bytes!("../static/logos/perplexity.svg"),
+            "image/svg+xml",
+        ),
+        "stability.png" => (include_bytes!("../static/logos/stability.png"), "image/png"),
+        _ => return StatusCode::NOT_FOUND.into_response(),
+    };
+    (
+        [
+            (axum::http::header::CONTENT_TYPE, mime),
+            (axum::http::header::CACHE_CONTROL, "public, max-age=86400"),
+        ],
+        bytes,
+    )
+        .into_response()
 }
 
 async fn index() -> Html<&'static str> {

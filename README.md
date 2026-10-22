@@ -4,7 +4,11 @@ Fast AI-generated image detection in Rust, built on TypeSafe **Jev Image** (mult
 and **Jev Box** (localization), called through OpenRouter.
 
 - **Mode 1** asks whether an image is `generated` or `authentic`.
-- **Mode 2** asks which generator made it: `real / midjourney / stable_diffusion / dalle / gan / other_diffusion`.
+- **Mode 2** asks which generator family made it, out of 15: `real`, `midjourney`, `stable_diffusion`
+  (Stability), `flux` (Black Forest Labs), `openai` (DALL-E, GPT image), `google` (Imagen, Gemini image),
+  `qwen` (Alibaba), `seedream` (ByteDance), `hunyuan` (Tencent), `kling` (Kuaishou), `grok` (xAI),
+  `firefly` (Adobe), `ideogram`, `gan`, `other_diffusion`. Families, not exact model ids, are defined in
+  `config/modes.toml`.
 - Each request also asks Jev Box for the **most telling artifact region**. It's shown only when the
   verdict isn't authentic, because Box always returns a box.
 
@@ -39,6 +43,10 @@ Accepts PNG, JPEG, or WebP. Use the **Mode 1 / Mode 2** toggle top-right.
 You'll see the verdict, a probability bar per option, and — when the verdict isn't authentic/real — a
 blue box marking the region Jev found most telling, labelled with its confidence (e.g. `artifact · 72%`).
 Below that: the served model, latency, cost, and whether the image was sent byte-for-byte or resized.
+
+**Logos.** Each generator family and each classifier is shown with its logo, from Wikimedia Commons
+(sources and licenses in [`static/logos/ATTRIBUTION.md`](static/logos/ATTRIBUTION.md)); families with no
+logo on Commons (TypeSafe, Black Forest Labs, Ideogram, GAN, other) get a text badge.
 
 **Model dropdown.** The panel has a model selector: **TypeSafe Jev** (default, with the Box artifact
 region) or **Perplexity Decider** (`perplexity/pplx-decider-v1.2`, choice only — Box is Jev-only).

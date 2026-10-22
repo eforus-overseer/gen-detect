@@ -20,7 +20,16 @@ fn shipped_modes_file_loads_and_validates() {
             "real",
             "midjourney",
             "stable_diffusion",
-            "dalle",
+            "flux",
+            "openai",
+            "google",
+            "qwen",
+            "seedream",
+            "hunyuan",
+            "kling",
+            "grok",
+            "firefly",
+            "ideogram",
             "gan",
             "other_diffusion"
         ]

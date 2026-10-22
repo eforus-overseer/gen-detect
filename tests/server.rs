@@ -136,3 +136,30 @@ async fn serve_binds_loopback_only() {
         "server must bind to 127.0.0.1, not 0.0.0.0"
     );
 }
+
+#[tokio::test]
+async fn logos_are_served_with_content_type_and_unknown_is_404() {
+    let (app, _s) = app().await;
+    let resp = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/logos/midjourney.svg")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), StatusCode::OK);
+    assert_eq!(resp.headers()["content-type"], "image/svg+xml");
+    let resp = app
+        .oneshot(
+            Request::builder()
+                .uri("/logos/../../etc/passwd")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), StatusCode::NOT_FOUND);
+}

@@ -41,7 +41,9 @@ mode1 = [
 ]
 mode2 = [
   { field = "label", pattern = "^0$", class = "real" },
-  { field = "model_name", pattern = "(?i)dall", class = "dalle" },
+  { field = "model_name", pattern = "(?i)(dall|gpt.?image)", class = "openai" },
+  { field = "model_name", pattern = "(?i)flux", class = "flux" },
+  { field = "model_name", pattern = "(?i)(imagen|gemini)", class = "google" },
   { field = "model_name", pattern = "(?i)midjourney", class = "midjourney" },
   { field = "model_name", pattern = "(?i)(stable|sdxl|^sd[-_ ]?\\d|^sd$)", class = "stable_diffusion" },
   { field = "architecture", pattern = "(?i)gan", class = "gan" },
