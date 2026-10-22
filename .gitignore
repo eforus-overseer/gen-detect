@@ -25,3 +25,6 @@ docs/examples/
 # python
 __pycache__/
 *.pyc
+
+# playwright mcp scratch
+.playwright-mcp/
