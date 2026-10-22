@@ -40,9 +40,13 @@ You'll see the verdict, a probability bar per option, and — when the verdict i
 blue box marking the region Jev found most telling, labelled with its confidence (e.g. `artifact · 72%`).
 Below that: the served model, latency, cost, and whether the image was sent byte-for-byte or resized.
 
+**Model dropdown.** The panel has a model selector: **TypeSafe Jev** (default, with the Box artifact
+region) or **Perplexity Decider** (`perplexity/pplx-decider-v1.2`, choice only — Box is Jev-only).
+Change or disable the second model with `serve --compare-model <id>` (`--compare-model ""` to hide it).
+
 Behaviour worth knowing:
 
-- **Switching modes doesn't re-classify.** Each image's result is cached per mode, so flipping Mode 1 ↔ 2
+- **Switching modes or models doesn't re-classify.** Each image's result is cached per (model, mode), so flipping Mode 1 ↔ 2
   shows the stored result instantly instead of making (and paying for) another call. Loading a new image
   clears the cache.
 - **Mode 1 "generated" removes `real` from Mode 2.** Once Mode 1 has judged an image generated, switching
@@ -97,7 +101,9 @@ python3 scripts/binary_eval.py --skip-fetch          # reuse already-downloaded 
 python3 scripts/binary_eval.py --overwrite           # re-score from scratch
 ```
 
-Key flags: `--target N` (total images, balanced across the two classes), `--limit N` (cap scored images),
+Key flags: `--datasets a,b` (score specific already-fetched dataset keys instead of the default pool),
+`--model <id>` + `--no-box` (compare another decision model), `--shards N --shard-index K` (parallel
+workers; `partial_metrics.py <out-dir>` combines them), `--target N` (total images, balanced across the two classes), `--limit N` (cap scored images),
 `--concurrency N` (parallel `detect` calls, default 8), `--seed N`, `--out DIR` (default `runs/binary-eval`).
 It's resumable — errored rows are retried on the next run; successful verdicts are not re-scored. Output is
 `results.csv` (one row per image) plus `summary.json`. The datasets and sample sizes it pools are the

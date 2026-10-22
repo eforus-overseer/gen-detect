@@ -281,13 +281,18 @@ def main() -> None:
     ap.add_argument("--out", default=Path("runs/binary-eval"), type=Path)
     ap.add_argument("--skip-fetch", action="store_true", help="reuse existing samples")
     ap.add_argument("--overwrite", action="store_true", help="re-score from scratch")
+    ap.add_argument("--datasets", help="comma-separated dataset keys to use instead of the default "
+                    "pool (they must already be fetched; implies --skip-fetch)")
     ap.add_argument("--model", help="override the model id (e.g. perplexity/pplx-decider-v1.2)")
     ap.add_argument("--no-box", action="store_true", help="omit the Box question (non-Jev models)")
     add_shard_args(ap)
     args = ap.parse_args()
 
-    global DETECT_MODEL, DETECT_NO_BOX
+    global DETECT_MODEL, DETECT_NO_BOX, DATASETS
     DETECT_MODEL, DETECT_NO_BOX = args.model, args.no_box
+    if args.datasets:
+        DATASETS = [{"key": k.strip()} for k in args.datasets.split(",") if k.strip()]
+        args.skip_fetch = True
 
     binary = str(Path(args.bin).resolve())
     if not Path(binary).exists():

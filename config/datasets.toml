@@ -65,3 +65,44 @@ image_column = "image"
 max_shards = 1
 box_truth = { kind = "mask", column = "mask" }
 mode1 = [{ class = "generated" }]
+
+# --- added 2026-10-22: extra binary domains (faces / AI art) ---
+
+# Face-swap deepfakes (only the face region is manipulated; all 256px, so upscaled to Jev's 280px floor).
+[datasets.deepfake-faces]
+repo = "Hemg/deepfake-and-real-images"
+file_prefix = "data/train-"
+image_column = "image"
+strata = ["label"]
+max_shards = 5
+fields.label = { column = "label", names = ["Fake", "Real"] }
+mode1 = [
+  { field = "label", pattern = "^Fake$", class = "generated" },
+  { field = "label", pattern = "^Real$", class = "authentic" },
+]
+
+# WARNING (checked 2026-10-22): labels don't match content — "AiArtData" holds face-swap photos and
+# "RealArt" is mostly 32x32 CIFAR thumbnails. Not a valid benchmark; kept only for reproducibility.
+[datasets.ai-art]
+repo = "Hemg/AI-Generated-vs-Real-Images-Datasets"
+file_prefix = "data/train-"
+image_column = "image"
+strata = ["label"]
+max_shards = 6
+fields.label = { column = "label", names = ["AiArtData", "RealArt"] }
+mode1 = [
+  { field = "label", pattern = "^AiArtData$", class = "generated" },
+  { field = "label", pattern = "^RealArt$", class = "authentic" },
+]
+
+[datasets.real-vs-ai-art]
+repo = "OmAlve/Real-VS-AI-Art"
+file_prefix = "data/train-"
+image_column = "image"
+strata = ["label"]
+max_shards = 2
+fields.label = { column = "label", names = ["AI_Art", "Real_Art"] }
+mode1 = [
+  { field = "label", pattern = "^AI_Art$", class = "generated" },
+  { field = "label", pattern = "^Real_Art$", class = "authentic" },
+]

@@ -39,14 +39,51 @@ fn bad(e: impl std::fmt::Display) -> ApiError {
     ApiError(StatusCode::BAD_REQUEST, e.to_string())
 }
 
+/// One selectable model in the UI dropdown.
+pub struct ModelChoice {
+    pub label: String,
+    /// Jev Box is Jev-only; other decision models get choice questions only.
+    pub supports_box: bool,
+    pub detector: Arc<Detector>,
+}
+
+/// Server state: the selectable models. The first one is the default.
+pub struct AppState {
+    pub models: Vec<ModelChoice>,
+}
+
+impl AppState {
+    fn pick(&self, id: Option<&str>) -> Result<&ModelChoice, ApiError> {
+        match id {
+            None | Some("") => Ok(&self.models[0]),
+            Some(id) => self
+                .models
+                .iter()
+                .find(|m| m.detector.model() == id)
+                .ok_or_else(|| bad(format!("unknown model `{id}`"))),
+        }
+    }
+}
+
+/// Single-model router (kept for tests and simple use).
 pub fn router(detector: Arc<Detector>) -> Router {
+    router_with(AppState {
+        models: vec![ModelChoice {
+            label: "TypeSafe Jev".into(),
+            supports_box: true,
+            detector,
+        }],
+    })
+}
+
+pub fn router_with(state: AppState) -> Router {
     Router::new()
         .route("/", get(index))
         .route("/api/health", get(health))
         .route("/api/detect", post(detect))
         .route("/api/shutdown", post(shutdown))
         .layer(DefaultBodyLimit::max(MAX_UPLOAD))
-        .with_state(detector)
+        .with_state(Arc::new(state))
 }
 
 /// The Exit button posts here. Replies, then exits the process a beat later so the
@@ -64,18 +101,24 @@ async fn index() -> Html<&'static str> {
     Html(INDEX_HTML)
 }
 
-async fn health(State(d): State<Arc<Detector>>) -> Json<Value> {
-    Json(json!({ "ok": true, "model": d.model() }))
+async fn health(State(st): State<Arc<AppState>>) -> Json<Value> {
+    let models: Vec<Value> = st
+        .models
+        .iter()
+        .map(|m| json!({ "id": m.detector.model(), "label": m.label, "box": m.supports_box }))
+        .collect();
+    Json(json!({ "ok": true, "model": st.models[0].detector.model(), "models": models }))
 }
 
 async fn detect(
-    State(d): State<Arc<Detector>>,
+    State(st): State<Arc<AppState>>,
     mut mp: Multipart,
 ) -> Result<Json<DetectResponse>, ApiError> {
     let mut mode = Mode::Binary;
     let mut image = None;
     // Comma-separated option names to drop from the choice question (e.g. "real").
     let mut exclude: Vec<String> = Vec::new();
+    let mut model_id: Option<String> = None;
     while let Some(field) = mp.next_field().await.map_err(bad)? {
         let name = field.name().unwrap_or_default().to_string();
         match name.as_str() {
@@ -84,6 +127,7 @@ async fn detect(
                 mode = Mode::parse(t.trim()).ok_or_else(|| bad(format!("unknown mode `{t}`")))?;
             }
             "image" => image = Some(field.bytes().await.map_err(bad)?),
+            "model" => model_id = Some(field.text().await.map_err(bad)?.trim().to_string()),
             "exclude" => {
                 let t = field.text().await.map_err(bad)?;
                 exclude = t
@@ -102,11 +146,17 @@ async fn detect(
         .map_err(|e| ApiError(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
         .map_err(|e| ApiError(StatusCode::UNPROCESSABLE_ENTITY, e.to_string()))?;
     let (sw, sh, pass) = (prepared.width, prepared.height, prepared.passthrough);
-    let (detection, _raw) = d
-        .detect_excluding(&prepared, mode, &exclude)
+    let choice = st.pick(model_id.as_deref())?;
+    let (detection, _raw) = choice
+        .detector
+        .detect_opts(&prepared, mode, &exclude, choice.supports_box)
         .await
         .map_err(|e| {
-            eprintln!("  detect error (mode {}): {e}", mode.number());
+            eprintln!(
+                "  detect error ({}, mode {}): {e}",
+                choice.label,
+                mode.number()
+            );
             match e {
                 JevError::Rejected { .. } => {
                     ApiError(StatusCode::UNPROCESSABLE_ENTITY, e.to_string())
@@ -120,7 +170,8 @@ async fn detect(
         .map(|c| format!("{:.0}%", c * 100.0))
         .unwrap_or_else(|| "n/a".into());
     eprintln!(
-        "  mode {} -> {} ({}) in {} ms, ${:.6}, sent {sw}x{sh}{}",
+        "  [{}] mode {} -> {} ({}) in {} ms, ${:.6}, sent {sw}x{sh}{}",
+        choice.label,
         mode.number(),
         detection.verdict,
         conf,
@@ -140,7 +191,7 @@ async fn detect(
     }))
 }
 
-pub async fn serve(detector: Arc<Detector>, port: u16, open: bool) -> Result<()> {
+pub async fn serve(state: AppState, port: u16, open: bool) -> Result<()> {
     let addr = SocketAddr::from(([127, 0, 0, 1], port));
     let listener = tokio::net::TcpListener::bind(addr).await?;
     let url = format!("http://{addr}");
@@ -148,7 +199,15 @@ pub async fn serve(detector: Arc<Detector>, port: u16, open: bool) -> Result<()>
     eprintln!("─────────────────────────────────────────────");
     eprintln!(" jev-gen-detect UI");
     eprintln!("   url:    {url}");
-    eprintln!("   model:  {} (resolved per request)", detector.model());
+    for (i, m) in state.models.iter().enumerate() {
+        let tag = if i == 0 { "default" } else { "option " };
+        eprintln!(
+            "   model:  [{tag}] {} — {}{}",
+            m.label,
+            m.detector.model(),
+            if m.supports_box { "" } else { " (no box)" }
+        );
+    }
     eprintln!("   routes: GET /  ·  POST /api/detect  ·  GET /api/health  ·  POST /api/shutdown");
     eprintln!("   bound to 127.0.0.1 only · Exit button in the UI (or Ctrl-C) stops the server");
     eprintln!("─────────────────────────────────────────────");
@@ -156,7 +215,7 @@ pub async fn serve(detector: Arc<Detector>, port: u16, open: bool) -> Result<()>
         open_browser(&url);
     }
     eprintln!("ready — waiting for requests (each detection logs a line below)");
-    axum::serve(listener, router(detector)).await?;
+    axum::serve(listener, router_with(state)).await?;
     Ok(())
 }
 

@@ -25,6 +25,9 @@
   #box span { position:absolute; top:-21px; left:-2px; background:var(--box); color:#fff; font-size:11px; padding:1px 6px; border-radius:3px; white-space:nowrap; }
   aside { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; align-self:start; }
   .modes { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:18px; }
+  .model-pick { display:flex; flex-direction:column; gap:4px; margin-bottom:12px; font-size:12px; color:var(--muted); }
+  .model-pick select { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 8px; font:inherit; font-size:13px; cursor:pointer; }
+  .model-pick select:focus { outline:none; border-color:var(--accent); }
   .modes button { background:transparent; color:var(--muted); border:1px solid var(--line); border-radius:8px; padding:8px; font:inherit; font-size:12px; cursor:pointer; text-align:left; }
   .modes button b { display:block; color:var(--text); font-size:13px; }
   .modes button.active { border-color:var(--accent); background:rgba(122,162,255,.08); }
@@ -56,6 +59,9 @@
     <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
   </section>
   <aside>
+    <label class="model-pick">Model
+      <select id="modelSel" aria-label="Model"></select>
+    </label>
     <div class="modes">
       <button data-mode="1" class="active"><b>Mode 1</b>generated / authentic</button>
       <button data-mode="2"><b>Mode 2</b>which generator</button>
@@ -65,7 +71,7 @@
 </main>
 <script>
 const $ = (s) => document.querySelector(s);
-let mode = "1", file = null;
+let mode = "1", file = null, model = "";
 // Results for the current image, keyed by mode. Cleared when a new image loads so
 // switching modes shows the stored result instead of paying for a fresh classification.
 let cache = {};
@@ -83,7 +89,24 @@ function el(tag, props = {}, ...kids) {
 }
 const show = (...nodes) => $("#result").replaceChildren(...nodes);
 
-fetch("/api/health").then((r) => r.json()).then((h) => { $("#model").textContent = h.model; });
+fetch("/api/health").then((r) => r.json()).then((h) => {
+  const sel = $("#modelSel");
+  const list = h.models || [{ id: h.model, label: h.model, box: true }];
+  sel.replaceChildren(...list.map((m) =>
+    el("option", { value: m.id }, `${m.label} — ${m.id}${m.box ? "" : " (no box)"}`)));
+  model = list[0].id;
+  $("#model").textContent = model;
+});
+$("#modelSel").onchange = (e) => {
+  model = e.target.value;
+  $("#model").textContent = model;
+  if (!file) return;
+  const k = key();
+  if (cache[k]) render(cache[k].j, cache[k].rtt);
+  else run();
+};
+// Results are cached per (model, mode) so switching either back and forth doesn't re-classify.
+const key = (m = mode) => `${model}|${m}`;
 
 $("#exit").onclick = async () => {
   if (!confirm("Stop the jev-gen-detect server?")) return;
@@ -96,7 +119,7 @@ document.querySelectorAll(".modes button").forEach((b) => (b.onclick = () => {
   mode = b.dataset.mode;
   if (!file) return;
   // Show the cached result for this mode if we have one; only classify when we don't.
-  if (cache[mode]) render(cache[mode].j, cache[mode].rtt);
+  if (cache[key()]) render(cache[key()].j, cache[key()].rtt);
   else run();
 }));
 
@@ -123,8 +146,9 @@ async function run() {
   show(el("p", { class: "muted" }, "Asking Jev..."));
   const fd = new FormData();
   fd.append("mode", mode);
+  fd.append("model", model);
   // Once Mode 1 has judged the image generated, drop `real` from Mode 2 so it must name a generator.
-  if (mode === "2" && cache["1"] && cache["1"].j.is_negative === false) {
+  if (mode === "2" && cache[key("1")] && cache[key("1")].j.is_negative === false) {
     fd.append("exclude", "real");
   }
   fd.append("image", file);
@@ -134,7 +158,7 @@ async function run() {
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || r.statusText);
     const rtt = Math.round(performance.now() - t0);
-    cache[mode] = { j, rtt };
+    cache[key()] = { j, rtt };
     render(j, rtt);
   } catch (e) {
     show(el("p", { class: "err" }, String(e.message)));
@@ -148,7 +172,7 @@ function render(j, rtt) {
   const probs = Object.entries(j.probabilities).sort((a, b) => b[1] - a[1]);
   const meta = [
     ["served by", j.model],
-    ["Jev latency", `${j.latency_ms} ms (round trip ${rtt} ms)`],
+    ["latency", `${j.latency_ms} ms (round trip ${rtt} ms)`],
     ["cost", j.cost == null ? "n/a" : `$${Number(j.cost).toFixed(6)}`],
     ["sent", `${j.sent_width}x${j.sent_height} ${j.passthrough ? "(original bytes)" : "(resized)"}`],
   ];

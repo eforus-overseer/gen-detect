@@ -12,6 +12,16 @@ the per-request metadata (served model, latency, cost, sent size).
 
 ![live UI classification](img/ui-live-classification.png)
 
+## Model dropdown: Jev vs Perplexity on the same image
+
+Same AI-generated image, two models. Jev flags it **generated** with an artifact box; Perplexity
+Decider calls it **authentic** (no box — Box is Jev-only). This matches the benchmarks: Jev favors
+recall, Perplexity favors precision.
+
+| TypeSafe Jev | Perplexity Decider |
+|---|---|
+| ![jev](img/ui-model-jev.png) | ![pplx](img/ui-model-pplx.png) |
+
 ## Annotated examples (Mode 1)
 
 All four are AI-generated (Gemini / ChatGPT), correctly flagged `generated` with the artifact box.
