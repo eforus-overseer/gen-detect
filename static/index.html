@@ -141,28 +141,66 @@ function load(f) {
   run();
 }
 
-async function run() {
-  $("#box").style.display = "none";
-  show(el("p", { class: "muted" }, "Asking Jev..."));
+// One API call for mode `m` on the current image + model. Caches and returns {j, rtt}, or null on error.
+async function classify(m, exclude = []) {
   const fd = new FormData();
-  fd.append("mode", mode);
+  fd.append("mode", m);
   fd.append("model", model);
-  // Once Mode 1 has judged the image generated, drop `real` from Mode 2 so it must name a generator.
-  if (mode === "2" && cache[key("1")] && cache[key("1")].j.is_negative === false) {
-    fd.append("exclude", "real");
-  }
+  if (exclude.length) fd.append("exclude", exclude.join(","));
   fd.append("image", file);
   const t0 = performance.now();
   try {
     const r = await fetch("/api/detect", { method: "POST", body: fd });
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || r.statusText);
-    const rtt = Math.round(performance.now() - t0);
-    cache[key()] = { j, rtt };
-    render(j, rtt);
+    const res = { j, rtt: Math.round(performance.now() - t0) };
+    cache[key(m)] = res;
+    return res;
   } catch (e) {
     show(el("p", { class: "err" }, String(e.message)));
+    return null;
   }
+}
+
+// Mode 2 ("which generator") is conditional on Mode 1 ("is it generated?"), so the two can never
+// contradict each other:
+//   - Mode 1 runs first (or is reused from cache) for the same image + model.
+//   - Mode 1 = authentic  -> Mode 2 is "real", taken from Mode 1, with no extra API call.
+//   - Mode 1 = generated  -> Mode 2 runs with `real` removed, so it must name a generator.
+async function run() {
+  $("#box").style.display = "none";
+  show(el("p", { class: "muted" }, "Classifying..."));
+  if (mode === "1") {
+    const r = await classify("1");
+    if (r) render(r.j, r.rtt);
+    return;
+  }
+  const m1 = cache[key("1")] || (await classify("1"));
+  if (!m1) return;
+  if (m1.j.is_negative) {
+    const authP = m1.j.probabilities.authentic;
+    const derived = {
+      j: {
+        ...m1.j,
+        mode: "generator",
+        verdict: "real",
+        is_negative: true,
+        show_box: false,
+        artifact_box: null,
+        box_confidence: null,
+        probabilities: { real: authP == null ? 1 : authP },
+        cost: 0,
+        latency_ms: 0,
+        derived_from_mode1: true,
+      },
+      rtt: 0,
+    };
+    cache[key("2")] = derived;
+    render(derived.j, derived.rtt);
+    return;
+  }
+  const r = await classify("2", ["real"]);
+  if (r) render(r.j, r.rtt);
 }
 
 function render(j, rtt) {
@@ -181,6 +219,9 @@ function render(j, rtt) {
     meta.push(["box", `${bc} conf${j.show_box ? "" : " (hidden: verdict is not generated)"}`]);
   }
   show(
+    j.derived_from_mode1
+      ? el("p", { class: "muted" }, "Mode 1 judged this image authentic, so there is no generator to attribute (no extra API call).")
+      : null,
     el("div", { class: "muted" }, "Verdict"),
     el("div", { class: `verdict ${j.is_negative ? "auth" : "gen"}` }, label(j.verdict)),
     el("div", { class: "muted" }, j.confidence == null ? "confidence n/a" : `confidence ${pct(j.confidence, 0)}`),

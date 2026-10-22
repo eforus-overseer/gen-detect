@@ -49,8 +49,15 @@ Behaviour worth knowing:
 - **Switching modes or models doesn't re-classify.** Each image's result is cached per (model, mode), so flipping Mode 1 ↔ 2
   shows the stored result instantly instead of making (and paying for) another call. Loading a new image
   clears the cache.
-- **Mode 1 "generated" removes `real` from Mode 2.** Once Mode 1 has judged an image generated, switching
-  to Mode 2 drops the `real` option so Jev must name a generator. Run Mode 1 first for this to apply.
+- **Mode 2 is conditional on Mode 1, so the two can't contradict each other.** Mode 2 ("which
+  generator?") only makes sense once Mode 1 has said "generated", so selecting Mode 2 always uses Mode 1's
+  answer for the same image and model, running Mode 1 first if needed:
+  - Mode 1 = **authentic** → Mode 2 shows **real**, taken from Mode 1, with a note and **no extra API call**.
+  - Mode 1 = **generated** → Mode 2 runs with `real` removed, so the model must name a generator.
+
+  This holds whichever mode you open first. It applies to the web UI; `detect --mode 2` and
+  `eval --mode 2` call Mode 2 directly (eval needs the unconstrained answer to score attribution against
+  ground-truth labels).
 
 The server binds to `127.0.0.1` only — it is not reachable from other machines. **Stop it with Ctrl-C**
 (or, if backgrounded: `lsof -ti:8080 | xargs kill`).

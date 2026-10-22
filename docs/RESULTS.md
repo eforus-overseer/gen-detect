@@ -53,7 +53,8 @@ OpenRouter Decisions API, October 2026. Positive class = `generated` (precision/
 Per-source consistency check on the pooled set (Jev): Tiny-GenImage acc 0.838 (n=895),
 CommunityForensics acc 0.836 (n=749).
 
-Mode 2 (which generator, 6 classes) on Tiny-GenImage: Jev accuracy ~0.38 on n=24. Generator
+Mode 2 (which generator, 6 classes) on Tiny-GenImage — scored as a direct, unconstrained Mode 2 call (the
+web UI instead makes Mode 2 conditional on Mode 1; see the README): Jev accuracy ~0.38 on n=24. Generator
 attribution is far harder than binary detection; predictions collapse toward `stable_diffusion`.
 
 Worked examples: on a hand-labeled folder of 25 images (22 AI from Gemini/ChatGPT and others, 3 real
