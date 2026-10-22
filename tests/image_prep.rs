@@ -166,3 +166,18 @@ fn transparent_pixels_become_gray() {
         [128, 128, 128]
     );
 }
+
+#[test]
+fn png_trailing_bytes_after_iend_are_trimmed_but_still_passthrough() {
+    // Scraped datasets sometimes append junk after IEND; Jev rejects such files with
+    // "Invalid image request". The pixels are fine, so trim at IEND and still pass through.
+    let clean = encode(400, 300, ImageFormat::Png);
+    let mut dirty = clean.clone();
+    dirty.extend_from_slice(&[0x38, 0x72, 0xfa, 0x34, 1, 2, 3, 4, 5, 6, 7, 8]);
+    let p = prepare(&dirty).unwrap();
+    assert!(p.passthrough);
+    assert_eq!(
+        p.bytes, clean,
+        "trailing data must be cut exactly at the end of IEND"
+    );
+}

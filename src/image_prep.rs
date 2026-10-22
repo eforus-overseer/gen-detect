@@ -119,6 +119,22 @@ fn decode_err(e: impl std::fmt::Display) -> PrepError {
     PrepError::Decode(e.to_string())
 }
 
+/// Cut a PNG at the end of its IEND chunk. Scraped datasets sometimes append junk after IEND;
+/// most decoders ignore it but Jev rejects the file ("Invalid image request"). The pixel data is
+/// untouched, so the result is still a byte-for-byte passthrough of the actual image.
+fn png_trim_trailing(bytes: &[u8]) -> &[u8] {
+    let mut i = 8; // after the 8-byte signature
+    while i + 8 <= bytes.len() {
+        let len = u32::from_be_bytes([bytes[i], bytes[i + 1], bytes[i + 2], bytes[i + 3]]) as usize;
+        let end = i.saturating_add(12).saturating_add(len); // length + type + data + crc
+        if &bytes[i + 4..i + 8] == b"IEND" {
+            return &bytes[..end.min(bytes.len())];
+        }
+        i = end;
+    }
+    bytes
+}
+
 pub fn prepare(bytes: &[u8]) -> Result<PreparedImage, PrepError> {
     let format = image::guess_format(bytes).map_err(decode_err)?;
     if format == ImageFormat::Png {
@@ -142,9 +158,14 @@ pub fn prepare(bytes: &[u8]) -> Result<PreparedImage, PrepError> {
         _ => None,
     };
     if let Some(mime) = native_mime {
-        if orientation == Orientation::NoTransforms && in_bounds(w, h) && bytes.len() <= MAX_BYTES {
+        let send = if format == ImageFormat::Png {
+            png_trim_trailing(bytes)
+        } else {
+            bytes
+        };
+        if orientation == Orientation::NoTransforms && in_bounds(w, h) && send.len() <= MAX_BYTES {
             return Ok(PreparedImage {
-                bytes: bytes.to_vec(),
+                bytes: send.to_vec(),
                 mime,
                 width: w,
                 height: h,
