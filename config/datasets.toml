@@ -108,3 +108,30 @@ mode1 = [
   { field = "label", pattern = "^AI_Art$", class = "generated" },
   { field = "label", pattern = "^Real_Art$", class = "authentic" },
 ]
+
+# --- Defactify (Rajarshi-Roy-research/Defactify_Image_Dataset) ---
+# 96k images: MS COCO real photos vs 5 specific AI generators (proper held-out test split).
+# Label_A: 0=real, 1=AI-generated (Mode 1).
+# Label_B: 0=real, 1=SD21, 2=SDXL, 3=SD3, 4=DALLE3, 5=Midjourney (Mode 1 + Mode 2).
+# Image column is an HF Image struct; image_column handles the src URL via assets server.
+
+[datasets.defactify]
+repo = "Rajarshi-Roy-research/Defactify_Image_Dataset"
+file_prefix = "data/test-"
+image_column = "Image"
+strata = ["Label_B"]
+max_shards = 8
+fields.Label_A = { column = "Label_A" }
+fields.Label_B = { column = "Label_B" }
+mode1 = [
+  { field = "Label_A", pattern = "^0$", class = "authentic" },
+  { field = "Label_A", pattern = "^1$", class = "generated" },
+]
+mode2 = [
+  { field = "Label_B", pattern = "^0$", class = "real" },
+  { field = "Label_B", pattern = "^1$", class = "stable_diffusion" },
+  { field = "Label_B", pattern = "^2$", class = "stable_diffusion" },
+  { field = "Label_B", pattern = "^3$", class = "stable_diffusion" },
+  { field = "Label_B", pattern = "^4$", class = "openai" },
+  { field = "Label_B", pattern = "^5$", class = "midjourney" },
+]
