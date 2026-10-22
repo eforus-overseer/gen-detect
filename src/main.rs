@@ -94,6 +94,9 @@ enum Cmd {
         /// Don't auto-open the browser on startup
         #[arg(long)]
         no_open: bool,
+        /// Second model offered in the UI's model dropdown (empty string to disable)
+        #[arg(long, default_value = "perplexity/pplx-decider-v1.2")]
+        compare_model: String,
     },
 }
 
@@ -163,9 +166,25 @@ async fn main() -> Result<()> {
             report::write(&run_dir, &modes)?;
             println!("{}", std::fs::read_to_string(run_dir.join("report.md"))?);
         }
-        Cmd::Serve { port, no_open } => {
-            let detector = Arc::new(build_detector(&cli.config_dir, None)?);
-            server::serve(detector, port, !no_open).await?;
+        Cmd::Serve {
+            port,
+            no_open,
+            compare_model,
+        } => {
+            // Default: Jev (with Box). Optional comparison model in the UI dropdown (choice only).
+            let mut models = vec![server::ModelChoice {
+                label: "TypeSafe Jev".into(),
+                supports_box: true,
+                detector: Arc::new(build_detector(&cli.config_dir, None)?),
+            }];
+            if !compare_model.is_empty() {
+                models.push(server::ModelChoice {
+                    label: "Perplexity Decider".into(),
+                    supports_box: false,
+                    detector: Arc::new(build_detector(&cli.config_dir, Some(compare_model))?),
+                });
+            }
+            server::serve(server::AppState { models }, port, !no_open).await?;
         }
     }
     Ok(())
