@@ -68,6 +68,8 @@ pub struct EvalArgs {
     pub overwrite: bool,
     pub data_dir: PathBuf,
     pub runs_dir: PathBuf,
+    /// Skip the Box question (non-Jev decision models reject it).
+    pub no_box: bool,
 }
 
 pub fn read_results(path: &Path) -> Result<Vec<ResultLine>> {
@@ -156,6 +158,7 @@ async fn process_row(
     mode: Mode,
     row: &ManifestRow,
     truth: &str,
+    include_box: bool,
 ) -> Result<ResultLine, JevError> {
     let bytes = match tokio::fs::read(ds_dir.join(&row.path)).await {
         Ok(b) => b,
@@ -180,7 +183,7 @@ async fn process_row(
         }
         Err(e) => return Ok(line_from_error(row, truth, Status::Error, e.to_string())),
     };
-    match det.detect(&prepared, mode).await {
+    match det.detect_opts(&prepared, mode, &[], include_box).await {
         Ok((d, raw)) => Ok(line_from_detection(
             row,
             truth,
@@ -295,11 +298,12 @@ pub async fn run(detector: Arc<Detector>, args: EvalArgs) -> Result<PathBuf> {
         .create(true)
         .append(true)
         .open(&results_path)?;
+    let include_box = !args.no_box;
     let mut stream = futures::stream::iter(todo)
         .map(|(row, truth)| {
             let det = detector.clone();
             let dir = ds_dir.clone();
-            async move { process_row(&det, &dir, mode, &row, &truth).await }
+            async move { process_row(&det, &dir, mode, &row, &truth, include_box).await }
         })
         .buffer_unordered(args.concurrency.max(1));
 

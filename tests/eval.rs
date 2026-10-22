@@ -63,6 +63,7 @@ fn args(data_dir: PathBuf, runs_dir: PathBuf, mode: Mode) -> EvalArgs {
         overwrite: false,
         data_dir,
         runs_dir,
+        no_box: false,
     }
 }
 

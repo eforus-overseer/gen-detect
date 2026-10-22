@@ -81,6 +81,12 @@ enum Cmd {
         /// Move existing results aside and start the run over
         #[arg(long)]
         overwrite: bool,
+        /// Override the model id (e.g. perplexity/pplx-decider-v1.2)
+        #[arg(long)]
+        model: Option<String>,
+        /// Skip the Box question (non-Jev decision models reject it)
+        #[arg(long)]
+        no_box: bool,
     },
     /// Re-render report.md / report.json for a run (no API calls)
     Report {
@@ -145,8 +151,10 @@ async fn main() -> Result<()> {
             concurrency,
             run_id,
             overwrite,
+            model,
+            no_box,
         } => {
-            let detector = Arc::new(build_detector(&cli.config_dir, None)?);
+            let detector = Arc::new(build_detector(&cli.config_dir, model)?);
             let args = EvalArgs {
                 dataset,
                 mode,
@@ -156,6 +164,7 @@ async fn main() -> Result<()> {
                 overwrite,
                 data_dir: cli.data_dir,
                 runs_dir: cli.runs_dir,
+                no_box,
             };
             let run_dir = eval::run(detector, args).await?;
             println!("{}", std::fs::read_to_string(run_dir.join("report.md"))?);
