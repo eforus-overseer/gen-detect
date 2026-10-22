@@ -33,7 +33,12 @@ pub fn build_state(caption: &str, img: &PreparedImage) -> Value {
     json!([caption, { "type": "image_url", "image_url": { "url": img.data_url() } }])
 }
 
-pub fn build_questions(m: &ModeConfig, box_instructions: &str, exclude: &[String]) -> Value {
+pub fn build_questions(
+    m: &ModeConfig,
+    box_instructions: &str,
+    exclude: &[String],
+    include_box: bool,
+) -> Value {
     // Drop excluded options (e.g. "real" once Mode 1 has ruled the image generated), but never
     // fall below 2 options — a one-option choice would be meaningless, so ignore exclusions then.
     let kept: Vec<&crate::config::ModeOption> = m
@@ -50,10 +55,14 @@ pub fn build_questions(m: &ModeConfig, box_instructions: &str, exclude: &[String
         .iter()
         .map(|o| (o.name.clone(), Value::String(o.description.clone())))
         .collect();
-    json!({
+    let mut questions = json!({
         VERDICT_Q: { "type": "choice", "instructions": m.instructions, "criteria": criteria },
-        BOX_Q: { "type": "box", "instructions": box_instructions },
-    })
+    });
+    // Box is Jev-only; non-Jev decision models (e.g. perplexity/pplx-decider) reject a box question.
+    if include_box {
+        questions[BOX_Q] = json!({ "type": "box", "instructions": box_instructions });
+    }
+    questions
 }
 
 pub fn interpret(
@@ -120,7 +129,7 @@ impl Detector {
         img: &PreparedImage,
         mode: Mode,
     ) -> Result<(Detection, Value), JevError> {
-        self.detect_excluding(img, mode, &[]).await
+        self.detect_opts(img, mode, &[], true).await
     }
 
     /// Like `detect`, but drops the named options from the choice question. The UI uses this to
@@ -131,13 +140,25 @@ impl Detector {
         mode: Mode,
         exclude: &[String],
     ) -> Result<(Detection, Value), JevError> {
+        self.detect_opts(img, mode, exclude, true).await
+    }
+
+    /// Full control: drop choice options (`exclude`) and/or omit the Box question
+    /// (`include_box = false`, required for non-Jev decision models that don't support box).
+    pub async fn detect_opts(
+        &self,
+        img: &PreparedImage,
+        mode: Mode,
+        exclude: &[String],
+        include_box: bool,
+    ) -> Result<(Detection, Value), JevError> {
         let m = self.modes.get(mode);
         let started = Instant::now();
         let decision = self
             .client
             .decide(
                 build_state(&self.modes.state_caption, img),
-                build_questions(m, &self.modes.box_instructions, exclude),
+                build_questions(m, &self.modes.box_instructions, exclude, include_box),
             )
             .await?;
         match interpret(

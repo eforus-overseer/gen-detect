@@ -39,6 +39,12 @@ enum Cmd {
         image: PathBuf,
         #[arg(long, value_enum, default_value = "1")]
         mode: Mode,
+        /// Override the model id (e.g. perplexity/pplx-decider-v1.2 for a comparison)
+        #[arg(long)]
+        model: Option<String>,
+        /// Skip the Jev Box question (required for non-Jev decision models, which don't support box)
+        #[arg(long)]
+        no_box: bool,
     },
     /// Download a dataset sample from Hugging Face into --data-dir
     Fetch {
@@ -96,12 +102,17 @@ async fn main() -> Result<()> {
     let _ = dotenvy::dotenv();
     let cli = Cli::parse();
     match cli.cmd {
-        Cmd::Detect { image, mode } => {
-            let detector = build_detector(&cli.config_dir)?;
+        Cmd::Detect {
+            image,
+            mode,
+            model,
+            no_box,
+        } => {
+            let detector = build_detector(&cli.config_dir, model)?;
             let bytes =
                 std::fs::read(&image).with_context(|| format!("read {}", image.display()))?;
             let prepared = image_prep::prepare(&bytes)?;
-            let (detection, _raw) = detector.detect(&prepared, mode).await?;
+            let (detection, _raw) = detector.detect_opts(&prepared, mode, &[], !no_box).await?;
             println!("{}", serde_json::to_string_pretty(&detection)?);
         }
         Cmd::Fetch {
@@ -132,7 +143,7 @@ async fn main() -> Result<()> {
             run_id,
             overwrite,
         } => {
-            let detector = Arc::new(build_detector(&cli.config_dir)?);
+            let detector = Arc::new(build_detector(&cli.config_dir, None)?);
             let args = EvalArgs {
                 dataset,
                 mode,
@@ -153,18 +164,19 @@ async fn main() -> Result<()> {
             println!("{}", std::fs::read_to_string(run_dir.join("report.md"))?);
         }
         Cmd::Serve { port, no_open } => {
-            let detector = Arc::new(build_detector(&cli.config_dir)?);
+            let detector = Arc::new(build_detector(&cli.config_dir, None)?);
             server::serve(detector, port, !no_open).await?;
         }
     }
     Ok(())
 }
 
-fn build_detector(config_dir: &Path) -> Result<Detector> {
+fn build_detector(config_dir: &Path, model_override: Option<String>) -> Result<Detector> {
     let settings = Settings::from_env()?;
     let modes = ModesFile::load(&config_dir.join("modes.toml"))?;
+    let model = model_override.unwrap_or(settings.model);
     Ok(Detector::new(
-        JevClient::new(settings.base_url, settings.api_key, settings.model),
+        JevClient::new(settings.base_url, settings.api_key, model),
         modes,
     ))
 }
