@@ -46,7 +46,7 @@ fn decision(verdict: &str) -> Decision {
 #[test]
 fn questions_contain_choice_and_box_with_ordered_criteria() {
     let m = modes();
-    let q = build_questions(m.get(Mode::Generator), &m.box_instructions, &[]);
+    let q = build_questions(m.get(Mode::Generator), &m.box_instructions, &[], true);
     assert_eq!(q["verdict"]["type"], "choice");
     let keys: Vec<_> = q["verdict"]["criteria"]
         .as_object()
@@ -77,6 +77,7 @@ fn build_questions_drops_excluded_options_but_keeps_at_least_two() {
         m.get(Mode::Generator),
         &m.box_instructions,
         &["real".into()],
+        true,
     );
     let keys: Vec<_> = q["verdict"]["criteria"]
         .as_object()
@@ -100,8 +101,18 @@ fn build_questions_drops_excluded_options_but_keeps_at_least_two() {
         m.get(Mode::Binary),
         &m.box_instructions,
         &["generated".into(), "authentic".into()],
+        true,
     );
     assert_eq!(q1["verdict"]["criteria"].as_object().unwrap().len(), 2);
+}
+
+#[test]
+fn no_box_omits_the_box_question() {
+    // Non-Jev decision models (e.g. perplexity/pplx-decider) don't support box.
+    let m = modes();
+    let q = build_questions(m.get(Mode::Binary), &m.box_instructions, &[], false);
+    assert_eq!(q["verdict"]["type"], "choice");
+    assert!(q.get("artifact").is_none());
 }
 
 #[test]
