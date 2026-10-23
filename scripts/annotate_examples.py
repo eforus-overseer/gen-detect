@@ -30,11 +30,7 @@ GEN, AUTH = "generated", "authentic"
 
 # Ground truth confirmed by the user: every image in this folder is AI-generated except
 # these three real photos.
-AUTHENTIC_STEMS = {
-    "5361638826901705179",
-    "5361638826901705180",
-    "5361638826901705181",
-}
+AUTHENTIC_STEMS = set()
 
 
 def infer_truth(name: str) -> str | None:

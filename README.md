@@ -57,9 +57,13 @@ Full results: **[docs/RESULTS.md](docs/RESULTS.md)**
 
 Gemini and ChatGPT images correctly flagged **generated**, with the blue artifact box on the most telling region.
 
-| ![](docs/showcase/img/ai-gemini-1.jpg) | ![](docs/showcase/img/ai-gemini-2.jpg) | ![](docs/showcase/img/ai-chatgpt-1.jpg) | ![](docs/showcase/img/ai-chatgpt-2.jpg) |
-|:---:|:---:|:---:|:---:|
-| Gemini · generated | Gemini · generated | ChatGPT · generated | ChatGPT · generated |
+| ![](docs/showcase/img/disinfo-ballot-cnn.jpg) | ![](docs/showcase/img/disinfo-climate-cnn.jpg) |
+|:---:|:---:|
+| Fake CNN: ballot fraud claim — detected **generated 98%** | Fake CNN: climate task force — detected **generated 96%** |
+
+| ![](docs/showcase/img/disinfo-political-cartoon.jpg) | ![](docs/showcase/img/disinfo-fake-portrait.jpg) |
+|:---:|:---:|
+| AI-generated political propaganda — detected **generated 100%** | AI-generated fake executive portrait — detected **generated 96%**, artifact box on wrist |
 
 ---
 
