@@ -66,7 +66,7 @@ def annotate(src: Path, det: dict, out_path: Path) -> None:
     w, h = img.size
     draw = ImageDraw.Draw(img)
     gen = not det["is_negative"]
-    accent = (59, 130, 246) if gen else (62, 207, 142)  # blue box / green authentic
+    accent = (255, 59, 59) if gen else (62, 207, 142)  # red box / green authentic (matches the UI)
     verdict = str(det["verdict"]).replace("_", " ")
     conf = det.get("confidence")
     label = f"{verdict}  {conf * 100:.0f}%" if conf is not None else verdict
@@ -77,8 +77,7 @@ def annotate(src: Path, det: dict, out_path: Path) -> None:
         rect = [b["left"] * w, b["top"] * h, b["right"] * w, b["bottom"] * h]
         lw = max(3, w // 300)
         draw.rectangle(rect, outline=accent, width=lw)
-        bc = det.get("box_confidence")
-        tag = f"artifact · {bc * 100:.0f}%" if bc is not None else "artifact"
+        tag = "most telling region"
         tf = font(max(14, w // 55))
         tb = draw.textbbox((0, 0), tag, font=tf)
         tw, th = tb[2] - tb[0], tb[3] - tb[1]

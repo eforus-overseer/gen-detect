@@ -1,7 +1,8 @@
 //! Local-only web UI. Binds to 127.0.0.1; never expose this publicly.
 
+use crate::boxes::Rect;
 use crate::config::Mode;
-use crate::detector::{Detection, Detector};
+use crate::detector::{Detection, Detector, EXTRA_BOX_QS};
 use crate::image_prep;
 use crate::jev::JevError;
 use anyhow::Result;
@@ -16,6 +17,7 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 
 pub const INDEX_HTML: &str = include_str!("../static/index.html");
+const FAVICON_SVG: &str = include_str!("../static/favicon.svg");
 const MAX_UPLOAD: usize = 40 * 1024 * 1024;
 
 #[derive(Serialize)]
@@ -25,6 +27,55 @@ pub struct DetectResponse {
     pub sent_width: u32,
     pub sent_height: u32,
     pub passthrough: bool,
+    /// Up to 5 red artifact boxes for the overlay, ranked by confidence (index 0 = primary).
+    /// Empty for authentic verdicts and non-Jev models. UI-only; never part of the eval path.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub boxes: Vec<BoxHit>,
+}
+
+/// One overlay box. `kind` is the artifact family it was found by (for a hover tooltip).
+#[derive(Serialize)]
+pub struct BoxHit {
+    pub left: f64,
+    pub top: f64,
+    pub right: f64,
+    pub bottom: f64,
+    pub confidence: Option<f64>,
+    pub kind: String,
+}
+
+const BOX_THRESHOLD: f64 = 0.30;
+const MAX_BOXES: usize = 5;
+
+/// Rank the candidate boxes, drop near-duplicates, and gate on confidence — but always keep the
+/// single best one so a "generated" verdict never shows zero boxes. (Rules R3–R6.)
+fn combine_boxes(mut hits: Vec<(String, Rect, Option<f64>)>) -> Vec<BoxHit> {
+    hits.sort_by(|a, b| {
+        b.2.unwrap_or(0.0)
+            .partial_cmp(&a.2.unwrap_or(0.0))
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
+    // de-dup: skip a box that overlaps an already-kept (higher-confidence) one
+    let mut kept: Vec<(String, Rect, Option<f64>)> = Vec::new();
+    for (k, r, c) in hits {
+        if kept.iter().any(|(_, kr, _)| kr.iou(&r) > 0.5) {
+            continue;
+        }
+        kept.push((k, r, c));
+    }
+    kept.into_iter()
+        .enumerate()
+        .filter(|(i, (_, _, c))| *i == 0 || c.unwrap_or(0.0) >= BOX_THRESHOLD)
+        .take(MAX_BOXES)
+        .map(|(_, (kind, r, confidence))| BoxHit {
+            left: r.left,
+            top: r.top,
+            right: r.right,
+            bottom: r.bottom,
+            confidence,
+            kind,
+        })
+        .collect()
 }
 
 pub struct ApiError(StatusCode, String);
@@ -79,6 +130,7 @@ pub fn router(detector: Arc<Detector>) -> Router {
 pub fn router_with(state: AppState) -> Router {
     Router::new()
         .route("/", get(index))
+        .route("/favicon.svg", get(favicon))
         .route("/api/health", get(health))
         .route("/api/detect", post(detect))
         .route("/api/shutdown", post(shutdown))
@@ -135,6 +187,8 @@ async fn logo(axum::extract::Path(file): axum::extract::Path<String>) -> Respons
             "image/svg+xml",
         ),
         "stability.png" => (include_bytes!("../static/logos/stability.png"), "image/png"),
+        "jev.png" => (include_bytes!("../static/logos/jev.png"), "image/png"),
+        "bfl.png" => (include_bytes!("../static/logos/bfl.png"), "image/png"),
         _ => return StatusCode::NOT_FOUND.into_response(),
     };
     (
@@ -149,6 +203,14 @@ async fn logo(axum::extract::Path(file): axum::extract::Path<String>) -> Respons
 
 async fn index() -> Html<&'static str> {
     Html(INDEX_HTML)
+}
+
+async fn favicon() -> Response {
+    (
+        [(axum::http::header::CONTENT_TYPE, "image/svg+xml")],
+        FAVICON_SVG,
+    )
+        .into_response()
 }
 
 async fn health(State(st): State<Arc<AppState>>) -> Json<Value> {
@@ -214,6 +276,22 @@ async fn detect(
                 _ => ApiError(StatusCode::BAD_GATEWAY, e.to_string()),
             }
         })?;
+    // Multi-box overlay (UI only): a SEPARATE boxes-only call, so it can never affect the verdict
+    // above (that came from the eval-identical request). Only when the verdict is "generated" and
+    // the model supports Box. Primary box from the verdict call is included as a candidate.
+    let mut boxes = Vec::new();
+    if choice.supports_box && !detection.is_negative {
+        let mut cand: Vec<(String, Rect, Option<f64>)> = Vec::new();
+        if let Some(b) = detection.artifact_box {
+            cand.push(("overall".into(), b, detection.box_confidence));
+        }
+        match choice.detector.detect_boxes(&prepared, EXTRA_BOX_QS).await {
+            Ok(mut extra) => cand.append(&mut extra),
+            Err(e) => eprintln!("  extra-box request failed (showing primary box only): {e}"),
+        }
+        boxes = combine_boxes(cand);
+    }
+
     // Verbose per-request log so `serve` shows what's happening in the terminal.
     let conf = detection
         .confidence
@@ -238,6 +316,7 @@ async fn detect(
         sent_width: sw,
         sent_height: sh,
         passthrough: pass,
+        boxes,
     }))
 }
 

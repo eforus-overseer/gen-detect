@@ -1,14 +1,14 @@
 # jev-gen-detect — showcase
 
-Real detector output on AI-generated images. The verdict banner and the blue **Jev Box**
-artifact region (with its confidence) are drawn on each image by the detector; Box is shown
+Real detector output on AI-generated images. The verdict banner and the red **Jev Box**
+regions (the most telling artifacts) are drawn on each image by the detector; boxes are shown
 only when the verdict isn't authentic.
 
 ## Live web UI
 
-A single classification through `cargo run -- serve`, captured with Playwright. Verdict
-**generated (78%)**, probability bars, the blue artifact box on the most telling region, and
-the per-request metadata (served model, latency, cost, sent size).
+A single classification through `cargo run -- serve`, captured with Playwright. A fake CNN
+"ballot fraud" graphic: verdict **generated (100%)**, probability bars, red boxes on the
+flagged regions (#1 captioned "most telling region"), and the per-request metadata.
 
 ![live UI classification](img/ui-live-classification.png)
 

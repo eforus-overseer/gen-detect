@@ -55,7 +55,7 @@ Full results: **[docs/RESULTS.md](docs/RESULTS.md)**
 
 ## Annotated examples
 
-Gemini and ChatGPT images correctly flagged **generated**, with the blue artifact box on the most telling region.
+Gemini and ChatGPT images correctly flagged **generated**, with a red box marking the most telling region.
 
 | ![](docs/showcase/img/disinfo-ballot-cnn.jpg) | ![](docs/showcase/img/disinfo-climate-cnn.jpg) |
 |:---:|:---:|

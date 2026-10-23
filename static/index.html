@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <title>jev-gen-detect</title>
 <style>
-  :root { --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --text:#e6e8ee; --muted:#8b93a7; --gen:#ff5d5d; --auth:#3ecf8e; --accent:#7aa2ff; --box:#3b82f6; }
+  :root { --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --text:#e6e8ee; --muted:#8b93a7; --gen:#ff5d5d; --auth:#3ecf8e; --accent:#7aa2ff; --box:#ff3b3b; }
   * { box-sizing: border-box; }
   body { margin:0; font:14px/1.5 ui-sans-serif, system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--text); }
   header { padding:14px 24px; border-bottom:1px solid var(--line); display:flex; gap:14px; align-items:baseline; }
@@ -21,8 +22,11 @@
   #drop.over { border-color:var(--accent); }
   #stage { position:relative; display:none; }
   #stage img { display:block; max-width:100%; max-height:72vh; border-radius:4px; }
-  #box { position:absolute; display:none; border:2px solid var(--box); border-radius:2px; box-shadow:0 0 0 9999px rgba(0,0,0,.38); pointer-events:none; }
-  #box span { position:absolute; top:-21px; left:-2px; background:var(--box); color:#fff; font-size:11px; padding:1px 6px; border-radius:3px; white-space:nowrap; }
+  #boxes { position:absolute; inset:0; pointer-events:none; }
+  .obox { position:absolute; border:2px solid var(--box); border-radius:2px; }
+  .obox.primary { box-shadow:0 0 0 9999px rgba(0,0,0,.38); }
+  .obox .tag { position:absolute; top:-21px; left:-2px; background:var(--box); color:#fff; font-size:11px; padding:1px 6px; border-radius:3px; white-space:nowrap; }
+  .obox .num { position:absolute; top:-2px; left:-2px; background:var(--box); color:#fff; font-size:10px; line-height:1; padding:3px 5px; border-radius:3px 0 3px 0; }
   aside { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; align-self:start; }
   .modes { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:18px; }
   .model-pick { display:flex; flex-direction:column; gap:4px; margin-bottom:12px; font-size:12px; color:var(--muted); }
@@ -44,6 +48,8 @@
   .bar.top .label { color:var(--text); }
   .bar .track { height:6px; background:var(--line); border-radius:3px; overflow:hidden; }
   .bar .fill { height:100%; background:var(--accent); transition:width .3s; }
+  .showmore { margin-top:8px; background:transparent; border:none; color:var(--accent); font:inherit; font-size:12px; cursor:pointer; padding:0; }
+  .showmore:hover { text-decoration:underline; }
   dl { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:12px; color:var(--muted); margin:18px 0 0; }
   dd { margin:0; color:var(--text); font-family:ui-monospace, monospace; word-break:break-all; }
   .err { color:var(--gen); }
@@ -60,7 +66,7 @@
 <main>
   <section id="drop" title="Click, drop, or paste an image">
     <p class="muted" id="hint">Drop an image here, click to choose, or paste (PNG, JPEG, WebP)</p>
-    <div id="stage"><img id="img" alt="image under review"><div id="box"><span>most telling artifact</span></div></div>
+    <div id="stage"><img id="img" alt="image under review"><div id="boxes"></div></div>
     <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
   </section>
   <aside>
@@ -107,9 +113,11 @@ const CLASS_LOGO = {
   kling: "/logos/kuaishou.png",
   grok: "/logos/grok.svg",
   firefly: "/logos/firefly.svg",
+  flux: "/logos/bfl.png",
 };
 const CLASSIFIER_LOGO = {
-  "~typesafe/jev-latest": "/logos/typesafe.png",
+  "typesafe/jev-latest": "/logos/jev.png",
+  "typesafe/jev": "/logos/jev.png",
   "perplexity/pplx-decider-v1.2": "/logos/perplexity.svg",
   "cloudflare/clef": "/logos/cloudflare.svg",
   "cloudflare/clef-flash": "/logos/cloudflare.svg",
@@ -117,7 +125,7 @@ const CLASSIFIER_LOGO = {
 };
 // Families/categories with no logo on Wikimedia Commons get a text badge.
 const CLASS_BADGE = {
-  flux: "BFL", ideogram: "Ideogram", gan: "GAN", other_diffusion: "other", real: "camera / human",
+  ideogram: "Ideogram", gan: "GAN", other_diffusion: "other", real: "camera / human",
 };
 function classMark(name, big = false) {
   const cls = big ? " big" : "";
@@ -215,7 +223,7 @@ async function classify(m, exclude = []) {
 //   - Mode 1 = authentic  -> Mode 2 is "real", taken from Mode 1, with no extra API call.
 //   - Mode 1 = generated  -> Mode 2 runs with `real` removed, so it must name a generator.
 async function run() {
-  $("#box").style.display = "none";
+  $("#boxes").replaceChildren();
   show(el("p", { class: "muted" }, "Classifying..."));
   if (mode === "1") {
     const r = await classify("1");
@@ -250,8 +258,26 @@ async function run() {
   if (r) render(r.j, r.rtt);
 }
 
+// Probability bars. Mode 2 has up to 15 options; show the top 5 and tuck the rest behind
+// "show more" so the common cases stay compact (display-only — all options were still scored).
+function barsEl(j, probs, pct, label) {
+  const bar = ([k, v]) => el("div", { class: k === j.verdict ? "bar top" : "bar" },
+    el("div", { class: "label" }, el("span", {}, classMark(k), label(k)), el("span", {}, pct(v))),
+    el("div", { class: "track" }, el("div", { class: "fill", style: { width: pct(v) } })));
+  if (probs.length <= 5) return el("div", { class: "bars" }, probs.map(bar));
+  const rest = el("div", { style: { display: "none" } }, probs.slice(5).map(bar));
+  const n = probs.length - 5;
+  const toggle = el("button", { class: "showmore", type: "button" }, `show ${n} more`);
+  toggle.onclick = () => {
+    const hidden = rest.style.display === "none";
+    rest.style.display = hidden ? "block" : "none";
+    toggle.textContent = hidden ? "show less" : `show ${n} more`;
+  };
+  return el("div", { class: "bars" }, probs.slice(0, 5).map(bar), rest, toggle);
+}
+
 function render(j, rtt) {
-  $("#box").style.display = "none"; // reset; re-shown below only when this result has a visible box
+  $("#boxes").replaceChildren(); // reset; re-drawn below only when this result has visible boxes
   const label = (s) => String(s).replace(/_/g, " ");
   const pct = (v, d = 1) => `${(v * 100).toFixed(d)}%`;
   const probs = Object.entries(j.probabilities).sort((a, b) => b[1] - a[1]);
@@ -261,9 +287,11 @@ function render(j, rtt) {
     ["cost", j.cost == null ? "n/a" : `$${Number(j.cost).toFixed(6)}`],
     ["sent", `${j.sent_width}x${j.sent_height} ${j.passthrough ? "(original bytes)" : "(resized)"}`],
   ];
-  if (j.artifact_box) {
-    const bc = j.box_confidence == null ? "n/a" : pct(j.box_confidence, 0);
-    meta.push(["box", `${bc} conf${j.show_box ? "" : " (hidden: verdict is not generated)"}`]);
+  const nBoxes = Array.isArray(j.boxes) ? j.boxes.length : (j.show_box && j.artifact_box ? 1 : 0);
+  if (nBoxes || j.artifact_box) {
+    meta.push(["regions", nBoxes
+      ? `${nBoxes} flagged`
+      : "none shown (verdict not generated)"]);
   }
   show(
     j.derived_from_mode1
@@ -272,22 +300,34 @@ function render(j, rtt) {
     el("div", { class: "muted" }, "Verdict"),
     el("div", { class: `verdict ${j.is_negative ? "auth" : "gen"}` }, classMark(j.verdict, true), label(j.verdict)),
     el("div", { class: "muted" }, j.confidence == null ? "confidence n/a" : `confidence ${pct(j.confidence, 0)}`),
-    el("div", { class: "bars" }, probs.map(([k, v]) =>
-      el("div", { class: k === j.verdict ? "bar top" : "bar" },
-        el("div", { class: "label" }, el("span", {}, classMark(k), label(k)), el("span", {}, pct(v))),
-        el("div", { class: "track" }, el("div", { class: "fill", style: { width: pct(v) } }))))),
+    barsEl(j, probs, pct, label),
     el("dl", {}, meta.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, String(v))])),
   );
-  if (j.show_box && j.artifact_box) {
-    const b = j.artifact_box;
-    $("#box span").textContent =
-      j.box_confidence == null ? "artifact" : `artifact · ${pct(j.box_confidence, 0)}`;
-    Object.assign($("#box").style, {
-      display: "block",
-      left: `${b.left * 100}%`, top: `${b.top * 100}%`,
-      width: `${(b.right - b.left) * 100}%`, height: `${(b.bottom - b.top) * 100}%`,
-    });
-  }
+  drawBoxes(j, pct);
+}
+
+// Up to 5 red boxes (rules R2–R8). #1 (highest confidence) is captioned "most telling region"
+// with the dim-focus halo; the rest get a small red rank chip. No percentage on the image.
+function drawBoxes(j, pct) {
+  const boxesEl = $("#boxes");
+  boxesEl.replaceChildren();
+  const boxes = Array.isArray(j.boxes) && j.boxes.length
+    ? j.boxes
+    : (j.show_box && j.artifact_box ? [{ ...j.artifact_box, confidence: j.box_confidence }] : []);
+  boxes.forEach((b, i) => {
+    const conf = b.confidence == null ? "" : ` · ${pct(b.confidence, 0)}`;
+    const d = el("div", {
+      class: "obox" + (i === 0 ? " primary" : ""),
+      title: `${b.kind || "region"}${conf}`,
+      style: {
+        left: pct(b.left), top: pct(b.top),
+        width: pct(b.right - b.left), height: pct(b.bottom - b.top),
+      },
+    }, i === 0
+      ? el("span", { class: "tag" }, "most telling region")
+      : el("span", { class: "num" }, String(i + 1)));
+    boxesEl.append(d);
+  });
 }
 </script>
 </body>

@@ -65,6 +65,44 @@ pub fn build_questions(
     questions
 }
 
+/// Typed box questions for the UI's multi-box overlay. Each hunts a different artifact family
+/// so the boxes land in different regions — Jev Box answers each question independently (no memory
+/// of the others), so distinct instructions, not "find another box", are what spread them out.
+pub const EXTRA_BOX_QS: &[(&str, &str)] = &[
+    (
+        "hands",
+        "the region showing malformed or distorted hands, fingers, teeth, or limbs",
+    ),
+    (
+        "text",
+        "the region showing garbled, warped, or nonsensical text, letters, or logos",
+    ),
+    (
+        "geometry",
+        "the region showing warped geometry or physically impossible structure",
+    ),
+    (
+        "texture",
+        "the region showing unnatural texture, skin, or lighting",
+    ),
+    (
+        "background",
+        "the region showing an inconsistent, blurred, or implausible background or object",
+    ),
+];
+
+/// Build a boxes-only `questions` map (no verdict). Used only for the UI overlay's second call.
+pub fn build_box_questions(items: &[(&str, &str)]) -> Value {
+    let mut q = Map::new();
+    for (k, instr) in items {
+        q.insert(
+            (*k).to_string(),
+            json!({ "type": "box", "instructions": *instr }),
+        );
+    }
+    Value::Object(q)
+}
+
 pub fn interpret(
     d: &Decision,
     mode: Mode,
@@ -192,5 +230,46 @@ impl Detector {
                 raw: decision.raw,
             }),
         }
+    }
+
+    /// UI-only: a second, **boxes-only** request (no verdict question) returning one box per typed
+    /// instruction. Kept separate from `detect_opts` on purpose — the verdict always comes from the
+    /// eval-identical request, so extra boxes can never change it. Each box is in fractions of the
+    /// ORIGINAL image; absent/low-confidence boxes are returned too, for the caller to rank/filter.
+    pub async fn detect_boxes(
+        &self,
+        img: &PreparedImage,
+        items: &[(&str, &str)],
+    ) -> Result<Vec<(String, Rect, Option<f64>)>, JevError> {
+        let questions = build_box_questions(items);
+        let result = self
+            .client
+            .decide(
+                build_state(&self.modes.state_caption, img),
+                questions.clone(),
+            )
+            .await;
+        let decision = match result {
+            Err(JevError::Rejected { .. }) if !img.passthrough => match img.compact() {
+                Ok(c) => {
+                    self.client
+                        .decide(build_state(&self.modes.state_caption, &c), questions)
+                        .await?
+                }
+                Err(_) => return result.map(|_| unreachable!()),
+            },
+            other => other?,
+        };
+        let mut out = Vec::new();
+        for (k, _) in items {
+            if let Some(Answer::Locate { rect, confidence }) = decision.answers.get(*k) {
+                out.push((
+                    (*k).to_string(),
+                    rect.relative_to(&img.content),
+                    *confidence,
+                ));
+            }
+        }
+        Ok(out)
     }
 }

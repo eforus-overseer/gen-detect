@@ -18,13 +18,17 @@ resized; SVGs are unmodified.
 | `kuaishou.png` | Mode 2 `kling` (Kuaishou Kling / Kolors) | [File:Kuaishou logo.png](https://commons.wikimedia.org/wiki/File:Kuaishou_logo.png) | Public domain |
 | `grok.svg` | Mode 2 `grok` (xAI) | [File:Grok logo 2025 ja.svg](https://commons.wikimedia.org/wiki/File:Grok_logo_2025_ja.svg) | Public domain |
 | `firefly.svg` | Mode 2 `firefly` (Adobe) | [File:Adobe Firefly Logo.svg](https://commons.wikimedia.org/wiki/File:Adobe_Firefly_Logo.svg) | Public domain |
+| `bfl.png` | Mode 2 `flux` (Black Forest Labs / FLUX) | [github.com/black-forest-labs](https://github.com/black-forest-labs) org avatar | ® Black Forest Labs — identity badge only; recoloured dark for the logo chip |
 | `cloudflare.svg` | classifier: Cloudflare Clef | [File:Cloudflare Logo.svg](https://commons.wikimedia.org/wiki/File:Cloudflare_Logo.svg) | Public domain |
-| `typesafe.png` | classifier: TypeSafe Jev | [typesafe.ai](https://typesafe.ai) favicon (official site CDN) | ® TypeSafe — used only as a model identity badge in a private research tool |
+| `jev.png` | classifier: TypeSafe Jev (model badge) | TypeSafe Jev brand logo (hexagon symbol), via CDN | ® TypeSafe — identity badge only; recoloured dark for the logo chip |
 | `perplexity.svg` | classifier: Perplexity Decider | [File:Perplexity AI logo.svg](https://commons.wikimedia.org/wiki/File:Perplexity_AI_logo.svg) | Public domain |
 
-Not on Wikimedia Commons, so shown as text badges instead of logos: **TypeSafe** (the Jev classifier),
-**Black Forest Labs** (FLUX), **Ideogram**, and the non-brand categories `gan`, `other_diffusion`
-and `real`.
+Shown as text badges (no logo wired up): **Ideogram**, and the non-brand categories `gan`,
+`other_diffusion` and `real`.
+
+`jev.png` and `bfl.png` are the brands' own marks (TypeSafe's logo via CDN; Black Forest Labs' GitHub
+org avatar), recoloured to a dark monochrome so they read on the UI's white logo chip, used only as
+model/family identity badges in this private research tool.
 
 `hunyuan.png` (Apache-2.0): Tencent "Hy" logo, from Wikimedia Commons, licensed under the Apache License,
 Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0); resized.
