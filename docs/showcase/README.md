@@ -6,15 +6,15 @@ only when the verdict isn't authentic.
 
 ## Live web UI
 
-A single classification through `cargo run -- serve`, captured with Playwright. A fake CNN
-"ballot fraud" graphic: verdict **generated (100%)**, probability bars, red boxes on the
-flagged regions (#1 captioned "most telling region"), and the per-request metadata.
+A single classification through `cargo run -- serve`, captured with Playwright. A chocolate-lab
+photo that Jev flags **generated** (a borderline ~66% call): the verdict, probability bars, a red
+box on the most telling region (the mouth), and the per-request metadata.
 
 ![live UI classification](img/ui-live-classification.png)
 
 ## Model dropdown: Jev vs Perplexity on the same image
 
-Same AI-generated image, two models. Jev flags it **generated** with an artifact box; Perplexity
+The same chocolate-lab image, two models. Jev flags it **generated** with a red box; Perplexity
 Decider calls it **authentic** (no box — Box is Jev-only). This matches the benchmarks: Jev favors
 recall, Perplexity favors precision.
 
@@ -24,10 +24,10 @@ recall, Perplexity favors precision.
 
 ## Generator families with logos (Mode 2)
 
-Mode 2 now distinguishes 15 model families, each with its logo from Wikimedia Commons (text badges where
-Commons has none). Note the verdict: this image was made by **Google Gemini**, yet Jev ranks `flux` first and
-`google` at 4%. Attribution remains much harder than real-vs-generated detection; more classes make the
-output more specific, not more accurate.
+Mode 2 distinguishes 15 model families, each with its logo (text badges where none is wired up), showing
+the top 5 with a "show more" toggle. Note how thinly the probability spreads — no family is a clear winner.
+Attribution remains much harder than real-vs-generated detection; more classes make the output more
+specific, not more accurate.
 
 ![Mode 2 with family logos](img/ui-logos-mode2.png)
 
@@ -44,15 +44,16 @@ names a generator (right).
 
 ## Annotated examples (Mode 1)
 
-All four are AI-generated (Gemini / ChatGPT), correctly flagged `generated` with the artifact box.
+Four AI-generated disinformation images, correctly flagged `generated`, each with the red box on
+the most telling region.
 
-| image | verdict |
-|---|---|
-| ![](img/ai-gemini-1.jpg) | generated · 98% |
-| ![](img/ai-gemini-2.jpg) | generated · 98% |
-| ![](img/ai-chatgpt-1.jpg) | generated · 66% |
-| ![](img/ai-chatgpt-2.jpg) | generated · 86% |
+| image | what it is | verdict |
+|---|---|---|
+| ![](img/disinfo-ballot-cnn.jpg) | fake CNN "ballot fraud" graphic | generated · 100% |
+| ![](img/disinfo-climate-cnn.jpg) | fake CNN "climate task force" | generated · 96% |
+| ![](img/disinfo-political-cartoon.jpg) | AI political propaganda cartoon | generated · 100% |
+| ![](img/disinfo-fake-portrait.jpg) | synthetic executive portrait | generated · 96% |
 
 > These are synthetic (AI-generated) images, safe to include. The full local example set
 > (`docs/examples/`, which includes real photos) stays gitignored. Annotated with
-> `scripts/annotate_examples.py`; the UI shot with Playwright via `cargo run -- serve`.
+> `scripts/annotate_examples.py`; UI shots with Playwright via `cargo run -- serve`.

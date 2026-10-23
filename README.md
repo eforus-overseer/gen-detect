@@ -9,11 +9,11 @@ and **Jev Box** (localization), compared head-to-head with **Perplexity Decider*
 
 Drop an image, pick a model and mode, get an instant verdict with probability bars and an artifact-region overlay.
 
-![Live UI classification — Gemini-generated image detected with artifact box](docs/showcase/img/ui-live-classification.png)
+![Live UI classification — a chocolate-lab image flagged generated, red box on the most telling region](docs/showcase/img/ui-live-classification.png)
 
-**Three models in the dropdown.** Switch between them on the same image — results are cached per model/mode so you only pay once.
+**Same image, two models — the precision/recall tradeoff in one shot.** Switch between models on the same image (results are cached per model/mode, so you only pay once). Here Jev flags the image **generated** with a red artifact box; Perplexity calls it **authentic**. That's the pattern across the benchmarks: Jev favours recall, Perplexity favours precision.
 
-| TypeSafe Jev (with artifact box) | Perplexity Decider (no box) |
+| TypeSafe Jev → generated (with box) | Perplexity Decider → authentic (no box) |
 |:---:|:---:|
 | ![Jev verdict — generated](docs/showcase/img/ui-model-jev.png) | ![Perplexity verdict — authentic](docs/showcase/img/ui-model-pplx.png) |
 
