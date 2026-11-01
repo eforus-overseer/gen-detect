@@ -1,7 +1,34 @@
 # jev-gen-detect
 
-Fast AI-generated image detection in Rust, built on TypeSafe **Jev Image** (multimodal multiple choice)
-and **Jev Box** (localization), compared head-to-head with **Perplexity Decider** and **Cloudflare Clef**.
+AI-generated image detection with **decision models**, benchmarked head-to-head. A fast Rust detector and
+web UI that sends the same images to three decision models through OpenRouter's Decisions API: TypeSafe
+**Jev** (plus **Jev Box** for localization), **Perplexity Decider** and **Cloudflare Clef**. Results are scored
+with precision, recall and F1 across seven datasets.
+
+## What's a decision model?
+
+A decision model is a transformer LLM that is fine-tuned or post-trained to make decisions rather than
+chat. It's the same kind of network as a chat model; for example, Clef is a fine-tune of Qwen3.8-27B. What
+differs is the contract. A chat LLM generates free text autoregressively, sampling one token at a time, and
+you parse a label out of its reply. A decision model reads a **`state`** (here: a caption plus the image)
+and a set of **typed questions**, then returns **typed, probabilistic answers**:
+
+- `choice` gives a probability for every option, e.g. generated 66% / authentic 34%
+- `noul` gives P(yes) for a yes/no question
+- `score` gives a distribution over the levels of a rubric
+- `box` (Jev only) gives region coordinates plus a confidence
+
+Your code thresholds those numbers; there's no prose to parse. That makes decision models a natural fit
+for classification tasks like this one, and the per-option probabilities are what make the
+precision/recall trade-offs below measurable.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/decision-vs-chat-dark.png">
+  <img alt="Flowchart comparing a chat LLM (prompt, transformer, sample one token and repeat, free text, parse the reply) with a decision model (state plus typed questions, fine-tuned transformer, score the allowed answers, typed probabilistic answers, threshold the numbers)" src="docs/diagrams/decision-vs-chat-light.png">
+</picture>
+
+<sub>Interactive version with hover notes: [`docs/diagrams/decision-vs-chat.html`](docs/diagrams/decision-vs-chat.html). Terminology from the
+models' OpenRouter descriptions.</sub>
 
 ---
 

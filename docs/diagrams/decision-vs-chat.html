@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Decision model vs chat LLM — same transformer, different contract</title>
+<style>
+/* Palette: dataviz reference instance. Emphasis form: decision lane = accent, chat lane = neutral context. */
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11,11,11,.10);
+  --accent: #2a78d6; --accent-wash: rgba(42,120,214,.07); --neutral: #898781; --neutral-wash: rgba(137,135,129,.07);
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,.10);
+  --accent: #3987e5; --accent-wash: rgba(57,135,229,.10); --neutral: #898781; --neutral-wash: rgba(137,135,129,.10);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root { background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 28px; width: 1240px; }
+h1 { font-size: 19px; margin: 0 0 4px; font-weight: 650; }
+.sub { color: var(--ink2); margin: 0 0 22px; }
+.lane { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 16px 18px 18px; margin-bottom: 14px; }
+.lane-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+.chip { width: 10px; height: 10px; border-radius: 3px; display: inline-block; transform: translateY(1px); }
+.lane.chat .chip { background: var(--neutral); }
+.lane.dec .chip { background: var(--accent); }
+.lane-title { font-weight: 650; font-size: 15px; }
+.lane-tag { color: var(--muted); font-size: 12.5px; }
+.flow { display: grid; grid-template-columns: 1fr 26px 1fr 26px 1fr 26px 1.25fr 26px 1fr; align-items: stretch; }
+.node { position: relative; border-radius: 9px; padding: 10px 11px; min-height: 118px; border: 1.5px solid var(--axis); background: var(--surface); }
+.lane.chat .node { border-color: var(--neutral); background: var(--neutral-wash); }
+.lane.dec .node { border-color: var(--accent); background: var(--accent-wash); }
+.node.shared { border-style: dashed; }
+.node .k { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.node .t { font-weight: 620; font-size: 14px; margin-bottom: 4px; }
+.node .d { color: var(--ink2); font-size: 12.5px; }
+.node code, .tbl code { font: 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); background: var(--ring); padding: 0 3px; border-radius: 3px; }
+.node .quote { font-style: italic; color: var(--ink2); font-size: 12.5px; }
+.arrow { display: flex; align-items: center; justify-content: center; }
+.arrow svg { width: 22px; height: 12px; }
+.arrow path { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.loop { margin-top: 6px; display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--ink2); border: 1px solid var(--neutral); border-radius: 999px; padding: 1px 8px; }
+.loop svg { width: 13px; height: 13px; } .loop path { fill: none; stroke: var(--neutral); stroke-width: 2; stroke-linecap: round; }
+/* mini probability bars — dataviz mark spec: thin, 4px rounded data-end, 2px gap, recessive track */
+.pb { margin-top: 6px; display: grid; grid-template-columns: 62px 1fr 34px; gap: 4px 6px; align-items: center; font-size: 11.5px; color: var(--ink2); }
+.pb .track { height: 8px; background: var(--grid); border-radius: 0 4px 4px 0; }
+.pb .fill { height: 8px; border-radius: 0 4px 4px 0; }
+.pb .fill.top { background: var(--accent); } .pb .fill.rest { background: var(--neutral); }
+.pb .v { color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+.boxline { margin-top: 5px; font-size: 11.5px; color: var(--ink2); }
+.tbl { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; overflow: hidden; margin-top: 4px; font-size: 13px; }
+.tbl th, .tbl td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+.tbl th { color: var(--muted); font-weight: 560; font-size: 11.5px; letter-spacing: .03em; text-transform: uppercase; }
+.tbl td:first-child { color: var(--ink2); width: 210px; }
+.tbl tr:last-child td { border-bottom: none; }
+.tbl .hd { display: inline-flex; align-items: center; gap: 7px; }
+.foot { color: var(--muted); font-size: 11.5px; margin-top: 12px; }
+/* hover layer: native tooltips on every step (title attrs) + a ring on hover */
+.node:hover { box-shadow: 0 0 0 2px var(--ring); }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <h1>Same transformer, different contract: chat LLM vs decision model</h1>
+  <p class="sub">Both lanes run a transformer. The difference is the inference mode: a chat LLM samples free text one token at a time, while a decision model scores a fixed set of typed answers and returns probabilities.</p>
+
+  <section class="lane chat" aria-label="Chat LLM pipeline">
+    <div class="lane-head"><span class="chip"></span><span class="lane-title">Chat LLM</span><span class="lane-tag">autoregressive text generation (e.g. a chat-completions call)</span></div>
+    <div class="flow">
+      <div class="node" title="Free-form instructions plus the image, in one prompt.">
+        <div class="k">Input</div><div class="t">Prompt + image</div>
+        <div class="quote">"Is this image AI-generated? Answer yes or no and explain."</div>
+      </div>
+      <div class="arrow"><svg viewBox="0 0 22 12"><path d="M1 6h18M14 1l5 5-5 5"/></svg></div>
+      <div class="node shared" title="Decoder-only transformer. Produces a probability distribution over the whole vocabulary for the next token.">
+        <div class="k">Model</div><div class="t">Transformer</div>
+        <div class="d">Outputs a distribution over the <b>whole vocabulary</b> for the next token.</div>
+      </div>
+      <div class="arrow"><svg viewBox="0 0 22 12"><path d="M1 6h18M14 1l5 5-5 5"/></svg></div>
+      <div class="node" title="Pick one token, append it to the context, run the model again. Repeated until a stop token.">
+        <div class="k">Decode</div><div class="t">Sample one token</div>
+        <div class="d">Append it, run the model again.</div>
+        <span class="loop"><svg viewBox="0 0 14 14"><path d="M11.5 4.5A5 5 0 1 0 12 8M12 1.5v3h-3"/></svg>repeat for every token</span>
+      </div>
+      <div class="arrow"><svg viewBox="0 0 22 12"><path d="M1 6h18M14 1l5 5-5 5"/></svg></div>
+      <div class="node" title="Prose. The answer is somewhere in the text, in whatever wording the model chose.">
+        <div class="k">Output</div><div class="t">Free text</div>
+        <div class="quote">"Yes, this looks AI-generated: the lighting on the fur is too even and the tongue texture…"</div>
+      </div>
+      <div class="arrow"><svg viewBox="0 0 22 12"><path d="M1 6h18M14 1l5 5-5 5"/></svg></div>
+      <div class="node" title="You turn prose into a label: regex, JSON mode, or a second model call. No per-option probability comes back by default.">
+        <div class="k">Your app</div><div class="t">Parse the reply</div>
+        <div class="d">Regex / JSON mode → a label. No per-option probability by default.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lane dec" aria-label="Decision model pipeline">
+    <div class="lane-head"><span class="chip"></span><span class="lane-title">Decision model</span><span class="lane-tag">OpenRouter Decisions API · "System One" · Jev, Perplexity Decider, Cloudflare Clef</span></div>
+    <div class="flow">
+      <div class="node" title="state = the content under review. questions = named, typed questions with their allowed answers.">
+        <div class="k">Input</div><div class="t">state + typed questions</div>
+        <div class="d"><code>state</code>: caption + image<br><code>verdict</code>: choice {generated, authentic}<br><code>artifact</code>: box</div>
+      </div>
+      <div class="arrow"><svg viewBox="0 0 22 12"><path d="M1 6h18M14 1l5 5-5 5"/></svg></div>
+      <div class="node shared" title="Still a transformer LLM, fine-tuned or post-trained for decisions. Clef is a fine-tune of Qwen3.8-27B; Microsoft-Decision-1 is post-trained from Qwen3.5-9B.">
+        <div class="k">Model</div><div class="t">Transformer (fine-tuned)</div>
+        <div class="d">Same family of network, post-trained for decisions. E.g. Clef = fine-tune of Qwen3.8-27B.</div>
+      </div>
+      <div class="arrow"><svg viewBox="0 0 22 12"><path d="M1 6h18M14 1l5 5-5 5"/></svg></div>
+      <div class="node" title="Every allowed answer is scored and the request returns once. Microsoft describes its Decision-1 as single-pass scoring; not every vendor publishes its internal method.">
+        <div class="k">Decode</div><div class="t">Score the allowed answers</div>
+        <div class="d">Every option gets a probability. One request, no free text.</div>
+      </div>
+      <div class="arrow"><svg viewBox="0 0 22 12"><path d="M1 6h18M14 1l5 5-5 5"/></svg></div>
+      <div class="node" title="Typed answers. choice: a probability for every option plus the most likely one. box (Jev only): region coordinates plus confidence. Values shown are the real Jev result on the chocolate-lab demo image.">
+        <div class="k">Output</div><div class="t">Typed, probabilistic answers</div>
+        <div class="pb">
+          <span>generated</span><div class="track"><div class="fill top" style="width:66%"></div></div><span class="v">66%</span>
+          <span>authentic</span><div class="track"><div class="fill rest" style="width:34%"></div></div><span class="v">34%</span>
+        </div>
+        <div class="boxline"><code>box</code> {top, left, bottom, right} + confidence</div>
+      </div>
+      <div class="arrow"><svg viewBox="0 0 22 12"><path d="M1 6h18M14 1l5 5-5 5"/></svg></div>
+      <div class="node" title="Application code compares the numbers to a threshold. Nothing to parse.">
+        <div class="k">Your app</div><div class="t">Threshold the numbers</div>
+        <div class="d"><code>if P(generated) ≥ t</code> → flag. Nothing to parse.</div>
+      </div>
+    </div>
+  </section>
+
+  <table class="tbl" aria-label="Comparison table">
+    <tr><th></th><th><span class="hd"><span class="chip" style="background:var(--neutral)"></span>Chat LLM</span></th><th><span class="hd"><span class="chip" style="background:var(--accent)"></span>Decision model</span></th></tr>
+    <tr><td>Network</td><td>Transformer</td><td>Transformer, fine-tuned / post-trained for decisions</td></tr>
+    <tr><td>Inference mode</td><td>Autoregressive: one sampled token at a time, repeated</td><td>Scores a fixed set of allowed answers per request</td></tr>
+    <tr><td>Output</td><td>Free-form text</td><td>Typed answers: <code>choice</code>, <code>noul</code> (yes/no), <code>score</code> (rubric), <code>box</code> (Jev)</td></tr>
+    <tr><td>Confidence</td><td>None by default (token logprobs only, if exposed)</td><td>A probability for every option</td></tr>
+    <tr><td>Your code</td><td>Parses prose into a label</td><td>Compares numbers to a threshold</td></tr>
+    <tr><td>Good for</td><td>Conversation, writing, open-ended reasoning</td><td>Classification, routing, moderation, rubric grading</td></tr>
+  </table>
+  <p class="foot">Sources: OpenRouter model descriptions for Perplexity Decider V1.2, Microsoft-Decision-1, GPT-6 Luna Decisions and Cloudflare Clef (retrieved Nov 2026). "Single-pass scoring" is Microsoft's wording for Decision-1; internal scoring methods aren't published for every model. Probabilities shown are a real Jev result from this repo.</p>
+</div>
+</body>
+</html>
