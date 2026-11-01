@@ -184,3 +184,11 @@ python3 scripts/kaggle_compare.py --n 4000                         # Jev vs mode
 - `JEV_MODEL` defaults to `~typesafe/jev-latest`; every result records the dated snapshot that served it.
 - `data/`, `runs/`, `.env` are gitignored. Check each dataset's license before reusing its images.
 - `serve` binds to `127.0.0.1` only.
+
+
+<!-- codex-pixel-art -->
+## Pixel art
+
+![Pixel art for jev-gen-detect](assets/pixel-art.svg)
+
+A small visual signature for this repository.
