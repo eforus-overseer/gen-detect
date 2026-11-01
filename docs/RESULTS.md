@@ -114,7 +114,7 @@ dataset score the identical images. Scoring is parallelized with `--shards 4`.
 ## Reproduce
 
 ```bash
-cargo build --release                              # the harness drives target/release/jev-gen-detect
+cargo build --release                              # the harness drives target/release/gen-detect
 
 # HF parquet datasets
 cargo run --release -- fetch --dataset deepfake-faces --per-class 500 --keep-prob 0.5

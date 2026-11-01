@@ -1,4 +1,4 @@
-use jev_gen_detect::jev::{Answer, JevClient, JevError};
+use gen_detect::jev::{Answer, JevClient, JevError};
 use serde_json::json;
 use std::time::Duration;
 use wiremock::matchers::{body_partial_json, header, method, path};
@@ -27,7 +27,7 @@ async fn respond_once(tmpl: ResponseTemplate) -> MockServer {
     server
 }
 
-async fn decide_with(server: &MockServer) -> Result<jev_gen_detect::jev::Decision, JevError> {
+async fn decide_with(server: &MockServer) -> Result<gen_detect::jev::Decision, JevError> {
     JevClient::new(server.uri(), "k", "m")
         .decide(json!([]), json!({}))
         .await

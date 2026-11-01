@@ -1,7 +1,8 @@
-# jev-gen-detect
+# gen-detect
 
-Personal project (GitHub: `eforus-overseer/jev-gen-detect`, private). It's an AI-generated-image
-detector built on TypeSafe Jev Image (`choice`) + Jev Box (`box`), reached through OpenRouter. Rust.
+Personal project (GitHub: `eforus-overseer/gen-detect`, private; formerly `jev-gen-detect`). It's an
+AI-generated-image detector built on decision models (TypeSafe Jev with Jev Box, Perplexity Decider,
+Cloudflare Clef) reached through OpenRouter's Decisions API. Rust.
 Design: `docs/specs/2026-10-20-jev-gen-detect-design.md`.
 
 ## Hard rules

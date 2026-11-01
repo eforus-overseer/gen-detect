@@ -182,7 +182,7 @@ def main() -> None:
     ap.add_argument("--concurrency", type=int, default=8, help="parallel detect calls")
     ap.add_argument("--dl-concurrency", type=int, default=6, help="parallel Kaggle downloads")
     ap.add_argument("--seed", type=int, default=7)
-    ap.add_argument("--bin", default="target/release/jev-gen-detect")
+    ap.add_argument("--bin", default="target/release/gen-detect")
     ap.add_argument("--data-dir", default=Path("data/kaggle-ai-human"), type=Path)
     ap.add_argument("--out", default=Path("runs/kaggle-ai-human"), type=Path)
     ap.add_argument("--overwrite", action="store_true", help="re-score from scratch")

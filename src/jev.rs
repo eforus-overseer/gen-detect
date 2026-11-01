@@ -108,7 +108,7 @@ impl JevClient {
             .timeout(Duration::from_secs(180))
             .connect_timeout(Duration::from_secs(10))
             .redirect(reqwest::redirect::Policy::none())
-            .user_agent(concat!("jev-gen-detect/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("gen-detect/", env!("CARGO_PKG_VERSION")))
             .build()
             .expect("reqwest client");
         Self {

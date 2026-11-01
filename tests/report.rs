@@ -1,7 +1,7 @@
 use chrono::Utc;
-use jev_gen_detect::config::{Mode, ModesFile};
-use jev_gen_detect::eval::{ResultLine, RunMeta, Status};
-use jev_gen_detect::report;
+use gen_detect::config::{Mode, ModesFile};
+use gen_detect::eval::{ResultLine, RunMeta, Status};
+use gen_detect::report;
 use std::io::Write;
 use std::path::Path;
 

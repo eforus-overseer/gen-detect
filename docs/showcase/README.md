@@ -1,4 +1,4 @@
-# jev-gen-detect — showcase
+# gen-detect — showcase
 
 Real detector output on AI-generated images. The verdict banner and the red **Jev Box**
 regions (the most telling artifacts) are drawn on each image by the detector; boxes are shown

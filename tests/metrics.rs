@@ -1,4 +1,4 @@
-use jev_gen_detect::metrics::{classification, mean, percentile};
+use gen_detect::metrics::{classification, mean, percentile};
 
 fn pairs(v: &[(&str, &str)]) -> Vec<(String, String)> {
     v.iter()

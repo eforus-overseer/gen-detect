@@ -1,4 +1,4 @@
-# jev-gen-detect
+# gen-detect
 
 AI-generated image detection with **decision models**, benchmarked head-to-head. A fast Rust detector and
 web UI that sends the same images to three decision models through OpenRouter's Decisions API: TypeSafe

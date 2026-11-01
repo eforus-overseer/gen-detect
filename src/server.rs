@@ -326,7 +326,7 @@ pub async fn serve(state: AppState, port: u16, open: bool) -> Result<()> {
     let url = format!("http://{addr}");
     // Verbose startup banner so it's clear what's running.
     eprintln!("─────────────────────────────────────────────");
-    eprintln!(" jev-gen-detect UI");
+    eprintln!(" gen-detect UI");
     eprintln!("   url:    {url}");
     for (i, m) in state.models.iter().enumerate() {
         let tag = if i == 0 { "default" } else { "option " };

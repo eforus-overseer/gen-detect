@@ -1,11 +1,11 @@
 use arrow_array::types::Int64Type;
 use arrow_array::{ArrayRef, BinaryArray, Int64Array, ListArray, StringArray, StructArray};
 use arrow_schema::{DataType, Field};
-use image::{GrayImage, ImageFormat, Luma};
-use jev_gen_detect::config::Mode;
-use jev_gen_detect::datasets::{
+use gen_detect::config::Mode;
+use gen_detect::datasets::{
     bbox_from_mask, bbox_from_xyxy, cell_bytes, cell_string, DatasetsFile, Fields, Labeler,
 };
+use image::{GrayImage, ImageFormat, Luma};
 use std::io::Cursor;
 use std::path::Path;
 use std::sync::Arc;

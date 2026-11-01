@@ -1,7 +1,7 @@
 use arrow_array::{ArrayRef, BinaryArray, Int64Array, RecordBatch};
+use gen_detect::datasets::DatasetsFile;
+use gen_detect::fetch::{load_manifest, write_manifest, FetchParams, Sampler};
 use image::{ImageFormat, Rgb, RgbImage};
-use jev_gen_detect::datasets::DatasetsFile;
-use jev_gen_detect::fetch::{load_manifest, write_manifest, FetchParams, Sampler};
 use parquet::arrow::ArrowWriter;
 use std::io::Cursor;
 use std::sync::Arc;

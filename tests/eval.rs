@@ -1,9 +1,9 @@
+use gen_detect::config::{Mode, ModesFile};
+use gen_detect::detector::Detector;
+use gen_detect::eval::{self, read_results, EvalArgs, Status};
+use gen_detect::fetch::{write_manifest, ManifestRow};
+use gen_detect::jev::JevClient;
 use image::{ImageFormat, Rgb, RgbImage};
-use jev_gen_detect::config::{Mode, ModesFile};
-use jev_gen_detect::detector::Detector;
-use jev_gen_detect::eval::{self, read_results, EvalArgs, Status};
-use jev_gen_detect::fetch::{write_manifest, ManifestRow};
-use jev_gen_detect::jev::JevClient;
 use serde_json::json;
 use std::io::Cursor;
 use std::path::{Path, PathBuf};

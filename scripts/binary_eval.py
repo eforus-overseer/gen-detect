@@ -276,7 +276,7 @@ def main() -> None:
     ap.add_argument("--limit", type=int, help="cap scored images for a cheap smoke test")
     ap.add_argument("--concurrency", type=int, default=8)
     ap.add_argument("--seed", type=int, default=7)
-    ap.add_argument("--bin", default="target/release/jev-gen-detect")
+    ap.add_argument("--bin", default="target/release/gen-detect")
     ap.add_argument("--data-dir", default="data", type=Path)
     ap.add_argument("--out", default=Path("runs/binary-eval"), type=Path)
     ap.add_argument("--skip-fetch", action="store_true", help="reuse existing samples")

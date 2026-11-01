@@ -1,6 +1,6 @@
+use gen_detect::boxes::Rect;
+use gen_detect::image_prep::{canvas_size, prepare, target_size, PrepError};
 use image::{ImageFormat, Rgb, RgbImage, Rgba, RgbaImage};
-use jev_gen_detect::boxes::Rect;
-use jev_gen_detect::image_prep::{canvas_size, prepare, target_size, PrepError};
 use std::io::Cursor;
 
 fn encode(w: u32, h: u32, fmt: ImageFormat) -> Vec<u8> {

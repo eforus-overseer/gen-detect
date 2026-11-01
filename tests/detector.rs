@@ -1,9 +1,9 @@
+use gen_detect::boxes::Rect;
+use gen_detect::config::{Mode, ModesFile};
+use gen_detect::detector::{build_questions, build_state, interpret, Detector};
+use gen_detect::image_prep::prepare;
+use gen_detect::jev::{parse_decision, Decision, JevClient, JevError};
 use image::{ImageFormat, Rgb, RgbImage};
-use jev_gen_detect::boxes::Rect;
-use jev_gen_detect::config::{Mode, ModesFile};
-use jev_gen_detect::detector::{build_questions, build_state, interpret, Detector};
-use jev_gen_detect::image_prep::prepare;
-use jev_gen_detect::jev::{parse_decision, Decision, JevClient, JevError};
 use serde_json::json;
 use std::io::Cursor;
 use std::path::Path;

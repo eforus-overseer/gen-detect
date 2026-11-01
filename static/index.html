@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<title>jev-gen-detect</title>
+<title>gen-detect</title>
 <style>
   :root { --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --text:#e6e8ee; --muted:#8b93a7; --gen:#ff5d5d; --auth:#3ecf8e; --accent:#7aa2ff; --box:#ff3b3b; }
   * { box-sizing: border-box; }
@@ -58,8 +58,8 @@
 <body>
 <div id="stopped"><div style="font-size:15px;color:#e6e8ee">Server stopped</div><div>You can close this tab.</div></div>
 <header>
-  <h1>jev-gen-detect</h1>
-  <span class="sub">AI-generated image detection with Jev Image + Jev Box</span>
+  <h1>gen-detect</h1>
+  <span class="sub">AI-generated image detection with decision models</span>
   <span class="model" id="model"></span>
   <button id="exit" title="Stop the local server">Exit</button>
 </header>
@@ -164,7 +164,7 @@ $("#modelSel").onchange = (e) => {
 const key = (m = mode) => `${model}|${m}`;
 
 $("#exit").onclick = async () => {
-  if (!confirm("Stop the jev-gen-detect server?")) return;
+  if (!confirm("Stop the gen-detect server?")) return;
   try { await fetch("/api/shutdown", { method: "POST" }); } catch (e) { /* server is going down */ }
   $("#stopped").style.display = "flex";
 };

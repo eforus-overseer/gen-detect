@@ -1,4 +1,4 @@
-use jev_gen_detect::config::{Mode, ModesFile, Settings};
+use gen_detect::config::{Mode, ModesFile, Settings};
 use std::path::Path;
 
 #[test]

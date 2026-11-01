@@ -257,7 +257,7 @@ impl Hf {
     fn new() -> Result<Self> {
         let http = reqwest::Client::builder()
             .connect_timeout(std::time::Duration::from_secs(30))
-            .user_agent(concat!("jev-gen-detect/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("gen-detect/", env!("CARGO_PKG_VERSION")))
             .build()?;
         let token = std::env::var("HF_TOKEN")
             .ok()

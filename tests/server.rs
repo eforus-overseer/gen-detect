@@ -1,10 +1,10 @@
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
+use gen_detect::config::ModesFile;
+use gen_detect::detector::Detector;
+use gen_detect::jev::JevClient;
+use gen_detect::server::router;
 use image::{ImageFormat, Rgb, RgbImage};
-use jev_gen_detect::config::ModesFile;
-use jev_gen_detect::detector::Detector;
-use jev_gen_detect::jev::JevClient;
-use jev_gen_detect::server::router;
 use serde_json::{json, Value};
 use std::io::Cursor;
 use std::path::Path;
@@ -84,7 +84,7 @@ async fn index_is_served() {
     let html = axum::body::to_bytes(resp.into_body(), usize::MAX)
         .await
         .unwrap();
-    assert!(String::from_utf8_lossy(&html).contains("jev-gen-detect"));
+    assert!(String::from_utf8_lossy(&html).contains("gen-detect"));
 }
 
 #[tokio::test]

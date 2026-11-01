@@ -1,22 +1,22 @@
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
-use jev_gen_detect::config::{Mode, ModesFile, Settings};
-use jev_gen_detect::datasets::DatasetsFile;
-use jev_gen_detect::detector::Detector;
-use jev_gen_detect::eval::{self, EvalArgs};
-use jev_gen_detect::fetch::{self, FetchParams};
-use jev_gen_detect::image_prep;
-use jev_gen_detect::jev::JevClient;
-use jev_gen_detect::report;
-use jev_gen_detect::server;
+use gen_detect::config::{Mode, ModesFile, Settings};
+use gen_detect::datasets::DatasetsFile;
+use gen_detect::detector::Detector;
+use gen_detect::eval::{self, EvalArgs};
+use gen_detect::fetch::{self, FetchParams};
+use gen_detect::image_prep;
+use gen_detect::jev::JevClient;
+use gen_detect::report;
+use gen_detect::server;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 #[derive(Parser)]
 #[command(
-    name = "jev-gen-detect",
+    name = "gen-detect",
     version,
-    about = "AI-generated image detection with TypeSafe Jev Image + Jev Box"
+    about = "AI-generated image detection with decision models (Jev, Perplexity Decider, Cloudflare Clef)"
 )]
 struct Cli {
     /// Directory holding modes.toml and datasets.toml

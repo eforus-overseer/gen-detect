@@ -102,7 +102,7 @@ def main() -> None:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--src", required=True, type=Path)
     ap.add_argument("--out", default=Path("docs/examples"), type=Path)
-    ap.add_argument("--bin", default="target/release/jev-gen-detect")
+    ap.add_argument("--bin", default="target/release/gen-detect")
     args = ap.parse_args()
 
     binary = str(Path(args.bin).resolve())

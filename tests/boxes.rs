@@ -1,4 +1,4 @@
-use jev_gen_detect::boxes::Rect;
+use gen_detect::boxes::Rect;
 
 fn r(left: f64, top: f64, right: f64, bottom: f64) -> Rect {
     Rect {
