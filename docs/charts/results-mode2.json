@@ -1,0 +1,8295 @@
+{
+ "Tiny-GenImage": {
+  "classes": [
+   "gan",
+   "midjourney",
+   "other_diffusion",
+   "real",
+   "stable_diffusion"
+  ],
+  "models": {
+   "TypeSafe Jev": {
+    "open": {
+     "n": 1301,
+     "macro_f1": 0.373,
+     "out_of_set_picks": 0.039,
+     "per_class": {
+      "flux": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 2
+      },
+      "gan": {
+       "precision": 0.333,
+       "recall": 0.381,
+       "f1": 0.356,
+       "support": 126,
+       "predicted": 144
+      },
+      "ideogram": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 13
+      },
+      "midjourney": {
+       "precision": 0.649,
+       "recall": 0.327,
+       "f1": 0.435,
+       "support": 113,
+       "predicted": 57
+      },
+      "openai": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 36
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 399,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.463,
+       "recall": 0.975,
+       "f1": 0.628,
+       "support": 400,
+       "predicted": 843
+      },
+      "stable_diffusion": {
+       "precision": 0.51,
+       "recall": 0.399,
+       "f1": 0.448,
+       "support": 263,
+       "predicted": 206
+      }
+     },
+     "confusion": {
+      "real": {
+       "real": 390,
+       "midjourney": 1,
+       "ideogram": 3,
+       "stable_diffusion": 5,
+       "openai": 1
+      },
+      "other_diffusion": {
+       "stable_diffusion": 66,
+       "real": 216,
+       "gan": 94,
+       "openai": 20,
+       "ideogram": 2,
+       "midjourney": 1
+      },
+      "midjourney": {
+       "real": 40,
+       "flux": 2,
+       "openai": 10,
+       "midjourney": 37,
+       "stable_diffusion": 23,
+       "ideogram": 1
+      },
+      "stable_diffusion": {
+       "stable_diffusion": 105,
+       "real": 126,
+       "ideogram": 7,
+       "openai": 5,
+       "midjourney": 18,
+       "gan": 2
+      },
+      "gan": {
+       "stable_diffusion": 7,
+       "real": 71,
+       "gan": 48
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "open_rest": {
+     "n": 1301,
+     "macro_f1": 0.381,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "gan": {
+       "precision": 0.31,
+       "recall": 0.389,
+       "f1": 0.345,
+       "support": 126,
+       "predicted": 158
+      },
+      "midjourney": {
+       "precision": 0.646,
+       "recall": 0.372,
+       "f1": 0.472,
+       "support": 113,
+       "predicted": 65
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 399,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.462,
+       "recall": 0.983,
+       "f1": 0.629,
+       "support": 400,
+       "predicted": 850
+      },
+      "stable_diffusion": {
+       "precision": 0.496,
+       "recall": 0.43,
+       "f1": 0.46,
+       "support": 263,
+       "predicted": 228
+      }
+     },
+     "confusion": {
+      "real": {
+       "real": 393,
+       "midjourney": 1,
+       "stable_diffusion": 5,
+       "gan": 1
+      },
+      "other_diffusion": {
+       "real": 219,
+       "gan": 105,
+       "stable_diffusion": 74,
+       "midjourney": 1
+      },
+      "midjourney": {
+       "real": 41,
+       "midjourney": 42,
+       "stable_diffusion": 30
+      },
+      "stable_diffusion": {
+       "stable_diffusion": 113,
+       "real": 126,
+       "midjourney": 21,
+       "gan": 3
+      },
+      "gan": {
+       "stable_diffusion": 6,
+       "real": 71,
+       "gan": 49
+      }
+     }
+    },
+    "closed": {
+     "n": 1301,
+     "macro_f1": 0.39,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "gan": {
+       "precision": 0.309,
+       "recall": 0.397,
+       "f1": 0.347,
+       "support": 126,
+       "predicted": 162
+      },
+      "midjourney": {
+       "precision": 0.57,
+       "recall": 0.434,
+       "f1": 0.492,
+       "support": 113,
+       "predicted": 86
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 399,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.509,
+       "recall": 0.973,
+       "f1": 0.668,
+       "support": 400,
+       "predicted": 764
+      },
+      "stable_diffusion": {
+       "precision": 0.422,
+       "recall": 0.464,
+       "f1": 0.442,
+       "support": 263,
+       "predicted": 289
+      }
+     },
+     "confusion": {
+      "real": {
+       "real": 389,
+       "midjourney": 3,
+       "stable_diffusion": 8
+      },
+      "other_diffusion": {
+       "stable_diffusion": 119,
+       "gan": 109,
+       "real": 170,
+       "midjourney": 1
+      },
+      "midjourney": {
+       "midjourney": 49,
+       "stable_diffusion": 26,
+       "real": 36,
+       "gan": 2
+      },
+      "stable_diffusion": {
+       "stable_diffusion": 122,
+       "real": 107,
+       "midjourney": 33,
+       "gan": 1
+      },
+      "gan": {
+       "stable_diffusion": 14,
+       "real": 62,
+       "gan": 50
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "closed_minus_open": {
+     "delta": 0.017,
+     "ci95": [
+      -0.004,
+      0.037
+     ]
+    }
+   },
+   "Perplexity Decider": {
+    "open": {
+     "n": 1301,
+     "macro_f1": 0.216,
+     "out_of_set_picks": 0.044,
+     "per_class": {
+      "flux": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 20
+      },
+      "gan": {
+       "precision": 0.733,
+       "recall": 0.087,
+       "f1": 0.156,
+       "support": 126,
+       "predicted": 15
+      },
+      "ideogram": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 1
+      },
+      "midjourney": {
+       "precision": 0.655,
+       "recall": 0.168,
+       "f1": 0.268,
+       "support": 113,
+       "predicted": 29
+      },
+      "openai": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 36
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 399,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.345,
+       "recall": 0.995,
+       "f1": 0.513,
+       "support": 400,
+       "predicted": 1153
+      },
+      "stable_diffusion": {
+       "precision": 0.468,
+       "recall": 0.084,
+       "f1": 0.142,
+       "support": 263,
+       "predicted": 47
+      }
+     },
+     "confusion": {
+      "real": {
+       "real": 398,
+       "openai": 1,
+       "midjourney": 1
+      },
+      "other_diffusion": {
+       "real": 356,
+       "stable_diffusion": 22,
+       "openai": 16,
+       "gan": 4,
+       "midjourney": 1
+      },
+      "midjourney": {
+       "real": 69,
+       "flux": 14,
+       "openai": 11,
+       "midjourney": 19
+      },
+      "stable_diffusion": {
+       "real": 220,
+       "stable_diffusion": 22,
+       "flux": 6,
+       "ideogram": 1,
+       "midjourney": 8,
+       "openai": 6
+      },
+      "gan": {
+       "real": 110,
+       "gan": 11,
+       "stable_diffusion": 3,
+       "openai": 2
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "open_rest": {
+     "n": 1301,
+     "macro_f1": 0.237,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "gan": {
+       "precision": 0.733,
+       "recall": 0.087,
+       "f1": 0.156,
+       "support": 126,
+       "predicted": 15
+      },
+      "midjourney": {
+       "precision": 0.7,
+       "recall": 0.248,
+       "f1": 0.366,
+       "support": 113,
+       "predicted": 40
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 399,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.336,
+       "recall": 0.998,
+       "f1": 0.503,
+       "support": 400,
+       "predicted": 1187
+      },
+      "stable_diffusion": {
+       "precision": 0.441,
+       "recall": 0.099,
+       "f1": 0.161,
+       "support": 263,
+       "predicted": 59
+      }
+     },
+     "confusion": {
+      "real": {
+       "real": 399,
+       "midjourney": 1
+      },
+      "other_diffusion": {
+       "real": 366,
+       "stable_diffusion": 28,
+       "gan": 4,
+       "midjourney": 1
+      },
+      "midjourney": {
+       "real": 84,
+       "midjourney": 28,
+       "stable_diffusion": 1
+      },
+      "stable_diffusion": {
+       "real": 227,
+       "stable_diffusion": 26,
+       "midjourney": 10
+      },
+      "gan": {
+       "real": 111,
+       "gan": 11,
+       "stable_diffusion": 4
+      }
+     }
+    },
+    "closed": {
+     "n": 1301,
+     "macro_f1": 0.251,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "gan": {
+       "precision": 0.667,
+       "recall": 0.111,
+       "f1": 0.19,
+       "support": 126,
+       "predicted": 21
+      },
+      "midjourney": {
+       "precision": 0.721,
+       "recall": 0.274,
+       "f1": 0.397,
+       "support": 113,
+       "predicted": 43
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 399,
+       "predicted": 5
+      },
+      "real": {
+       "precision": 0.345,
+       "recall": 0.995,
+       "f1": 0.512,
+       "support": 400,
+       "predicted": 1154
+      },
+      "stable_diffusion": {
+       "precision": 0.346,
+       "recall": 0.103,
+       "f1": 0.158,
+       "support": 263,
+       "predicted": 78
+      }
+     },
+     "confusion": {
+      "real": {
+       "real": 398,
+       "midjourney": 1,
+       "stable_diffusion": 1
+      },
+      "other_diffusion": {
+       "real": 349,
+       "stable_diffusion": 44,
+       "gan": 6
+      },
+      "midjourney": {
+       "real": 75,
+       "midjourney": 31,
+       "other_diffusion": 4,
+       "stable_diffusion": 3
+      },
+      "stable_diffusion": {
+       "real": 223,
+       "stable_diffusion": 27,
+       "midjourney": 11,
+       "other_diffusion": 1,
+       "gan": 1
+      },
+      "gan": {
+       "real": 109,
+       "gan": 14,
+       "stable_diffusion": 3
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "closed_minus_open": {
+     "delta": 0.035,
+     "ci95": [
+      0.018,
+      0.055
+     ]
+    }
+   },
+   "Cloudflare Clef": {
+    "open": {
+     "n": 1301,
+     "macro_f1": 0.179,
+     "out_of_set_picks": 0.065,
+     "per_class": {
+      "gan": {
+       "precision": 0.571,
+       "recall": 0.032,
+       "f1": 0.06,
+       "support": 126,
+       "predicted": 7
+      },
+      "ideogram": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 7
+      },
+      "midjourney": {
+       "precision": 0.406,
+       "recall": 0.248,
+       "f1": 0.308,
+       "support": 113,
+       "predicted": 69
+      },
+      "openai": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 77
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 399,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.345,
+       "recall": 0.983,
+       "f1": 0.511,
+       "support": 400,
+       "predicted": 1138
+      },
+      "stable_diffusion": {
+       "precision": 0.667,
+       "recall": 0.008,
+       "f1": 0.015,
+       "support": 263,
+       "predicted": 3
+      }
+     },
+     "confusion": {
+      "real": {
+       "real": 393,
+       "ideogram": 2,
+       "midjourney": 4,
+       "openai": 1
+      },
+      "other_diffusion": {
+       "real": 366,
+       "openai": 25,
+       "midjourney": 3,
+       "ideogram": 2,
+       "gan": 3
+      },
+      "midjourney": {
+       "real": 59,
+       "openai": 26,
+       "midjourney": 28
+      },
+      "stable_diffusion": {
+       "real": 203,
+       "stable_diffusion": 2,
+       "midjourney": 34,
+       "ideogram": 3,
+       "openai": 21
+      },
+      "gan": {
+       "real": 117,
+       "gan": 4,
+       "openai": 4,
+       "stable_diffusion": 1
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "open_rest": {
+     "n": 1301,
+     "macro_f1": 0.214,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "gan": {
+       "precision": 0.375,
+       "recall": 0.048,
+       "f1": 0.085,
+       "support": 126,
+       "predicted": 16
+      },
+      "midjourney": {
+       "precision": 0.471,
+       "recall": 0.425,
+       "f1": 0.447,
+       "support": 113,
+       "predicted": 102
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 399,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.338,
+       "recall": 0.99,
+       "f1": 0.503,
+       "support": 400,
+       "predicted": 1173
+      },
+      "stable_diffusion": {
+       "precision": 0.5,
+       "recall": 0.019,
+       "f1": 0.037,
+       "support": 263,
+       "predicted": 10
+      }
+     },
+     "confusion": {
+      "real": {
+       "real": 396,
+       "midjourney": 4
+      },
+      "other_diffusion": {
+       "real": 383,
+       "stable_diffusion": 3,
+       "midjourney": 7,
+       "gan": 6
+      },
+      "midjourney": {
+       "real": 62,
+       "midjourney": 48,
+       "stable_diffusion": 1,
+       "gan": 2
+      },
+      "stable_diffusion": {
+       "real": 213,
+       "stable_diffusion": 5,
+       "midjourney": 43,
+       "gan": 2
+      },
+      "gan": {
+       "real": 119,
+       "gan": 6,
+       "stable_diffusion": 1
+      }
+     }
+    },
+    "closed": {
+     "n": 1301,
+     "macro_f1": 0.224,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "gan": {
+       "precision": 0.273,
+       "recall": 0.048,
+       "f1": 0.081,
+       "support": 126,
+       "predicted": 22
+      },
+      "midjourney": {
+       "precision": 0.638,
+       "recall": 0.327,
+       "f1": 0.433,
+       "support": 113,
+       "predicted": 58
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 399,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.339,
+       "recall": 0.998,
+       "f1": 0.506,
+       "support": 400,
+       "predicted": 1178
+      },
+      "stable_diffusion": {
+       "precision": 0.349,
+       "recall": 0.057,
+       "f1": 0.098,
+       "support": 263,
+       "predicted": 43
+      }
+     },
+     "confusion": {
+      "real": {
+       "real": 399,
+       "midjourney": 1
+      },
+      "other_diffusion": {
+       "real": 375,
+       "gan": 6,
+       "stable_diffusion": 17,
+       "midjourney": 1
+      },
+      "midjourney": {
+       "real": 63,
+       "stable_diffusion": 9,
+       "midjourney": 37,
+       "gan": 4
+      },
+      "stable_diffusion": {
+       "real": 223,
+       "stable_diffusion": 15,
+       "midjourney": 19,
+       "gan": 6
+      },
+      "gan": {
+       "real": 118,
+       "gan": 6,
+       "stable_diffusion": 2
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "closed_minus_open": {
+     "delta": 0.045,
+     "ci95": [
+      0.028,
+      0.063
+     ]
+    }
+   },
+   "Gemini Decision 1": {
+    "open": {
+     "n": 1300,
+     "macro_f1": 0.385,
+     "out_of_set_picks": 0.072,
+     "per_class": {
+      "flux": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 48
+      },
+      "gan": {
+       "precision": 0.372,
+       "recall": 0.381,
+       "f1": 0.376,
+       "support": 126,
+       "predicted": 129
+      },
+      "grok": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 1
+      },
+      "ideogram": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 8
+      },
+      "midjourney": {
+       "precision": 0.557,
+       "recall": 0.301,
+       "f1": 0.391,
+       "support": 113,
+       "predicted": 61
+      },
+      "openai": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 37
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 399,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.469,
+       "recall": 0.998,
+       "f1": 0.638,
+       "support": 400,
+       "predicted": 850
+      },
+      "stable_diffusion": {
+       "precision": 0.669,
+       "recall": 0.424,
+       "f1": 0.519,
+       "support": 262,
+       "predicted": 166
+      }
+     },
+     "confusion": {
+      "real": {
+       "real": 399,
+       "openai": 1
+      },
+      "other_diffusion": {
+       "gan": 67,
+       "real": 267,
+       "stable_diffusion": 49,
+       "openai": 9,
+       "midjourney": 5,
+       "ideogram": 2
+      },
+      "midjourney": {
+       "openai": 9,
+       "flux": 21,
+       "real": 47,
+       "midjourney": 34,
+       "ideogram": 1,
+       "stable_diffusion": 1
+      },
+      "stable_diffusion": {
+       "openai": 18,
+       "stable_diffusion": 111,
+       "ideogram": 5,
+       "midjourney": 21,
+       "flux": 27,
+       "real": 65,
+       "gan": 14,
+       "grok": 1
+      },
+      "gan": {
+       "real": 72,
+       "gan": 48,
+       "midjourney": 1,
+       "stable_diffusion": 5
+      }
+     },
+     "unscored": 1,
+     "dropped_unpaired": 0
+    },
+    "open_rest": {
+     "n": 1300,
+     "macro_f1": 0.42,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "gan": {
+       "precision": 0.372,
+       "recall": 0.381,
+       "f1": 0.376,
+       "support": 126,
+       "predicted": 129
+      },
+      "midjourney": {
+       "precision": 0.546,
+       "recall": 0.469,
+       "f1": 0.505,
+       "support": 113,
+       "predicted": 97
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 399,
+       "predicted": 1
+      },
+      "real": {
+       "precision": 0.461,
+       "recall": 1.0,
+       "f1": 0.631,
+       "support": 400,
+       "predicted": 868
+      },
+      "stable_diffusion": {
+       "precision": 0.668,
+       "recall": 0.523,
+       "f1": 0.587,
+       "support": 262,
+       "predicted": 205
+      }
+     },
+     "confusion": {
+      "real": {
+       "real": 400
+      },
+      "other_diffusion": {
+       "gan": 67,
+       "real": 270,
+       "stable_diffusion": 57,
+       "midjourney": 5
+      },
+      "midjourney": {
+       "real": 54,
+       "midjourney": 53,
+       "stable_diffusion": 6
+      },
+      "stable_diffusion": {
+       "stable_diffusion": 137,
+       "real": 72,
+       "midjourney": 38,
+       "gan": 14,
+       "other_diffusion": 1
+      },
+      "gan": {
+       "real": 72,
+       "gan": 48,
+       "midjourney": 1,
+       "stable_diffusion": 5
+      }
+     }
+    },
+    "closed": {
+     "n": 1300,
+     "macro_f1": 0.394,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "gan": {
+       "precision": 0.542,
+       "recall": 0.206,
+       "f1": 0.299,
+       "support": 126,
+       "predicted": 48
+      },
+      "midjourney": {
+       "precision": 0.962,
+       "recall": 0.221,
+       "f1": 0.36,
+       "support": 113,
+       "predicted": 26
+      },
+      "other_diffusion": {
+       "precision": 0.2,
+       "recall": 0.003,
+       "f1": 0.005,
+       "support": 399,
+       "predicted": 5
+      },
+      "real": {
+       "precision": 0.569,
+       "recall": 0.993,
+       "f1": 0.723,
+       "support": 400,
+       "predicted": 698
+      },
+      "stable_diffusion": {
+       "precision": 0.438,
+       "recall": 0.874,
+       "f1": 0.583,
+       "support": 262,
+       "predicted": 523
+      }
+     },
+     "confusion": {
+      "real": {
+       "real": 397,
+       "stable_diffusion": 3
+      },
+      "other_diffusion": {
+       "stable_diffusion": 191,
+       "real": 185,
+       "gan": 22,
+       "other_diffusion": 1
+      },
+      "midjourney": {
+       "midjourney": 25,
+       "stable_diffusion": 47,
+       "real": 40,
+       "other_diffusion": 1
+      },
+      "stable_diffusion": {
+       "stable_diffusion": 229,
+       "midjourney": 1,
+       "real": 29,
+       "other_diffusion": 3
+      },
+      "gan": {
+       "stable_diffusion": 53,
+       "real": 47,
+       "gan": 26
+      }
+     },
+     "unscored": 1,
+     "dropped_unpaired": 0
+    },
+    "closed_minus_open": {
+     "delta": 0.009,
+     "ci95": [
+      -0.02,
+      0.036
+     ]
+    }
+   },
+   "Liquid D1 Ultra": {
+    "open": {
+     "n": 1301,
+     "macro_f1": 0.243,
+     "out_of_set_picks": 0.02,
+     "per_class": {
+      "flux": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 12
+      },
+      "gan": {
+       "precision": 0.275,
+       "recall": 0.421,
+       "f1": 0.332,
+       "support": 126,
+       "predicted": 193
+      },
+      "midjourney": {
+       "precision": 0.88,
+       "recall": 0.195,
+       "f1": 0.319,
+       "support": 113,
+       "predicted": 25
+      },
+      "openai": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 14
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 399,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.379,
+       "recall": 0.998,
+       "f1": 0.549,
+       "support": 400,
+       "predicted": 1053
+      },
+      "stable_diffusion": {
+       "precision": 0.5,
+       "recall": 0.008,
+       "f1": 0.015,
+       "support": 263,
+       "predicted": 4
+      }
+     },
+     "confusion": {
+      "real": {
+       "real": 399,
+       "gan": 1
+      },
+      "other_diffusion": {
+       "real": 317,
+       "gan": 80,
+       "stable_diffusion": 2
+      },
+      "midjourney": {
+       "real": 73,
+       "flux": 10,
+       "openai": 7,
+       "midjourney": 22,
+       "gan": 1
+      },
+      "stable_diffusion": {
+       "real": 191,
+       "flux": 2,
+       "gan": 58,
+       "openai": 7,
+       "stable_diffusion": 2,
+       "midjourney": 3
+      },
+      "gan": {
+       "real": 73,
+       "gan": 53
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "open_rest": {
+     "n": 1301,
+     "macro_f1": 0.261,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "gan": {
+       "precision": 0.257,
+       "recall": 0.421,
+       "f1": 0.319,
+       "support": 126,
+       "predicted": 206
+      },
+      "midjourney": {
+       "precision": 0.882,
+       "recall": 0.265,
+       "f1": 0.408,
+       "support": 113,
+       "predicted": 34
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 399,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.378,
+       "recall": 0.998,
+       "f1": 0.548,
+       "support": 400,
+       "predicted": 1055
+      },
+      "stable_diffusion": {
+       "precision": 0.667,
+       "recall": 0.015,
+       "f1": 0.03,
+       "support": 263,
+       "predicted": 6
+      }
+     },
+     "confusion": {
+      "real": {
+       "real": 399,
+       "gan": 1
+      },
+      "other_diffusion": {
+       "real": 312,
+       "gan": 85,
+       "stable_diffusion": 2
+      },
+      "midjourney": {
+       "real": 82,
+       "midjourney": 30,
+       "gan": 1
+      },
+      "stable_diffusion": {
+       "real": 189,
+       "gan": 66,
+       "stable_diffusion": 4,
+       "midjourney": 4
+      },
+      "gan": {
+       "real": 73,
+       "gan": 53
+      }
+     }
+    },
+    "closed": {
+     "n": 1301,
+     "macro_f1": 0.282,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "gan": {
+       "precision": 0.234,
+       "recall": 0.54,
+       "f1": 0.326,
+       "support": 126,
+       "predicted": 291
+      },
+      "midjourney": {
+       "precision": 0.943,
+       "recall": 0.292,
+       "f1": 0.446,
+       "support": 113,
+       "predicted": 35
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 399,
+       "predicted": 1
+      },
+      "real": {
+       "precision": 0.41,
+       "recall": 0.988,
+       "f1": 0.58,
+       "support": 400,
+       "predicted": 963
+      },
+      "stable_diffusion": {
+       "precision": 0.727,
+       "recall": 0.03,
+       "f1": 0.058,
+       "support": 263,
+       "predicted": 11
+      }
+     },
+     "confusion": {
+      "real": {
+       "real": 395,
+       "gan": 5
+      },
+      "other_diffusion": {
+       "real": 287,
+       "gan": 112
+      },
+      "midjourney": {
+       "real": 71,
+       "stable_diffusion": 3,
+       "midjourney": 33,
+       "gan": 5,
+       "other_diffusion": 1
+      },
+      "stable_diffusion": {
+       "gan": 101,
+       "real": 152,
+       "stable_diffusion": 8,
+       "midjourney": 2
+      },
+      "gan": {
+       "real": 58,
+       "gan": 68
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "closed_minus_open": {
+     "delta": 0.039,
+     "ci95": [
+      0.019,
+      0.059
+     ]
+    }
+   },
+   "Microsoft Decision 1.1": {
+    "open": {
+     "n": 1301,
+     "macro_f1": 0.261,
+     "out_of_set_picks": 0.006,
+     "per_class": {
+      "gan": {
+       "precision": 0.26,
+       "recall": 0.214,
+       "f1": 0.235,
+       "support": 126,
+       "predicted": 104
+      },
+      "midjourney": {
+       "precision": 0.865,
+       "recall": 0.283,
+       "f1": 0.427,
+       "support": 113,
+       "predicted": 37
+      },
+      "openai": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 8
+      },
+      "other_diffusion": {
+       "precision": 0.085,
+       "recall": 0.015,
+       "f1": 0.026,
+       "support": 399,
+       "predicted": 71
+      },
+      "real": {
+       "precision": 0.373,
+       "recall": 0.998,
+       "f1": 0.543,
+       "support": 400,
+       "predicted": 1069
+      },
+      "stable_diffusion": {
+       "precision": 0.833,
+       "recall": 0.038,
+       "f1": 0.073,
+       "support": 263,
+       "predicted": 12
+      }
+     },
+     "confusion": {
+      "real": {
+       "real": 399,
+       "midjourney": 1
+      },
+      "other_diffusion": {
+       "real": 345,
+       "gan": 48,
+       "other_diffusion": 6
+      },
+      "midjourney": {
+       "real": 67,
+       "midjourney": 32,
+       "other_diffusion": 7,
+       "openai": 5,
+       "stable_diffusion": 2
+      },
+      "stable_diffusion": {
+       "other_diffusion": 58,
+       "real": 159,
+       "gan": 29,
+       "openai": 3,
+       "midjourney": 4,
+       "stable_diffusion": 10
+      },
+      "gan": {
+       "real": 99,
+       "gan": 27
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "open_rest": {
+     "n": 1301,
+     "macro_f1": 0.264,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "gan": {
+       "precision": 0.26,
+       "recall": 0.214,
+       "f1": 0.235,
+       "support": 126,
+       "predicted": 104
+      },
+      "midjourney": {
+       "precision": 0.85,
+       "recall": 0.301,
+       "f1": 0.444,
+       "support": 113,
+       "predicted": 40
+      },
+      "other_diffusion": {
+       "precision": 0.08,
+       "recall": 0.015,
+       "f1": 0.025,
+       "support": 399,
+       "predicted": 75
+      },
+      "real": {
+       "precision": 0.373,
+       "recall": 0.998,
+       "f1": 0.543,
+       "support": 400,
+       "predicted": 1069
+      },
+      "stable_diffusion": {
+       "precision": 0.769,
+       "recall": 0.038,
+       "f1": 0.072,
+       "support": 263,
+       "predicted": 13
+      }
+     },
+     "confusion": {
+      "real": {
+       "real": 399,
+       "midjourney": 1
+      },
+      "other_diffusion": {
+       "real": 345,
+       "gan": 48,
+       "other_diffusion": 6
+      },
+      "midjourney": {
+       "real": 67,
+       "midjourney": 34,
+       "other_diffusion": 9,
+       "stable_diffusion": 3
+      },
+      "stable_diffusion": {
+       "other_diffusion": 60,
+       "real": 159,
+       "gan": 29,
+       "midjourney": 5,
+       "stable_diffusion": 10
+      },
+      "gan": {
+       "real": 99,
+       "gan": 27
+      }
+     }
+    },
+    "closed": {
+     "n": 1301,
+     "macro_f1": 0.361,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "gan": {
+       "precision": 0.205,
+       "recall": 0.365,
+       "f1": 0.263,
+       "support": 126,
+       "predicted": 224
+      },
+      "midjourney": {
+       "precision": 0.872,
+       "recall": 0.301,
+       "f1": 0.447,
+       "support": 113,
+       "predicted": 39
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 399,
+       "predicted": 3
+      },
+      "real": {
+       "precision": 0.438,
+       "recall": 0.995,
+       "f1": 0.609,
+       "support": 400,
+       "predicted": 908
+      },
+      "stable_diffusion": {
+       "precision": 0.748,
+       "recall": 0.361,
+       "f1": 0.487,
+       "support": 263,
+       "predicted": 127
+      }
+     },
+     "confusion": {
+      "real": {
+       "real": 398,
+       "stable_diffusion": 1,
+       "midjourney": 1
+      },
+      "other_diffusion": {
+       "gan": 119,
+       "real": 280
+      },
+      "midjourney": {
+       "midjourney": 34,
+       "real": 47,
+       "stable_diffusion": 31,
+       "other_diffusion": 1
+      },
+      "stable_diffusion": {
+       "stable_diffusion": 95,
+       "midjourney": 4,
+       "real": 103,
+       "gan": 59,
+       "other_diffusion": 2
+      },
+      "gan": {
+       "gan": 46,
+       "real": 80
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "closed_minus_open": {
+     "delta": 0.1,
+     "ci95": [
+      0.076,
+      0.125
+     ]
+    }
+   }
+  }
+ },
+ "Community-Forensics": {
+  "classes": [
+   "firefly",
+   "flux",
+   "gan",
+   "google",
+   "ideogram",
+   "midjourney",
+   "openai",
+   "other_diffusion",
+   "real",
+   "stable_diffusion"
+  ],
+  "models": {
+   "TypeSafe Jev": {
+    "open": {
+     "n": 1056,
+     "macro_f1": 0.199,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 0
+      },
+      "flux": {
+       "precision": 0.037,
+       "recall": 0.029,
+       "f1": 0.032,
+       "support": 35,
+       "predicted": 27
+      },
+      "gan": {
+       "precision": 0.833,
+       "recall": 0.333,
+       "f1": 0.476,
+       "support": 60,
+       "predicted": 24
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 35,
+       "predicted": 0
+      },
+      "ideogram": {
+       "precision": 0.219,
+       "recall": 0.19,
+       "f1": 0.204,
+       "support": 84,
+       "predicted": 73
+      },
+      "midjourney": {
+       "precision": 0.046,
+       "recall": 0.458,
+       "f1": 0.084,
+       "support": 24,
+       "predicted": 237
+      },
+      "openai": {
+       "precision": 0.167,
+       "recall": 0.117,
+       "f1": 0.137,
+       "support": 60,
+       "predicted": 42
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 110,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.726,
+       "recall": 0.884,
+       "f1": 0.797,
+       "support": 422,
+       "predicted": 514
+      },
+      "stable_diffusion": {
+       "precision": 0.281,
+       "recall": 0.239,
+       "f1": 0.258,
+       "support": 163,
+       "predicted": 139
+      }
+     },
+     "confusion": {
+      "google": {
+       "midjourney": 15,
+       "stable_diffusion": 4,
+       "openai": 3,
+       "real": 7,
+       "ideogram": 4,
+       "flux": 2
+      },
+      "other_diffusion": {
+       "midjourney": 36,
+       "stable_diffusion": 37,
+       "real": 33,
+       "openai": 3,
+       "flux": 1
+      },
+      "openai": {
+       "midjourney": 37,
+       "ideogram": 11,
+       "openai": 7,
+       "flux": 2,
+       "stable_diffusion": 3
+      },
+      "real": {
+       "real": 373,
+       "ideogram": 30,
+       "stable_diffusion": 6,
+       "openai": 6,
+       "midjourney": 5,
+       "gan": 2
+      },
+      "gan": {
+       "stable_diffusion": 33,
+       "gan": 20,
+       "real": 7
+      },
+      "ideogram": {
+       "flux": 17,
+       "ideogram": 16,
+       "real": 20,
+       "midjourney": 18,
+       "stable_diffusion": 5,
+       "openai": 8
+      },
+      "stable_diffusion": {
+       "midjourney": 70,
+       "stable_diffusion": 39,
+       "real": 48,
+       "openai": 1,
+       "gan": 2,
+       "ideogram": 3
+      },
+      "flux": {
+       "flux": 1,
+       "stable_diffusion": 5,
+       "real": 3,
+       "ideogram": 6,
+       "openai": 10,
+       "midjourney": 10
+      },
+      "firefly": {
+       "midjourney": 35,
+       "real": 19,
+       "flux": 3,
+       "stable_diffusion": 4,
+       "ideogram": 1,
+       "openai": 1
+      },
+      "midjourney": {
+       "midjourney": 11,
+       "openai": 3,
+       "ideogram": 2,
+       "stable_diffusion": 3,
+       "flux": 1,
+       "real": 4
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "open_rest": {
+     "n": 1056,
+     "macro_f1": 0.205,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 0
+      },
+      "flux": {
+       "precision": 0.037,
+       "recall": 0.029,
+       "f1": 0.032,
+       "support": 35,
+       "predicted": 27
+      },
+      "gan": {
+       "precision": 0.852,
+       "recall": 0.383,
+       "f1": 0.529,
+       "support": 60,
+       "predicted": 27
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 35,
+       "predicted": 0
+      },
+      "ideogram": {
+       "precision": 0.227,
+       "recall": 0.202,
+       "f1": 0.214,
+       "support": 84,
+       "predicted": 75
+      },
+      "midjourney": {
+       "precision": 0.046,
+       "recall": 0.458,
+       "f1": 0.084,
+       "support": 24,
+       "predicted": 237
+      },
+      "openai": {
+       "precision": 0.152,
+       "recall": 0.117,
+       "f1": 0.132,
+       "support": 60,
+       "predicted": 46
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 110,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.725,
+       "recall": 0.882,
+       "f1": 0.796,
+       "support": 422,
+       "predicted": 513
+      },
+      "stable_diffusion": {
+       "precision": 0.29,
+       "recall": 0.233,
+       "f1": 0.259,
+       "support": 163,
+       "predicted": 131
+      }
+     },
+     "confusion": {
+      "google": {
+       "midjourney": 15,
+       "stable_diffusion": 4,
+       "openai": 3,
+       "real": 7,
+       "ideogram": 4,
+       "flux": 2
+      },
+      "other_diffusion": {
+       "midjourney": 36,
+       "stable_diffusion": 35,
+       "real": 33,
+       "openai": 4,
+       "ideogram": 1,
+       "flux": 1
+      },
+      "openai": {
+       "midjourney": 37,
+       "ideogram": 11,
+       "openai": 7,
+       "flux": 2,
+       "stable_diffusion": 3
+      },
+      "real": {
+       "real": 372,
+       "ideogram": 30,
+       "stable_diffusion": 6,
+       "openai": 7,
+       "midjourney": 5,
+       "gan": 2
+      },
+      "gan": {
+       "stable_diffusion": 30,
+       "gan": 23,
+       "real": 7
+      },
+      "ideogram": {
+       "flux": 17,
+       "ideogram": 17,
+       "real": 19,
+       "midjourney": 18,
+       "stable_diffusion": 5,
+       "openai": 8
+      },
+      "stable_diffusion": {
+       "midjourney": 70,
+       "stable_diffusion": 38,
+       "real": 49,
+       "openai": 1,
+       "gan": 2,
+       "ideogram": 3
+      },
+      "flux": {
+       "flux": 1,
+       "stable_diffusion": 5,
+       "real": 3,
+       "ideogram": 6,
+       "openai": 10,
+       "midjourney": 10
+      },
+      "firefly": {
+       "midjourney": 35,
+       "real": 19,
+       "flux": 3,
+       "stable_diffusion": 3,
+       "ideogram": 1,
+       "openai": 2
+      },
+      "midjourney": {
+       "midjourney": 11,
+       "openai": 4,
+       "ideogram": 2,
+       "flux": 1,
+       "real": 4,
+       "stable_diffusion": 2
+      }
+     }
+    },
+    "closed": {
+     "n": 1056,
+     "macro_f1": 0.196,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 0
+      },
+      "flux": {
+       "precision": 0.08,
+       "recall": 0.057,
+       "f1": 0.067,
+       "support": 35,
+       "predicted": 25
+      },
+      "gan": {
+       "precision": 0.895,
+       "recall": 0.283,
+       "f1": 0.43,
+       "support": 60,
+       "predicted": 19
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 35,
+       "predicted": 0
+      },
+      "ideogram": {
+       "precision": 0.208,
+       "recall": 0.19,
+       "f1": 0.199,
+       "support": 84,
+       "predicted": 77
+      },
+      "midjourney": {
+       "precision": 0.05,
+       "recall": 0.542,
+       "f1": 0.091,
+       "support": 24,
+       "predicted": 262
+      },
+      "openai": {
+       "precision": 0.139,
+       "recall": 0.083,
+       "f1": 0.104,
+       "support": 60,
+       "predicted": 36
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 110,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.744,
+       "recall": 0.863,
+       "f1": 0.799,
+       "support": 422,
+       "predicted": 489
+      },
+      "stable_diffusion": {
+       "precision": 0.284,
+       "recall": 0.258,
+       "f1": 0.27,
+       "support": 163,
+       "predicted": 148
+      }
+     },
+     "confusion": {
+      "google": {
+       "midjourney": 15,
+       "stable_diffusion": 4,
+       "openai": 4,
+       "real": 7,
+       "ideogram": 3,
+       "flux": 2
+      },
+      "other_diffusion": {
+       "midjourney": 41,
+       "stable_diffusion": 35,
+       "real": 29,
+       "openai": 3,
+       "ideogram": 1,
+       "flux": 1
+      },
+      "openai": {
+       "midjourney": 39,
+       "openai": 5,
+       "ideogram": 11,
+       "flux": 2,
+       "stable_diffusion": 3
+      },
+      "real": {
+       "real": 364,
+       "ideogram": 36,
+       "stable_diffusion": 10,
+       "openai": 3,
+       "midjourney": 8,
+       "gan": 1
+      },
+      "gan": {
+       "stable_diffusion": 38,
+       "gan": 17,
+       "real": 5
+      },
+      "ideogram": {
+       "flux": 13,
+       "ideogram": 16,
+       "real": 18,
+       "midjourney": 20,
+       "stable_diffusion": 8,
+       "openai": 9
+      },
+      "stable_diffusion": {
+       "midjourney": 75,
+       "stable_diffusion": 42,
+       "real": 42,
+       "openai": 1,
+       "ideogram": 2,
+       "gan": 1
+      },
+      "flux": {
+       "flux": 2,
+       "stable_diffusion": 5,
+       "real": 3,
+       "ideogram": 6,
+       "openai": 7,
+       "midjourney": 12
+      },
+      "firefly": {
+       "midjourney": 39,
+       "real": 17,
+       "flux": 4,
+       "stable_diffusion": 1,
+       "openai": 2
+      },
+      "midjourney": {
+       "midjourney": 13,
+       "openai": 2,
+       "ideogram": 2,
+       "stable_diffusion": 2,
+       "flux": 1,
+       "real": 4
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "closed_minus_open": {
+     "delta": -0.003,
+     "ci95": [
+      -0.016,
+      0.01
+     ]
+    }
+   },
+   "Perplexity Decider": {
+    "open": {
+     "n": 1056,
+     "macro_f1": 0.153,
+     "out_of_set_picks": 0.001,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 0
+      },
+      "flux": {
+       "precision": 0.096,
+       "recall": 0.257,
+       "f1": 0.14,
+       "support": 35,
+       "predicted": 94
+      },
+      "gan": {
+       "precision": 1.0,
+       "recall": 0.083,
+       "f1": 0.154,
+       "support": 60,
+       "predicted": 5
+      },
+      "google": {
+       "precision": 1.0,
+       "recall": 0.029,
+       "f1": 0.056,
+       "support": 35,
+       "predicted": 1
+      },
+      "ideogram": {
+       "precision": 0.269,
+       "recall": 0.083,
+       "f1": 0.127,
+       "support": 84,
+       "predicted": 26
+      },
+      "midjourney": {
+       "precision": 0.057,
+       "recall": 0.375,
+       "f1": 0.099,
+       "support": 24,
+       "predicted": 157
+      },
+      "openai": {
+       "precision": 0.281,
+       "recall": 0.15,
+       "f1": 0.196,
+       "support": 60,
+       "predicted": 32
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 110,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.592,
+       "recall": 0.988,
+       "f1": 0.741,
+       "support": 422,
+       "predicted": 704
+      },
+      "seedream": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 1
+      },
+      "stable_diffusion": {
+       "precision": 0.056,
+       "recall": 0.012,
+       "f1": 0.02,
+       "support": 163,
+       "predicted": 36
+      }
+     },
+     "confusion": {
+      "google": {
+       "real": 11,
+       "midjourney": 14,
+       "flux": 9,
+       "google": 1
+      },
+      "other_diffusion": {
+       "real": 68,
+       "stable_diffusion": 7,
+       "midjourney": 22,
+       "flux": 10,
+       "openai": 2,
+       "ideogram": 1
+      },
+      "openai": {
+       "midjourney": 29,
+       "ideogram": 9,
+       "flux": 13,
+       "openai": 9
+      },
+      "real": {
+       "real": 417,
+       "ideogram": 3,
+       "midjourney": 1,
+       "openai": 1
+      },
+      "gan": {
+       "stable_diffusion": 27,
+       "real": 28,
+       "gan": 5
+      },
+      "ideogram": {
+       "flux": 20,
+       "real": 36,
+       "midjourney": 20,
+       "ideogram": 7,
+       "openai": 1
+      },
+      "stable_diffusion": {
+       "real": 107,
+       "stable_diffusion": 2,
+       "midjourney": 28,
+       "flux": 20,
+       "openai": 5,
+       "ideogram": 1
+      },
+      "flux": {
+       "flux": 9,
+       "real": 8,
+       "ideogram": 3,
+       "openai": 8,
+       "midjourney": 7
+      },
+      "firefly": {
+       "real": 22,
+       "flux": 8,
+       "midjourney": 27,
+       "openai": 4,
+       "ideogram": 1,
+       "seedream": 1
+      },
+      "midjourney": {
+       "midjourney": 9,
+       "openai": 2,
+       "ideogram": 1,
+       "flux": 5,
+       "real": 7
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "open_rest": {
+     "n": 1056,
+     "macro_f1": 0.153,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 0
+      },
+      "flux": {
+       "precision": 0.095,
+       "recall": 0.257,
+       "f1": 0.138,
+       "support": 35,
+       "predicted": 95
+      },
+      "gan": {
+       "precision": 1.0,
+       "recall": 0.083,
+       "f1": 0.154,
+       "support": 60,
+       "predicted": 5
+      },
+      "google": {
+       "precision": 1.0,
+       "recall": 0.029,
+       "f1": 0.056,
+       "support": 35,
+       "predicted": 1
+      },
+      "ideogram": {
+       "precision": 0.269,
+       "recall": 0.083,
+       "f1": 0.127,
+       "support": 84,
+       "predicted": 26
+      },
+      "midjourney": {
+       "precision": 0.057,
+       "recall": 0.375,
+       "f1": 0.099,
+       "support": 24,
+       "predicted": 157
+      },
+      "openai": {
+       "precision": 0.281,
+       "recall": 0.15,
+       "f1": 0.196,
+       "support": 60,
+       "predicted": 32
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 110,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.592,
+       "recall": 0.988,
+       "f1": 0.741,
+       "support": 422,
+       "predicted": 704
+      },
+      "stable_diffusion": {
+       "precision": 0.056,
+       "recall": 0.012,
+       "f1": 0.02,
+       "support": 163,
+       "predicted": 36
+      }
+     },
+     "confusion": {
+      "google": {
+       "real": 11,
+       "midjourney": 14,
+       "flux": 9,
+       "google": 1
+      },
+      "other_diffusion": {
+       "real": 68,
+       "stable_diffusion": 7,
+       "midjourney": 22,
+       "flux": 10,
+       "openai": 2,
+       "ideogram": 1
+      },
+      "openai": {
+       "midjourney": 29,
+       "ideogram": 9,
+       "flux": 13,
+       "openai": 9
+      },
+      "real": {
+       "real": 417,
+       "ideogram": 3,
+       "midjourney": 1,
+       "openai": 1
+      },
+      "gan": {
+       "stable_diffusion": 27,
+       "real": 28,
+       "gan": 5
+      },
+      "ideogram": {
+       "flux": 20,
+       "real": 36,
+       "midjourney": 20,
+       "ideogram": 7,
+       "openai": 1
+      },
+      "stable_diffusion": {
+       "real": 107,
+       "stable_diffusion": 2,
+       "midjourney": 28,
+       "flux": 20,
+       "openai": 5,
+       "ideogram": 1
+      },
+      "flux": {
+       "flux": 9,
+       "real": 8,
+       "ideogram": 3,
+       "openai": 8,
+       "midjourney": 7
+      },
+      "firefly": {
+       "real": 22,
+       "flux": 9,
+       "midjourney": 27,
+       "openai": 4,
+       "ideogram": 1
+      },
+      "midjourney": {
+       "midjourney": 9,
+       "openai": 2,
+       "ideogram": 1,
+       "flux": 5,
+       "real": 7
+      }
+     }
+    },
+    "closed": {
+     "n": 1056,
+     "macro_f1": 0.148,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 2
+      },
+      "flux": {
+       "precision": 0.088,
+       "recall": 0.229,
+       "f1": 0.127,
+       "support": 35,
+       "predicted": 91
+      },
+      "gan": {
+       "precision": 1.0,
+       "recall": 0.133,
+       "f1": 0.235,
+       "support": 60,
+       "predicted": 8
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 35,
+       "predicted": 0
+      },
+      "ideogram": {
+       "precision": 0.25,
+       "recall": 0.095,
+       "f1": 0.138,
+       "support": 84,
+       "predicted": 32
+      },
+      "midjourney": {
+       "precision": 0.057,
+       "recall": 0.375,
+       "f1": 0.099,
+       "support": 24,
+       "predicted": 158
+      },
+      "openai": {
+       "precision": 0.227,
+       "recall": 0.083,
+       "f1": 0.122,
+       "support": 60,
+       "predicted": 22
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 110,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.589,
+       "recall": 0.988,
+       "f1": 0.738,
+       "support": 422,
+       "predicted": 708
+      },
+      "stable_diffusion": {
+       "precision": 0.057,
+       "recall": 0.012,
+       "f1": 0.02,
+       "support": 163,
+       "predicted": 35
+      }
+     },
+     "confusion": {
+      "google": {
+       "real": 12,
+       "midjourney": 12,
+       "flux": 9,
+       "ideogram": 2
+      },
+      "other_diffusion": {
+       "real": 68,
+       "stable_diffusion": 8,
+       "midjourney": 22,
+       "flux": 10,
+       "openai": 1,
+       "ideogram": 1
+      },
+      "openai": {
+       "midjourney": 30,
+       "ideogram": 11,
+       "openai": 5,
+       "flux": 12,
+       "firefly": 2
+      },
+      "real": {
+       "real": 417,
+       "ideogram": 3,
+       "midjourney": 1,
+       "openai": 1
+      },
+      "gan": {
+       "stable_diffusion": 25,
+       "real": 27,
+       "gan": 8
+      },
+      "ideogram": {
+       "flux": 19,
+       "real": 38,
+       "midjourney": 19,
+       "ideogram": 8
+      },
+      "stable_diffusion": {
+       "real": 107,
+       "stable_diffusion": 2,
+       "midjourney": 30,
+       "flux": 20,
+       "openai": 3,
+       "ideogram": 1
+      },
+      "flux": {
+       "flux": 8,
+       "real": 8,
+       "ideogram": 3,
+       "openai": 7,
+       "midjourney": 9
+      },
+      "firefly": {
+       "real": 23,
+       "flux": 9,
+       "midjourney": 26,
+       "openai": 4,
+       "ideogram": 1
+      },
+      "midjourney": {
+       "midjourney": 9,
+       "openai": 1,
+       "ideogram": 2,
+       "real": 8,
+       "flux": 4
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "closed_minus_open": {
+     "delta": -0.005,
+     "ci95": [
+      -0.021,
+      0.009
+     ]
+    }
+   },
+   "Cloudflare Clef": {
+    "open": {
+     "n": 1056,
+     "macro_f1": 0.123,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 0
+      },
+      "flux": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 35,
+       "predicted": 0
+      },
+      "gan": {
+       "precision": 0.714,
+       "recall": 0.083,
+       "f1": 0.149,
+       "support": 60,
+       "predicted": 7
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 35,
+       "predicted": 0
+      },
+      "ideogram": {
+       "precision": 0.194,
+       "recall": 0.083,
+       "f1": 0.117,
+       "support": 84,
+       "predicted": 36
+      },
+      "midjourney": {
+       "precision": 0.046,
+       "recall": 0.542,
+       "f1": 0.086,
+       "support": 24,
+       "predicted": 280
+      },
+      "openai": {
+       "precision": 0.104,
+       "recall": 0.167,
+       "f1": 0.128,
+       "support": 60,
+       "predicted": 96
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 110,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.622,
+       "recall": 0.931,
+       "f1": 0.746,
+       "support": 422,
+       "predicted": 632
+      },
+      "stable_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 163,
+       "predicted": 5
+      }
+     },
+     "confusion": {
+      "google": {
+       "midjourney": 16,
+       "real": 11,
+       "openai": 5,
+       "ideogram": 3
+      },
+      "other_diffusion": {
+       "real": 51,
+       "midjourney": 40,
+       "openai": 16,
+       "gan": 1,
+       "stable_diffusion": 2
+      },
+      "openai": {
+       "midjourney": 41,
+       "real": 1,
+       "openai": 10,
+       "ideogram": 8
+      },
+      "real": {
+       "real": 393,
+       "midjourney": 16,
+       "ideogram": 12,
+       "stable_diffusion": 1
+      },
+      "gan": {
+       "real": 40,
+       "openai": 13,
+       "stable_diffusion": 2,
+       "gan": 5
+      },
+      "ideogram": {
+       "midjourney": 31,
+       "real": 32,
+       "openai": 14,
+       "ideogram": 7
+      },
+      "stable_diffusion": {
+       "real": 83,
+       "midjourney": 64,
+       "openai": 14,
+       "ideogram": 1,
+       "gan": 1
+      },
+      "flux": {
+       "openai": 11,
+       "real": 4,
+       "ideogram": 5,
+       "midjourney": 15
+      },
+      "firefly": {
+       "midjourney": 44,
+       "real": 12,
+       "openai": 7
+      },
+      "midjourney": {
+       "midjourney": 13,
+       "openai": 6,
+       "real": 5
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "open_rest": {
+     "n": 1056,
+     "macro_f1": 0.123,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 0
+      },
+      "flux": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 35,
+       "predicted": 0
+      },
+      "gan": {
+       "precision": 0.714,
+       "recall": 0.083,
+       "f1": 0.149,
+       "support": 60,
+       "predicted": 7
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 35,
+       "predicted": 0
+      },
+      "ideogram": {
+       "precision": 0.194,
+       "recall": 0.083,
+       "f1": 0.117,
+       "support": 84,
+       "predicted": 36
+      },
+      "midjourney": {
+       "precision": 0.046,
+       "recall": 0.542,
+       "f1": 0.085,
+       "support": 24,
+       "predicted": 281
+      },
+      "openai": {
+       "precision": 0.104,
+       "recall": 0.167,
+       "f1": 0.128,
+       "support": 60,
+       "predicted": 96
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 110,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.623,
+       "recall": 0.931,
+       "f1": 0.746,
+       "support": 422,
+       "predicted": 631
+      },
+      "stable_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 163,
+       "predicted": 5
+      }
+     },
+     "confusion": {
+      "google": {
+       "midjourney": 16,
+       "real": 11,
+       "openai": 5,
+       "ideogram": 3
+      },
+      "other_diffusion": {
+       "real": 51,
+       "midjourney": 40,
+       "openai": 16,
+       "gan": 1,
+       "stable_diffusion": 2
+      },
+      "openai": {
+       "midjourney": 41,
+       "real": 1,
+       "openai": 10,
+       "ideogram": 8
+      },
+      "real": {
+       "real": 393,
+       "midjourney": 16,
+       "ideogram": 12,
+       "stable_diffusion": 1
+      },
+      "gan": {
+       "real": 40,
+       "openai": 13,
+       "stable_diffusion": 2,
+       "gan": 5
+      },
+      "ideogram": {
+       "midjourney": 31,
+       "real": 32,
+       "openai": 14,
+       "ideogram": 7
+      },
+      "stable_diffusion": {
+       "real": 83,
+       "midjourney": 64,
+       "openai": 14,
+       "ideogram": 1,
+       "gan": 1
+      },
+      "flux": {
+       "openai": 11,
+       "real": 4,
+       "ideogram": 5,
+       "midjourney": 15
+      },
+      "firefly": {
+       "midjourney": 45,
+       "real": 11,
+       "openai": 7
+      },
+      "midjourney": {
+       "midjourney": 13,
+       "openai": 6,
+       "real": 5
+      }
+     }
+    },
+    "closed": {
+     "n": 1056,
+     "macro_f1": 0.12,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 0
+      },
+      "flux": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 35,
+       "predicted": 0
+      },
+      "gan": {
+       "precision": 0.8,
+       "recall": 0.067,
+       "f1": 0.123,
+       "support": 60,
+       "predicted": 5
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 35,
+       "predicted": 0
+      },
+      "ideogram": {
+       "precision": 0.25,
+       "recall": 0.071,
+       "f1": 0.111,
+       "support": 84,
+       "predicted": 24
+      },
+      "midjourney": {
+       "precision": 0.046,
+       "recall": 0.583,
+       "f1": 0.085,
+       "support": 24,
+       "predicted": 305
+      },
+      "openai": {
+       "precision": 0.1,
+       "recall": 0.15,
+       "f1": 0.12,
+       "support": 60,
+       "predicted": 90
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 110,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.636,
+       "recall": 0.943,
+       "f1": 0.76,
+       "support": 422,
+       "predicted": 626
+      },
+      "stable_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 163,
+       "predicted": 6
+      }
+     },
+     "confusion": {
+      "google": {
+       "midjourney": 19,
+       "real": 11,
+       "ideogram": 2,
+       "openai": 3
+      },
+      "other_diffusion": {
+       "real": 47,
+       "midjourney": 46,
+       "openai": 14,
+       "stable_diffusion": 3
+      },
+      "openai": {
+       "midjourney": 43,
+       "real": 1,
+       "openai": 9,
+       "ideogram": 7
+      },
+      "real": {
+       "real": 398,
+       "midjourney": 17,
+       "ideogram": 6,
+       "openai": 1
+      },
+      "gan": {
+       "real": 39,
+       "openai": 14,
+       "stable_diffusion": 3,
+       "gan": 4
+      },
+      "ideogram": {
+       "midjourney": 33,
+       "real": 30,
+       "openai": 15,
+       "ideogram": 6
+      },
+      "stable_diffusion": {
+       "real": 80,
+       "midjourney": 71,
+       "openai": 11,
+       "gan": 1
+      },
+      "flux": {
+       "midjourney": 16,
+       "openai": 11,
+       "real": 5,
+       "ideogram": 3
+      },
+      "firefly": {
+       "midjourney": 46,
+       "real": 10,
+       "openai": 7
+      },
+      "midjourney": {
+       "midjourney": 14,
+       "openai": 5,
+       "real": 5
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "closed_minus_open": {
+     "delta": -0.003,
+     "ci95": [
+      -0.011,
+      0.005
+     ]
+    }
+   },
+   "Gemini Decision 1": {
+    "open": {
+     "n": 1055,
+     "macro_f1": 0.263,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 0
+      },
+      "flux": {
+       "precision": 0.088,
+       "recall": 0.229,
+       "f1": 0.127,
+       "support": 35,
+       "predicted": 91
+      },
+      "gan": {
+       "precision": 0.825,
+       "recall": 0.783,
+       "f1": 0.803,
+       "support": 60,
+       "predicted": 57
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 35,
+       "predicted": 0
+      },
+      "ideogram": {
+       "precision": 0.321,
+       "recall": 0.217,
+       "f1": 0.259,
+       "support": 83,
+       "predicted": 56
+      },
+      "midjourney": {
+       "precision": 0.049,
+       "recall": 0.5,
+       "f1": 0.089,
+       "support": 24,
+       "predicted": 246
+      },
+      "openai": {
+       "precision": 0.29,
+       "recall": 0.15,
+       "f1": 0.198,
+       "support": 60,
+       "predicted": 31
+      },
+      "other_diffusion": {
+       "precision": 0.333,
+       "recall": 0.009,
+       "f1": 0.018,
+       "support": 110,
+       "predicted": 3
+      },
+      "real": {
+       "precision": 0.8,
+       "recall": 0.988,
+       "f1": 0.884,
+       "support": 422,
+       "predicted": 521
+      },
+      "stable_diffusion": {
+       "precision": 0.54,
+       "recall": 0.166,
+       "f1": 0.254,
+       "support": 163,
+       "predicted": 50
+      }
+     },
+     "confusion": {
+      "google": {
+       "real": 11,
+       "flux": 11,
+       "midjourney": 7,
+       "other_diffusion": 1,
+       "ideogram": 5
+      },
+      "other_diffusion": {
+       "midjourney": 48,
+       "flux": 14,
+       "openai": 5,
+       "stable_diffusion": 15,
+       "real": 18,
+       "gan": 8,
+       "other_diffusion": 1,
+       "ideogram": 1
+      },
+      "openai": {
+       "midjourney": 30,
+       "ideogram": 14,
+       "openai": 9,
+       "flux": 7
+      },
+      "real": {
+       "real": 417,
+       "flux": 1,
+       "ideogram": 4
+      },
+      "gan": {
+       "gan": 47,
+       "stable_diffusion": 5,
+       "real": 8
+      },
+      "ideogram": {
+       "flux": 28,
+       "ideogram": 18,
+       "real": 27,
+       "midjourney": 10
+      },
+      "stable_diffusion": {
+       "flux": 11,
+       "stable_diffusion": 27,
+       "midjourney": 94,
+       "real": 18,
+       "openai": 6,
+       "gan": 2,
+       "ideogram": 4,
+       "other_diffusion": 1
+      },
+      "flux": {
+       "flux": 8,
+       "ideogram": 6,
+       "real": 3,
+       "openai": 7,
+       "midjourney": 10,
+       "stable_diffusion": 1
+      },
+      "firefly": {
+       "midjourney": 35,
+       "real": 14,
+       "flux": 7,
+       "ideogram": 2,
+       "openai": 4,
+       "stable_diffusion": 1
+      },
+      "midjourney": {
+       "midjourney": 12,
+       "real": 5,
+       "ideogram": 2,
+       "flux": 4,
+       "stable_diffusion": 1
+      }
+     },
+     "unscored": 1,
+     "dropped_unpaired": 0
+    },
+    "open_rest": {
+     "n": 1055,
+     "macro_f1": 0.263,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 0
+      },
+      "flux": {
+       "precision": 0.088,
+       "recall": 0.229,
+       "f1": 0.127,
+       "support": 35,
+       "predicted": 91
+      },
+      "gan": {
+       "precision": 0.825,
+       "recall": 0.783,
+       "f1": 0.803,
+       "support": 60,
+       "predicted": 57
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 35,
+       "predicted": 0
+      },
+      "ideogram": {
+       "precision": 0.321,
+       "recall": 0.217,
+       "f1": 0.259,
+       "support": 83,
+       "predicted": 56
+      },
+      "midjourney": {
+       "precision": 0.049,
+       "recall": 0.5,
+       "f1": 0.089,
+       "support": 24,
+       "predicted": 246
+      },
+      "openai": {
+       "precision": 0.29,
+       "recall": 0.15,
+       "f1": 0.198,
+       "support": 60,
+       "predicted": 31
+      },
+      "other_diffusion": {
+       "precision": 0.333,
+       "recall": 0.009,
+       "f1": 0.018,
+       "support": 110,
+       "predicted": 3
+      },
+      "real": {
+       "precision": 0.8,
+       "recall": 0.988,
+       "f1": 0.884,
+       "support": 422,
+       "predicted": 521
+      },
+      "stable_diffusion": {
+       "precision": 0.54,
+       "recall": 0.166,
+       "f1": 0.254,
+       "support": 163,
+       "predicted": 50
+      }
+     },
+     "confusion": {
+      "google": {
+       "real": 11,
+       "flux": 11,
+       "midjourney": 7,
+       "other_diffusion": 1,
+       "ideogram": 5
+      },
+      "other_diffusion": {
+       "midjourney": 48,
+       "flux": 14,
+       "openai": 5,
+       "stable_diffusion": 15,
+       "real": 18,
+       "gan": 8,
+       "other_diffusion": 1,
+       "ideogram": 1
+      },
+      "openai": {
+       "midjourney": 30,
+       "ideogram": 14,
+       "openai": 9,
+       "flux": 7
+      },
+      "real": {
+       "real": 417,
+       "flux": 1,
+       "ideogram": 4
+      },
+      "gan": {
+       "gan": 47,
+       "stable_diffusion": 5,
+       "real": 8
+      },
+      "ideogram": {
+       "flux": 28,
+       "ideogram": 18,
+       "real": 27,
+       "midjourney": 10
+      },
+      "stable_diffusion": {
+       "flux": 11,
+       "stable_diffusion": 27,
+       "midjourney": 94,
+       "real": 18,
+       "openai": 6,
+       "gan": 2,
+       "ideogram": 4,
+       "other_diffusion": 1
+      },
+      "flux": {
+       "flux": 8,
+       "ideogram": 6,
+       "real": 3,
+       "openai": 7,
+       "midjourney": 10,
+       "stable_diffusion": 1
+      },
+      "firefly": {
+       "midjourney": 35,
+       "real": 14,
+       "flux": 7,
+       "ideogram": 2,
+       "openai": 4,
+       "stable_diffusion": 1
+      },
+      "midjourney": {
+       "midjourney": 12,
+       "real": 5,
+       "ideogram": 2,
+       "flux": 4,
+       "stable_diffusion": 1
+      }
+     }
+    },
+    "closed": {
+     "n": 1055,
+     "macro_f1": 0.268,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 0
+      },
+      "flux": {
+       "precision": 0.087,
+       "recall": 0.171,
+       "f1": 0.115,
+       "support": 35,
+       "predicted": 69
+      },
+      "gan": {
+       "precision": 0.821,
+       "recall": 0.767,
+       "f1": 0.793,
+       "support": 60,
+       "predicted": 56
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 35,
+       "predicted": 0
+      },
+      "ideogram": {
+       "precision": 0.362,
+       "recall": 0.205,
+       "f1": 0.262,
+       "support": 83,
+       "predicted": 47
+      },
+      "midjourney": {
+       "precision": 0.054,
+       "recall": 0.583,
+       "f1": 0.1,
+       "support": 24,
+       "predicted": 257
+      },
+      "openai": {
+       "precision": 0.217,
+       "recall": 0.167,
+       "f1": 0.189,
+       "support": 60,
+       "predicted": 46
+      },
+      "other_diffusion": {
+       "precision": 0.333,
+       "recall": 0.036,
+       "f1": 0.066,
+       "support": 110,
+       "predicted": 12
+      },
+      "real": {
+       "precision": 0.818,
+       "recall": 0.988,
+       "f1": 0.895,
+       "support": 422,
+       "predicted": 510
+      },
+      "stable_diffusion": {
+       "precision": 0.5,
+       "recall": 0.178,
+       "f1": 0.262,
+       "support": 163,
+       "predicted": 58
+      }
+     },
+     "confusion": {
+      "google": {
+       "real": 9,
+       "flux": 6,
+       "openai": 3,
+       "midjourney": 12,
+       "other_diffusion": 2,
+       "ideogram": 3
+      },
+      "other_diffusion": {
+       "midjourney": 50,
+       "openai": 6,
+       "stable_diffusion": 18,
+       "other_diffusion": 4,
+       "real": 14,
+       "flux": 10,
+       "gan": 8
+      },
+      "openai": {
+       "midjourney": 28,
+       "ideogram": 13,
+       "openai": 10,
+       "flux": 7,
+       "other_diffusion": 2
+      },
+      "real": {
+       "real": 417,
+       "stable_diffusion": 1,
+       "ideogram": 3,
+       "midjourney": 1
+      },
+      "gan": {
+       "gan": 46,
+       "stable_diffusion": 8,
+       "real": 6
+      },
+      "ideogram": {
+       "flux": 23,
+       "ideogram": 17,
+       "midjourney": 15,
+       "real": 26,
+       "openai": 1,
+       "other_diffusion": 1
+      },
+      "stable_diffusion": {
+       "midjourney": 95,
+       "stable_diffusion": 29,
+       "flux": 10,
+       "real": 15,
+       "openai": 9,
+       "gan": 2,
+       "ideogram": 2,
+       "other_diffusion": 1
+      },
+      "flux": {
+       "flux": 6,
+       "ideogram": 6,
+       "real": 4,
+       "openai": 10,
+       "midjourney": 8,
+       "stable_diffusion": 1
+      },
+      "firefly": {
+       "midjourney": 34,
+       "real": 15,
+       "openai": 5,
+       "flux": 5,
+       "ideogram": 1,
+       "other_diffusion": 2,
+       "stable_diffusion": 1
+      },
+      "midjourney": {
+       "midjourney": 14,
+       "real": 4,
+       "ideogram": 2,
+       "openai": 2,
+       "flux": 2
+      }
+     },
+     "unscored": 1,
+     "dropped_unpaired": 0
+    },
+    "closed_minus_open": {
+     "delta": 0.005,
+     "ci95": [
+      -0.009,
+      0.018
+     ]
+    }
+   },
+   "Liquid D1 Ultra": {
+    "open": {
+     "n": 1056,
+     "macro_f1": 0.203,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 0
+      },
+      "flux": {
+       "precision": 0.144,
+       "recall": 0.429,
+       "f1": 0.216,
+       "support": 35,
+       "predicted": 104
+      },
+      "gan": {
+       "precision": 0.755,
+       "recall": 0.667,
+       "f1": 0.708,
+       "support": 60,
+       "predicted": 53
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 35,
+       "predicted": 0
+      },
+      "ideogram": {
+       "precision": 0.222,
+       "recall": 0.048,
+       "f1": 0.078,
+       "support": 84,
+       "predicted": 18
+      },
+      "midjourney": {
+       "precision": 0.053,
+       "recall": 0.292,
+       "f1": 0.089,
+       "support": 24,
+       "predicted": 133
+      },
+      "openai": {
+       "precision": 0.163,
+       "recall": 0.133,
+       "f1": 0.147,
+       "support": 60,
+       "predicted": 49
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 110,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.61,
+       "recall": 1.0,
+       "f1": 0.758,
+       "support": 422,
+       "predicted": 692
+      },
+      "stable_diffusion": {
+       "precision": 0.429,
+       "recall": 0.018,
+       "f1": 0.035,
+       "support": 163,
+       "predicted": 7
+      }
+     },
+     "confusion": {
+      "google": {
+       "real": 17,
+       "midjourney": 5,
+       "flux": 12,
+       "ideogram": 1
+      },
+      "other_diffusion": {
+       "midjourney": 20,
+       "real": 66,
+       "gan": 6,
+       "openai": 7,
+       "stable_diffusion": 4,
+       "flux": 7
+      },
+      "openai": {
+       "midjourney": 29,
+       "flux": 13,
+       "ideogram": 10,
+       "openai": 8
+      },
+      "real": {
+       "real": 422
+      },
+      "gan": {
+       "gan": 40,
+       "real": 20
+      },
+      "ideogram": {
+       "flux": 28,
+       "real": 38,
+       "midjourney": 7,
+       "ideogram": 4,
+       "openai": 7
+      },
+      "stable_diffusion": {
+       "midjourney": 45,
+       "real": 87,
+       "gan": 7,
+       "openai": 7,
+       "flux": 14,
+       "stable_diffusion": 3
+      },
+      "flux": {
+       "flux": 15,
+       "real": 6,
+       "openai": 7,
+       "midjourney": 5,
+       "ideogram": 2
+      },
+      "firefly": {
+       "real": 30,
+       "midjourney": 15,
+       "openai": 11,
+       "flux": 7
+      },
+      "midjourney": {
+       "midjourney": 7,
+       "openai": 2,
+       "ideogram": 1,
+       "flux": 8,
+       "real": 6
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "open_rest": {
+     "n": 1056,
+     "macro_f1": 0.202,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 0
+      },
+      "flux": {
+       "precision": 0.136,
+       "recall": 0.429,
+       "f1": 0.207,
+       "support": 35,
+       "predicted": 110
+      },
+      "gan": {
+       "precision": 0.741,
+       "recall": 0.667,
+       "f1": 0.702,
+       "support": 60,
+       "predicted": 54
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 35,
+       "predicted": 0
+      },
+      "ideogram": {
+       "precision": 0.211,
+       "recall": 0.048,
+       "f1": 0.078,
+       "support": 84,
+       "predicted": 19
+      },
+      "midjourney": {
+       "precision": 0.053,
+       "recall": 0.292,
+       "f1": 0.089,
+       "support": 24,
+       "predicted": 133
+      },
+      "openai": {
+       "precision": 0.167,
+       "recall": 0.133,
+       "f1": 0.148,
+       "support": 60,
+       "predicted": 48
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 110,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.616,
+       "recall": 1.0,
+       "f1": 0.762,
+       "support": 422,
+       "predicted": 685
+      },
+      "stable_diffusion": {
+       "precision": 0.429,
+       "recall": 0.018,
+       "f1": 0.035,
+       "support": 163,
+       "predicted": 7
+      }
+     },
+     "confusion": {
+      "google": {
+       "real": 16,
+       "midjourney": 4,
+       "flux": 14,
+       "ideogram": 1
+      },
+      "other_diffusion": {
+       "midjourney": 21,
+       "real": 64,
+       "gan": 7,
+       "openai": 7,
+       "stable_diffusion": 4,
+       "flux": 7
+      },
+      "openai": {
+       "midjourney": 29,
+       "flux": 13,
+       "ideogram": 10,
+       "openai": 8
+      },
+      "real": {
+       "real": 422
+      },
+      "gan": {
+       "gan": 40,
+       "real": 20
+      },
+      "ideogram": {
+       "flux": 30,
+       "real": 36,
+       "midjourney": 7,
+       "ideogram": 4,
+       "openai": 7
+      },
+      "stable_diffusion": {
+       "midjourney": 45,
+       "real": 85,
+       "gan": 7,
+       "openai": 7,
+       "flux": 16,
+       "stable_diffusion": 3
+      },
+      "flux": {
+       "flux": 15,
+       "real": 6,
+       "ideogram": 3,
+       "openai": 6,
+       "midjourney": 5
+      },
+      "firefly": {
+       "real": 30,
+       "midjourney": 15,
+       "openai": 11,
+       "flux": 7
+      },
+      "midjourney": {
+       "midjourney": 7,
+       "openai": 2,
+       "ideogram": 1,
+       "flux": 8,
+       "real": 6
+      }
+     }
+    },
+    "closed": {
+     "n": 1056,
+     "macro_f1": 0.207,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 0
+      },
+      "flux": {
+       "precision": 0.15,
+       "recall": 0.486,
+       "f1": 0.23,
+       "support": 35,
+       "predicted": 113
+      },
+      "gan": {
+       "precision": 0.634,
+       "recall": 0.75,
+       "f1": 0.687,
+       "support": 60,
+       "predicted": 71
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 35,
+       "predicted": 0
+      },
+      "ideogram": {
+       "precision": 0.389,
+       "recall": 0.083,
+       "f1": 0.137,
+       "support": 84,
+       "predicted": 18
+      },
+      "midjourney": {
+       "precision": 0.049,
+       "recall": 0.25,
+       "f1": 0.082,
+       "support": 24,
+       "predicted": 123
+      },
+      "openai": {
+       "precision": 0.143,
+       "recall": 0.083,
+       "f1": 0.105,
+       "support": 60,
+       "predicted": 35
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 110,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.621,
+       "recall": 0.995,
+       "f1": 0.765,
+       "support": 422,
+       "predicted": 676
+      },
+      "stable_diffusion": {
+       "precision": 0.3,
+       "recall": 0.037,
+       "f1": 0.066,
+       "support": 163,
+       "predicted": 20
+      }
+     },
+     "confusion": {
+      "google": {
+       "real": 16,
+       "midjourney": 5,
+       "flux": 13,
+       "ideogram": 1
+      },
+      "other_diffusion": {
+       "real": 63,
+       "gan": 12,
+       "midjourney": 19,
+       "stable_diffusion": 8,
+       "flux": 5,
+       "openai": 3
+      },
+      "openai": {
+       "midjourney": 28,
+       "flux": 17,
+       "ideogram": 8,
+       "openai": 5,
+       "stable_diffusion": 2
+      },
+      "real": {
+       "real": 420,
+       "gan": 2
+      },
+      "gan": {
+       "gan": 45,
+       "real": 15
+      },
+      "ideogram": {
+       "flux": 29,
+       "real": 38,
+       "midjourney": 7,
+       "ideogram": 7,
+       "openai": 2,
+       "stable_diffusion": 1
+      },
+      "stable_diffusion": {
+       "midjourney": 42,
+       "real": 86,
+       "gan": 11,
+       "openai": 5,
+       "flux": 13,
+       "stable_diffusion": 6
+      },
+      "flux": {
+       "flux": 17,
+       "real": 6,
+       "openai": 6,
+       "midjourney": 3,
+       "stable_diffusion": 1,
+       "ideogram": 2
+      },
+      "firefly": {
+       "real": 27,
+       "midjourney": 13,
+       "openai": 11,
+       "flux": 10,
+       "stable_diffusion": 1,
+       "gan": 1
+      },
+      "midjourney": {
+       "midjourney": 6,
+       "flux": 9,
+       "openai": 3,
+       "stable_diffusion": 1,
+       "real": 5
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "closed_minus_open": {
+     "delta": 0.004,
+     "ci95": [
+      -0.009,
+      0.018
+     ]
+    }
+   },
+   "Microsoft Decision 1.1": {
+    "open": {
+     "n": 1056,
+     "macro_f1": 0.238,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 0
+      },
+      "flux": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 35,
+       "predicted": 0
+      },
+      "gan": {
+       "precision": 0.833,
+       "recall": 0.75,
+       "f1": 0.789,
+       "support": 60,
+       "predicted": 54
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 35,
+       "predicted": 0
+      },
+      "ideogram": {
+       "precision": 0.348,
+       "recall": 0.19,
+       "f1": 0.246,
+       "support": 84,
+       "predicted": 46
+      },
+      "midjourney": {
+       "precision": 0.05,
+       "recall": 0.5,
+       "f1": 0.091,
+       "support": 24,
+       "predicted": 240
+      },
+      "openai": {
+       "precision": 0.256,
+       "recall": 0.167,
+       "f1": 0.202,
+       "support": 60,
+       "predicted": 39
+      },
+      "other_diffusion": {
+       "precision": 0.354,
+       "recall": 0.155,
+       "f1": 0.215,
+       "support": 110,
+       "predicted": 48
+      },
+      "real": {
+       "precision": 0.665,
+       "recall": 0.976,
+       "f1": 0.791,
+       "support": 422,
+       "predicted": 620
+      },
+      "stable_diffusion": {
+       "precision": 0.444,
+       "recall": 0.025,
+       "f1": 0.047,
+       "support": 163,
+       "predicted": 9
+      }
+     },
+     "confusion": {
+      "google": {
+       "real": 14,
+       "midjourney": 15,
+       "ideogram": 4,
+       "openai": 2
+      },
+      "other_diffusion": {
+       "real": 53,
+       "other_diffusion": 17,
+       "midjourney": 26,
+       "gan": 7,
+       "openai": 3,
+       "stable_diffusion": 3,
+       "ideogram": 1
+      },
+      "openai": {
+       "midjourney": 38,
+       "ideogram": 11,
+       "openai": 10,
+       "other_diffusion": 1
+      },
+      "real": {
+       "real": 412,
+       "ideogram": 8,
+       "midjourney": 2
+      },
+      "gan": {
+       "gan": 45,
+       "real": 15
+      },
+      "ideogram": {
+       "midjourney": 37,
+       "real": 23,
+       "ideogram": 16,
+       "openai": 7,
+       "other_diffusion": 1
+      },
+      "stable_diffusion": {
+       "midjourney": 59,
+       "other_diffusion": 24,
+       "real": 70,
+       "stable_diffusion": 4,
+       "openai": 3,
+       "gan": 2,
+       "ideogram": 1
+      },
+      "flux": {
+       "midjourney": 14,
+       "real": 7,
+       "ideogram": 4,
+       "openai": 7,
+       "stable_diffusion": 1,
+       "other_diffusion": 2
+      },
+      "firefly": {
+       "midjourney": 37,
+       "other_diffusion": 3,
+       "real": 17,
+       "openai": 6
+      },
+      "midjourney": {
+       "midjourney": 12,
+       "real": 9,
+       "ideogram": 1,
+       "openai": 1,
+       "stable_diffusion": 1
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "open_rest": {
+     "n": 1056,
+     "macro_f1": 0.238,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 0
+      },
+      "flux": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 35,
+       "predicted": 0
+      },
+      "gan": {
+       "precision": 0.833,
+       "recall": 0.75,
+       "f1": 0.789,
+       "support": 60,
+       "predicted": 54
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 35,
+       "predicted": 0
+      },
+      "ideogram": {
+       "precision": 0.348,
+       "recall": 0.19,
+       "f1": 0.246,
+       "support": 84,
+       "predicted": 46
+      },
+      "midjourney": {
+       "precision": 0.05,
+       "recall": 0.5,
+       "f1": 0.091,
+       "support": 24,
+       "predicted": 240
+      },
+      "openai": {
+       "precision": 0.256,
+       "recall": 0.167,
+       "f1": 0.202,
+       "support": 60,
+       "predicted": 39
+      },
+      "other_diffusion": {
+       "precision": 0.354,
+       "recall": 0.155,
+       "f1": 0.215,
+       "support": 110,
+       "predicted": 48
+      },
+      "real": {
+       "precision": 0.665,
+       "recall": 0.976,
+       "f1": 0.791,
+       "support": 422,
+       "predicted": 620
+      },
+      "stable_diffusion": {
+       "precision": 0.444,
+       "recall": 0.025,
+       "f1": 0.047,
+       "support": 163,
+       "predicted": 9
+      }
+     },
+     "confusion": {
+      "google": {
+       "real": 14,
+       "midjourney": 15,
+       "ideogram": 4,
+       "openai": 2
+      },
+      "other_diffusion": {
+       "real": 53,
+       "other_diffusion": 17,
+       "midjourney": 26,
+       "gan": 7,
+       "openai": 3,
+       "stable_diffusion": 3,
+       "ideogram": 1
+      },
+      "openai": {
+       "midjourney": 38,
+       "ideogram": 11,
+       "openai": 10,
+       "other_diffusion": 1
+      },
+      "real": {
+       "real": 412,
+       "ideogram": 8,
+       "midjourney": 2
+      },
+      "gan": {
+       "gan": 45,
+       "real": 15
+      },
+      "ideogram": {
+       "midjourney": 37,
+       "real": 23,
+       "ideogram": 16,
+       "openai": 7,
+       "other_diffusion": 1
+      },
+      "stable_diffusion": {
+       "midjourney": 59,
+       "other_diffusion": 24,
+       "real": 70,
+       "stable_diffusion": 4,
+       "openai": 3,
+       "gan": 2,
+       "ideogram": 1
+      },
+      "flux": {
+       "midjourney": 14,
+       "real": 7,
+       "ideogram": 4,
+       "openai": 7,
+       "stable_diffusion": 1,
+       "other_diffusion": 2
+      },
+      "firefly": {
+       "midjourney": 37,
+       "other_diffusion": 3,
+       "real": 17,
+       "openai": 6
+      },
+      "midjourney": {
+       "midjourney": 12,
+       "real": 9,
+       "ideogram": 1,
+       "openai": 1,
+       "stable_diffusion": 1
+      }
+     }
+    },
+    "closed": {
+     "n": 1056,
+     "macro_f1": 0.252,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 0
+      },
+      "flux": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 35,
+       "predicted": 0
+      },
+      "gan": {
+       "precision": 0.739,
+       "recall": 0.85,
+       "f1": 0.791,
+       "support": 60,
+       "predicted": 69
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 35,
+       "predicted": 0
+      },
+      "ideogram": {
+       "precision": 0.34,
+       "recall": 0.19,
+       "f1": 0.244,
+       "support": 84,
+       "predicted": 47
+      },
+      "midjourney": {
+       "precision": 0.063,
+       "recall": 0.458,
+       "f1": 0.111,
+       "support": 24,
+       "predicted": 175
+      },
+      "openai": {
+       "precision": 0.217,
+       "recall": 0.433,
+       "f1": 0.289,
+       "support": 60,
+       "predicted": 120
+      },
+      "other_diffusion": {
+       "precision": 0.5,
+       "recall": 0.036,
+       "f1": 0.068,
+       "support": 110,
+       "predicted": 8
+      },
+      "real": {
+       "precision": 0.687,
+       "recall": 0.976,
+       "f1": 0.806,
+       "support": 422,
+       "predicted": 600
+      },
+      "stable_diffusion": {
+       "precision": 0.568,
+       "recall": 0.129,
+       "f1": 0.21,
+       "support": 163,
+       "predicted": 37
+      }
+     },
+     "confusion": {
+      "google": {
+       "real": 13,
+       "midjourney": 10,
+       "ideogram": 4,
+       "openai": 8
+      },
+      "other_diffusion": {
+       "real": 50,
+       "stable_diffusion": 14,
+       "midjourney": 21,
+       "gan": 12,
+       "other_diffusion": 4,
+       "openai": 8,
+       "ideogram": 1
+      },
+      "openai": {
+       "midjourney": 24,
+       "openai": 26,
+       "ideogram": 10
+      },
+      "real": {
+       "real": 412,
+       "ideogram": 8,
+       "midjourney": 2
+      },
+      "gan": {
+       "gan": 51,
+       "real": 9
+      },
+      "ideogram": {
+       "openai": 17,
+       "ideogram": 16,
+       "real": 22,
+       "midjourney": 28,
+       "other_diffusion": 1
+      },
+      "stable_diffusion": {
+       "midjourney": 46,
+       "stable_diffusion": 21,
+       "real": 67,
+       "openai": 20,
+       "gan": 6,
+       "other_diffusion": 2,
+       "ideogram": 1
+      },
+      "flux": {
+       "midjourney": 8,
+       "openai": 14,
+       "real": 8,
+       "ideogram": 5
+      },
+      "firefly": {
+       "midjourney": 25,
+       "openai": 21,
+       "stable_diffusion": 2,
+       "other_diffusion": 1,
+       "real": 13,
+       "ideogram": 1
+      },
+      "midjourney": {
+       "midjourney": 11,
+       "openai": 6,
+       "ideogram": 1,
+       "real": 6
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "closed_minus_open": {
+     "delta": 0.014,
+     "ci95": [
+      -0.004,
+      0.032
+     ]
+    }
+   }
+  }
+ },
+ "Defactify": {
+  "classes": [
+   "midjourney",
+   "openai",
+   "real",
+   "stable_diffusion"
+  ],
+  "models": {
+   "TypeSafe Jev": {
+    "open": {
+     "n": 22587,
+     "macro_f1": 0.389,
+     "out_of_set_picks": 0.044,
+     "per_class": {
+      "flux": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 213
+      },
+      "gan": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 33
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 1
+      },
+      "ideogram": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 745
+      },
+      "midjourney": {
+       "precision": 0.269,
+       "recall": 0.33,
+       "f1": 0.296,
+       "support": 3797,
+       "predicted": 4658
+      },
+      "openai": {
+       "precision": 0.317,
+       "recall": 0.144,
+       "f1": 0.198,
+       "support": 3692,
+       "predicted": 1677
+      },
+      "real": {
+       "precision": 0.39,
+       "recall": 0.981,
+       "f1": 0.558,
+       "support": 3761,
+       "predicted": 9446
+      },
+      "stable_diffusion": {
+       "precision": 0.745,
+       "recall": 0.382,
+       "f1": 0.505,
+       "support": 11337,
+       "predicted": 5814
+      }
+     },
+     "confusion": {
+      "openai": {
+       "stable_diffusion": 741,
+       "real": 139,
+       "midjourney": 2051,
+       "openai": 531,
+       "ideogram": 229,
+       "gan": 1
+      },
+      "stable_diffusion": {
+       "stable_diffusion": 4333,
+       "midjourney": 1352,
+       "openai": 1011,
+       "ideogram": 437,
+       "flux": 213,
+       "real": 3979,
+       "gan": 11,
+       "google": 1
+      },
+      "real": {
+       "real": 3688,
+       "ideogram": 21,
+       "stable_diffusion": 45,
+       "openai": 2,
+       "gan": 2,
+       "midjourney": 3
+      },
+      "midjourney": {
+       "midjourney": 1252,
+       "openai": 133,
+       "real": 1640,
+       "stable_diffusion": 695,
+       "ideogram": 58,
+       "gan": 19
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "open_rest": {
+     "n": 22587,
+     "macro_f1": 0.397,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "midjourney": {
+       "precision": 0.264,
+       "recall": 0.338,
+       "f1": 0.296,
+       "support": 3797,
+       "predicted": 4859
+      },
+      "openai": {
+       "precision": 0.305,
+       "recall": 0.178,
+       "f1": 0.225,
+       "support": 3692,
+       "predicted": 2154
+      },
+      "real": {
+       "precision": 0.384,
+       "recall": 0.985,
+       "f1": 0.552,
+       "support": 3761,
+       "predicted": 9657
+      },
+      "stable_diffusion": {
+       "precision": 0.752,
+       "recall": 0.392,
+       "f1": 0.516,
+       "support": 11337,
+       "predicted": 5917
+      }
+     },
+     "confusion": {
+      "openai": {
+       "stable_diffusion": 727,
+       "real": 176,
+       "midjourney": 2131,
+       "openai": 658
+      },
+      "stable_diffusion": {
+       "stable_diffusion": 4448,
+       "midjourney": 1442,
+       "real": 4108,
+       "openai": 1339
+      },
+      "real": {
+       "real": 3705,
+       "openai": 6,
+       "stable_diffusion": 47,
+       "midjourney": 3
+      },
+      "midjourney": {
+       "midjourney": 1283,
+       "openai": 151,
+       "real": 1668,
+       "stable_diffusion": 695
+      }
+     }
+    },
+    "closed": {
+     "n": 22587,
+     "macro_f1": 0.413,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "midjourney": {
+       "precision": 0.27,
+       "recall": 0.337,
+       "f1": 0.3,
+       "support": 3797,
+       "predicted": 4743
+      },
+      "openai": {
+       "precision": 0.238,
+       "recall": 0.27,
+       "f1": 0.253,
+       "support": 3692,
+       "predicted": 4176
+      },
+      "real": {
+       "precision": 0.441,
+       "recall": 0.972,
+       "f1": 0.606,
+       "support": 3761,
+       "predicted": 8293
+      },
+      "stable_diffusion": {
+       "precision": 0.764,
+       "recall": 0.362,
+       "f1": 0.492,
+       "support": 11337,
+       "predicted": 5375
+      }
+     },
+     "confusion": {
+      "openai": {
+       "openai": 995,
+       "midjourney": 2124,
+       "stable_diffusion": 492,
+       "real": 81
+      },
+      "stable_diffusion": {
+       "stable_diffusion": 4107,
+       "midjourney": 1336,
+       "openai": 2780,
+       "real": 3114
+      },
+      "real": {
+       "real": 3654,
+       "stable_diffusion": 74,
+       "openai": 30,
+       "midjourney": 3
+      },
+      "midjourney": {
+       "midjourney": 1280,
+       "openai": 371,
+       "real": 1444,
+       "stable_diffusion": 702
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "closed_minus_open": {
+     "delta": 0.024,
+     "ci95": [
+      0.019,
+      0.027
+     ]
+    }
+   },
+   "Perplexity Decider": {
+    "open": {
+     "n": 20142,
+     "macro_f1": 0.268,
+     "out_of_set_picks": 0.075,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 27
+      },
+      "flux": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 1356
+      },
+      "gan": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 3
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 22
+      },
+      "hunyuan": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 1
+      },
+      "ideogram": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 34
+      },
+      "midjourney": {
+       "precision": 0.211,
+       "recall": 0.199,
+       "f1": 0.205,
+       "support": 3380,
+       "predicted": 3196
+      },
+      "openai": {
+       "precision": 0.587,
+       "recall": 0.287,
+       "f1": 0.386,
+       "support": 3288,
+       "predicted": 1609
+      },
+      "qwen": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 12
+      },
+      "real": {
+       "precision": 0.254,
+       "recall": 0.997,
+       "f1": 0.405,
+       "support": 3358,
+       "predicted": 13169
+      },
+      "seedream": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 48
+      },
+      "stable_diffusion": {
+       "precision": 0.597,
+       "recall": 0.039,
+       "f1": 0.074,
+       "support": 10116,
+       "predicted": 665
+      }
+     },
+     "confusion": {
+      "openai": {
+       "real": 624,
+       "midjourney": 1455,
+       "openai": 944,
+       "stable_diffusion": 162,
+       "qwen": 8,
+       "seedream": 33,
+       "firefly": 24,
+       "flux": 21,
+       "ideogram": 14,
+       "hunyuan": 1,
+       "gan": 1,
+       "google": 1
+      },
+      "stable_diffusion": {
+       "midjourney": 1068,
+       "flux": 1322,
+       "real": 6822,
+       "stable_diffusion": 397,
+       "openai": 447,
+       "google": 21,
+       "seedream": 15,
+       "firefly": 2,
+       "ideogram": 20,
+       "gan": 1,
+       "qwen": 1
+      },
+      "real": {
+       "real": 3349,
+       "gan": 1,
+       "stable_diffusion": 8
+      },
+      "midjourney": {
+       "midjourney": 673,
+       "real": 2374,
+       "flux": 13,
+       "openai": 218,
+       "stable_diffusion": 98,
+       "firefly": 1,
+       "qwen": 3
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "open_rest": {
+     "n": 20142,
+     "macro_f1": 0.26,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "midjourney": {
+       "precision": 0.184,
+       "recall": 0.201,
+       "f1": 0.192,
+       "support": 3380,
+       "predicted": 3685
+      },
+      "openai": {
+       "precision": 0.468,
+       "recall": 0.299,
+       "f1": 0.365,
+       "support": 3288,
+       "predicted": 2099
+      },
+      "real": {
+       "precision": 0.246,
+       "recall": 0.998,
+       "f1": 0.395,
+       "support": 3358,
+       "predicted": 13595
+      },
+      "stable_diffusion": {
+       "precision": 0.632,
+       "recall": 0.048,
+       "f1": 0.089,
+       "support": 10116,
+       "predicted": 763
+      }
+     },
+     "confusion": {
+      "openai": {
+       "real": 645,
+       "midjourney": 1486,
+       "openai": 983,
+       "stable_diffusion": 174
+      },
+      "stable_diffusion": {
+       "midjourney": 1521,
+       "openai": 889,
+       "real": 7224,
+       "stable_diffusion": 482
+      },
+      "real": {
+       "real": 3350,
+       "stable_diffusion": 8
+      },
+      "midjourney": {
+       "midjourney": 678,
+       "real": 2376,
+       "openai": 227,
+       "stable_diffusion": 99
+      }
+     }
+    },
+    "closed": {
+     "n": 20142,
+     "macro_f1": 0.248,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "midjourney": {
+       "precision": 0.176,
+       "recall": 0.197,
+       "f1": 0.186,
+       "support": 3380,
+       "predicted": 3771
+      },
+      "openai": {
+       "precision": 0.388,
+       "recall": 0.237,
+       "f1": 0.294,
+       "support": 3288,
+       "predicted": 2010
+      },
+      "real": {
+       "precision": 0.25,
+       "recall": 0.997,
+       "f1": 0.399,
+       "support": 3358,
+       "predicted": 13406
+      },
+      "stable_diffusion": {
+       "precision": 0.649,
+       "recall": 0.061,
+       "f1": 0.112,
+       "support": 10116,
+       "predicted": 955
+      }
+     },
+     "confusion": {
+      "openai": {
+       "real": 737,
+       "midjourney": 1532,
+       "openai": 780,
+       "stable_diffusion": 239
+      },
+      "stable_diffusion": {
+       "midjourney": 1574,
+       "openai": 1050,
+       "real": 6872,
+       "stable_diffusion": 620
+      },
+      "real": {
+       "real": 3348,
+       "stable_diffusion": 10
+      },
+      "midjourney": {
+       "midjourney": 665,
+       "real": 2449,
+       "openai": 180,
+       "stable_diffusion": 86
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 2445
+    },
+    "closed_minus_open": {
+     "delta": -0.02,
+     "ci95": [
+      -0.023,
+      -0.015
+     ]
+    }
+   },
+   "Cloudflare Clef": {
+    "open": {
+     "n": 22587,
+     "macro_f1": 0.22,
+     "out_of_set_picks": 0.009,
+     "per_class": {
+      "flux": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 1
+      },
+      "gan": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 46
+      },
+      "ideogram": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 158
+      },
+      "midjourney": {
+       "precision": 0.229,
+       "recall": 0.361,
+       "f1": 0.28,
+       "support": 3797,
+       "predicted": 5969
+      },
+      "openai": {
+       "precision": 0.172,
+       "recall": 0.131,
+       "f1": 0.148,
+       "support": 3692,
+       "predicted": 2805
+      },
+      "real": {
+       "precision": 0.278,
+       "recall": 0.999,
+       "f1": 0.435,
+       "support": 3761,
+       "predicted": 13497
+      },
+      "stable_diffusion": {
+       "precision": 0.748,
+       "recall": 0.007,
+       "f1": 0.015,
+       "support": 11337,
+       "predicted": 111
+      }
+     },
+     "confusion": {
+      "openai": {
+       "real": 545,
+       "midjourney": 2570,
+       "openai": 482,
+       "ideogram": 79,
+       "stable_diffusion": 15,
+       "gan": 1
+      },
+      "stable_diffusion": {
+       "midjourney": 2029,
+       "openai": 2228,
+       "real": 6882,
+       "gan": 40,
+       "stable_diffusion": 83,
+       "ideogram": 74,
+       "flux": 1
+      },
+      "real": {
+       "real": 3756,
+       "gan": 1,
+       "stable_diffusion": 2,
+       "openai": 1,
+       "midjourney": 1
+      },
+      "midjourney": {
+       "midjourney": 1369,
+       "real": 2314,
+       "openai": 94,
+       "stable_diffusion": 11,
+       "gan": 4,
+       "ideogram": 5
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "open_rest": {
+     "n": 22587,
+     "macro_f1": 0.221,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "midjourney": {
+       "precision": 0.228,
+       "recall": 0.362,
+       "f1": 0.28,
+       "support": 3797,
+       "predicted": 6016
+      },
+      "openai": {
+       "precision": 0.176,
+       "recall": 0.137,
+       "f1": 0.154,
+       "support": 3692,
+       "predicted": 2884
+      },
+      "real": {
+       "precision": 0.277,
+       "recall": 0.999,
+       "f1": 0.434,
+       "support": 3761,
+       "predicted": 13568
+      },
+      "stable_diffusion": {
+       "precision": 0.765,
+       "recall": 0.008,
+       "f1": 0.016,
+       "support": 11337,
+       "predicted": 119
+      }
+     },
+     "confusion": {
+      "openai": {
+       "real": 564,
+       "midjourney": 2606,
+       "openai": 507,
+       "stable_diffusion": 15
+      },
+      "stable_diffusion": {
+       "midjourney": 2036,
+       "openai": 2279,
+       "real": 6931,
+       "stable_diffusion": 91
+      },
+      "real": {
+       "real": 3757,
+       "stable_diffusion": 2,
+       "openai": 1,
+       "midjourney": 1
+      },
+      "midjourney": {
+       "midjourney": 1373,
+       "real": 2316,
+       "openai": 97,
+       "stable_diffusion": 11
+      }
+     }
+    },
+    "closed": {
+     "n": 22587,
+     "macro_f1": 0.194,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "midjourney": {
+       "precision": 0.197,
+       "recall": 0.194,
+       "f1": 0.195,
+       "support": 3797,
+       "predicted": 3738
+      },
+      "openai": {
+       "precision": 0.188,
+       "recall": 0.119,
+       "f1": 0.146,
+       "support": 3692,
+       "predicted": 2338
+      },
+      "real": {
+       "precision": 0.234,
+       "recall": 1.0,
+       "f1": 0.379,
+       "support": 3761,
+       "predicted": 16073
+      },
+      "stable_diffusion": {
+       "precision": 0.756,
+       "recall": 0.029,
+       "f1": 0.056,
+       "support": 11337,
+       "predicted": 438
+      }
+     },
+     "confusion": {
+      "openai": {
+       "real": 1125,
+       "midjourney": 2049,
+       "openai": 440,
+       "stable_diffusion": 78
+      },
+      "stable_diffusion": {
+       "real": 8215,
+       "midjourney": 953,
+       "openai": 1838,
+       "stable_diffusion": 331
+      },
+      "real": {
+       "real": 3760,
+       "stable_diffusion": 1
+      },
+      "midjourney": {
+       "midjourney": 736,
+       "real": 2973,
+       "openai": 60,
+       "stable_diffusion": 28
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "closed_minus_open": {
+     "delta": -0.026,
+     "ci95": [
+      -0.03,
+      -0.022
+     ]
+    }
+   },
+   "Gemini Decision 1": {
+    "open": {
+     "n": 22584,
+     "macro_f1": 0.344,
+     "out_of_set_picks": 0.139,
+     "per_class": {
+      "flux": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 2295
+      },
+      "gan": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 57
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 6
+      },
+      "grok": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 3
+      },
+      "hunyuan": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 3
+      },
+      "ideogram": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 761
+      },
+      "midjourney": {
+       "precision": 0.25,
+       "recall": 0.402,
+       "f1": 0.308,
+       "support": 3797,
+       "predicted": 6110
+      },
+      "openai": {
+       "precision": 0.452,
+       "recall": 0.261,
+       "f1": 0.331,
+       "support": 3692,
+       "predicted": 2126
+      },
+      "real": {
+       "precision": 0.381,
+       "recall": 1.0,
+       "f1": 0.552,
+       "support": 3761,
+       "predicted": 9868
+      },
+      "seedream": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 11
+      },
+      "stable_diffusion": {
+       "precision": 0.873,
+       "recall": 0.103,
+       "f1": 0.185,
+       "support": 11334,
+       "predicted": 1344
+      }
+     },
+     "confusion": {
+      "openai": {
+       "midjourney": 2209,
+       "real": 177,
+       "openai": 962,
+       "flux": 57,
+       "ideogram": 165,
+       "stable_diffusion": 116,
+       "seedream": 6
+      },
+      "stable_diffusion": {
+       "flux": 2187,
+       "midjourney": 2375,
+       "stable_diffusion": 1173,
+       "openai": 1092,
+       "ideogram": 568,
+       "real": 3871,
+       "gan": 55,
+       "seedream": 5,
+       "google": 2,
+       "hunyuan": 3,
+       "grok": 3
+      },
+      "real": {
+       "real": 3760,
+       "ideogram": 1
+      },
+      "midjourney": {
+       "midjourney": 1526,
+       "real": 2060,
+       "openai": 72,
+       "ideogram": 27,
+       "flux": 51,
+       "stable_diffusion": 55,
+       "gan": 2,
+       "google": 4
+      }
+     },
+     "unscored": 3,
+     "dropped_unpaired": 0
+    },
+    "open_rest": {
+     "n": 22584,
+     "macro_f1": 0.343,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "midjourney": {
+       "precision": 0.222,
+       "recall": 0.412,
+       "f1": 0.288,
+       "support": 3797,
+       "predicted": 7063
+      },
+      "openai": {
+       "precision": 0.314,
+       "recall": 0.298,
+       "f1": 0.306,
+       "support": 3692,
+       "predicted": 3506
+      },
+      "real": {
+       "precision": 0.367,
+       "recall": 1.0,
+       "f1": 0.537,
+       "support": 3761,
+       "predicted": 10247
+      },
+      "stable_diffusion": {
+       "precision": 0.89,
+       "recall": 0.139,
+       "f1": 0.24,
+       "support": 11334,
+       "predicted": 1768
+      }
+     },
+     "confusion": {
+      "openai": {
+       "midjourney": 2273,
+       "real": 186,
+       "openai": 1102,
+       "stable_diffusion": 131
+      },
+      "stable_diffusion": {
+       "midjourney": 3224,
+       "openai": 2307,
+       "stable_diffusion": 1574,
+       "real": 4229
+      },
+      "real": {
+       "real": 3761
+      },
+      "midjourney": {
+       "midjourney": 1566,
+       "real": 2071,
+       "openai": 97,
+       "stable_diffusion": 63
+      }
+     }
+    },
+    "closed": {
+     "n": 22584,
+     "macro_f1": 0.43,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "midjourney": {
+       "precision": 0.248,
+       "recall": 0.27,
+       "f1": 0.258,
+       "support": 3797,
+       "predicted": 4126
+      },
+      "openai": {
+       "precision": 0.415,
+       "recall": 0.441,
+       "f1": 0.427,
+       "support": 3692,
+       "predicted": 3927
+      },
+      "real": {
+       "precision": 0.374,
+       "recall": 0.998,
+       "f1": 0.544,
+       "support": 3761,
+       "predicted": 10049
+      },
+      "stable_diffusion": {
+       "precision": 0.865,
+       "recall": 0.342,
+       "f1": 0.49,
+       "support": 11334,
+       "predicted": 4482
+      }
+     },
+     "confusion": {
+      "openai": {
+       "openai": 1628,
+       "real": 246,
+       "stable_diffusion": 338,
+       "midjourney": 1480
+      },
+      "stable_diffusion": {
+       "stable_diffusion": 3875,
+       "openai": 2148,
+       "midjourney": 1622,
+       "real": 3689
+      },
+      "real": {
+       "real": 3755,
+       "stable_diffusion": 6
+      },
+      "midjourney": {
+       "midjourney": 1024,
+       "real": 2359,
+       "openai": 151,
+       "stable_diffusion": 263
+      }
+     },
+     "unscored": 3,
+     "dropped_unpaired": 0
+    },
+    "closed_minus_open": {
+     "delta": 0.086,
+     "ci95": [
+      0.081,
+      0.092
+     ]
+    }
+   },
+   "Liquid D1 Ultra": {
+    "open": {
+     "n": 22587,
+     "macro_f1": 0.22,
+     "out_of_set_picks": 0.118,
+     "per_class": {
+      "flux": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 1605
+      },
+      "gan": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 892
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 15
+      },
+      "ideogram": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 62
+      },
+      "midjourney": {
+       "precision": 0.192,
+       "recall": 0.168,
+       "f1": 0.179,
+       "support": 3797,
+       "predicted": 3314
+      },
+      "openai": {
+       "precision": 0.219,
+       "recall": 0.171,
+       "f1": 0.192,
+       "support": 3692,
+       "predicted": 2890
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 61
+      },
+      "real": {
+       "precision": 0.286,
+       "recall": 0.998,
+       "f1": 0.444,
+       "support": 3761,
+       "predicted": 13147
+      },
+      "seedream": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 20
+      },
+      "stable_diffusion": {
+       "precision": 0.654,
+       "recall": 0.034,
+       "f1": 0.064,
+       "support": 11337,
+       "predicted": 581
+      }
+     },
+     "confusion": {
+      "openai": {
+       "midjourney": 1470,
+       "real": 960,
+       "openai": 632,
+       "flux": 162,
+       "gan": 238,
+       "stable_diffusion": 125,
+       "other_diffusion": 42,
+       "google": 7,
+       "seedream": 13,
+       "ideogram": 43
+      },
+      "stable_diffusion": {
+       "midjourney": 1208,
+       "flux": 1421,
+       "openai": 2147,
+       "real": 5734,
+       "stable_diffusion": 380,
+       "gan": 399,
+       "google": 7,
+       "other_diffusion": 16,
+       "seedream": 7,
+       "ideogram": 18
+      },
+      "real": {
+       "real": 3755,
+       "gan": 4,
+       "openai": 2
+      },
+      "midjourney": {
+       "midjourney": 636,
+       "real": 2698,
+       "gan": 251,
+       "stable_diffusion": 76,
+       "openai": 109,
+       "google": 1,
+       "flux": 22,
+       "ideogram": 1,
+       "other_diffusion": 3
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "open_rest": {
+     "n": 22587,
+     "macro_f1": 0.22,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "midjourney": {
+       "precision": 0.17,
+       "recall": 0.181,
+       "f1": 0.175,
+       "support": 3797,
+       "predicted": 4055
+      },
+      "openai": {
+       "precision": 0.203,
+       "recall": 0.216,
+       "f1": 0.21,
+       "support": 3692,
+       "predicted": 3933
+      },
+      "real": {
+       "precision": 0.27,
+       "recall": 0.999,
+       "f1": 0.425,
+       "support": 3761,
+       "predicted": 13904
+      },
+      "stable_diffusion": {
+       "precision": 0.599,
+       "recall": 0.037,
+       "f1": 0.069,
+       "support": 11337,
+       "predicted": 695
+      }
+     },
+     "confusion": {
+      "openai": {
+       "midjourney": 1665,
+       "real": 1055,
+       "openai": 799,
+       "stable_diffusion": 173
+      },
+      "stable_diffusion": {
+       "midjourney": 1701,
+       "real": 6233,
+       "openai": 2987,
+       "stable_diffusion": 416
+      },
+      "real": {
+       "real": 3757,
+       "stable_diffusion": 2,
+       "openai": 2
+      },
+      "midjourney": {
+       "midjourney": 689,
+       "real": 2859,
+       "openai": 145,
+       "stable_diffusion": 104
+      }
+     }
+    },
+    "closed": {
+     "n": 22587,
+     "macro_f1": 0.268,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "midjourney": {
+       "precision": 0.186,
+       "recall": 0.14,
+       "f1": 0.16,
+       "support": 3797,
+       "predicted": 2860
+      },
+      "openai": {
+       "precision": 0.176,
+       "recall": 0.216,
+       "f1": 0.194,
+       "support": 3692,
+       "predicted": 4526
+      },
+      "real": {
+       "precision": 0.311,
+       "recall": 0.999,
+       "f1": 0.474,
+       "support": 3761,
+       "predicted": 12087
+      },
+      "stable_diffusion": {
+       "precision": 0.565,
+       "recall": 0.155,
+       "f1": 0.244,
+       "support": 11337,
+       "predicted": 3114
+      }
+     },
+     "confusion": {
+      "openai": {
+       "stable_diffusion": 873,
+       "real": 732,
+       "midjourney": 1291,
+       "openai": 796
+      },
+      "stable_diffusion": {
+       "midjourney": 1038,
+       "stable_diffusion": 1760,
+       "openai": 3567,
+       "real": 4972
+      },
+      "real": {
+       "real": 3756,
+       "stable_diffusion": 3,
+       "openai": 2
+      },
+      "midjourney": {
+       "midjourney": 531,
+       "real": 2627,
+       "stable_diffusion": 478,
+       "openai": 161
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "closed_minus_open": {
+     "delta": 0.048,
+     "ci95": [
+      0.044,
+      0.053
+     ]
+    }
+   },
+   "Microsoft Decision 1.1": {
+    "open": {
+     "n": 22587,
+     "macro_f1": 0.181,
+     "out_of_set_picks": 0.074,
+     "per_class": {
+      "gan": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 30
+      },
+      "ideogram": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 149
+      },
+      "midjourney": {
+       "precision": 0.147,
+       "recall": 0.181,
+       "f1": 0.162,
+       "support": 3797,
+       "predicted": 4670
+      },
+      "openai": {
+       "precision": 0.193,
+       "recall": 0.089,
+       "f1": 0.121,
+       "support": 3692,
+       "predicted": 1698
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0,
+       "predicted": 1486
+      },
+      "real": {
+       "precision": 0.261,
+       "recall": 0.999,
+       "f1": 0.414,
+       "support": 3761,
+       "predicted": 14393
+      },
+      "stable_diffusion": {
+       "precision": 0.919,
+       "recall": 0.013,
+       "f1": 0.026,
+       "support": 11337,
+       "predicted": 161
+      }
+     },
+     "confusion": {
+      "openai": {
+       "midjourney": 1738,
+       "real": 1202,
+       "openai": 327,
+       "other_diffusion": 363,
+       "stable_diffusion": 10,
+       "ideogram": 42,
+       "gan": 10
+      },
+      "stable_diffusion": {
+       "midjourney": 2245,
+       "openai": 1343,
+       "real": 6454,
+       "stable_diffusion": 148,
+       "other_diffusion": 1026,
+       "ideogram": 105,
+       "gan": 16
+      },
+      "real": {
+       "real": 3758,
+       "openai": 2,
+       "ideogram": 1
+      },
+      "midjourney": {
+       "midjourney": 687,
+       "real": 2979,
+       "other_diffusion": 97,
+       "openai": 26,
+       "ideogram": 1,
+       "stable_diffusion": 3,
+       "gan": 4
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "open_rest": {
+     "n": 22587,
+     "macro_f1": 0.209,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "midjourney": {
+       "precision": 0.145,
+       "recall": 0.186,
+       "f1": 0.163,
+       "support": 3797,
+       "predicted": 4887
+      },
+      "openai": {
+       "precision": 0.213,
+       "recall": 0.126,
+       "f1": 0.158,
+       "support": 3692,
+       "predicted": 2181
+      },
+      "real": {
+       "precision": 0.255,
+       "recall": 0.999,
+       "f1": 0.407,
+       "support": 3761,
+       "predicted": 14733
+      },
+      "stable_diffusion": {
+       "precision": 0.83,
+       "recall": 0.058,
+       "f1": 0.108,
+       "support": 11337,
+       "predicted": 786
+      }
+     },
+     "confusion": {
+      "openai": {
+       "midjourney": 1844,
+       "real": 1284,
+       "openai": 464,
+       "stable_diffusion": 100
+      },
+      "stable_diffusion": {
+       "midjourney": 2336,
+       "openai": 1675,
+       "real": 6674,
+       "stable_diffusion": 652
+      },
+      "real": {
+       "real": 3759,
+       "openai": 2
+      },
+      "midjourney": {
+       "midjourney": 707,
+       "real": 3016,
+       "openai": 40,
+       "stable_diffusion": 34
+      }
+     }
+    },
+    "closed": {
+     "n": 22587,
+     "macro_f1": 0.232,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "midjourney": {
+       "precision": 0.171,
+       "recall": 0.223,
+       "f1": 0.194,
+       "support": 3797,
+       "predicted": 4933
+      },
+      "openai": {
+       "precision": 0.101,
+       "recall": 0.152,
+       "f1": 0.122,
+       "support": 3692,
+       "predicted": 5521
+      },
+      "real": {
+       "precision": 0.332,
+       "recall": 0.999,
+       "f1": 0.499,
+       "support": 3761,
+       "predicted": 11306
+      },
+      "stable_diffusion": {
+       "precision": 0.822,
+       "recall": 0.06,
+       "f1": 0.112,
+       "support": 11337,
+       "predicted": 827
+      }
+     },
+     "confusion": {
+      "openai": {
+       "midjourney": 2073,
+       "real": 959,
+       "openai": 560,
+       "stable_diffusion": 100
+      },
+      "stable_diffusion": {
+       "midjourney": 2014,
+       "openai": 4881,
+       "real": 3762,
+       "stable_diffusion": 680
+      },
+      "real": {
+       "real": 3756,
+       "openai": 5
+      },
+      "midjourney": {
+       "midjourney": 846,
+       "real": 2829,
+       "openai": 75,
+       "stable_diffusion": 47
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "closed_minus_open": {
+     "delta": 0.051,
+     "ci95": [
+      0.047,
+      0.054
+     ]
+    }
+   }
+  }
+ },
+ "OpenFake+ (14 of 15)": {
+  "classes": [
+   "firefly",
+   "flux",
+   "gan",
+   "google",
+   "grok",
+   "ideogram",
+   "kling",
+   "midjourney",
+   "openai",
+   "other_diffusion",
+   "qwen",
+   "real",
+   "seedream",
+   "stable_diffusion"
+  ],
+  "models": {
+   "TypeSafe Jev": {
+    "open": {
+     "n": 2013,
+     "macro_f1": 0.182,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 0
+      },
+      "flux": {
+       "precision": 0.051,
+       "recall": 0.033,
+       "f1": 0.04,
+       "support": 150,
+       "predicted": 99
+      },
+      "gan": {
+       "precision": 0.875,
+       "recall": 0.373,
+       "f1": 0.523,
+       "support": 150,
+       "predicted": 64
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 2
+      },
+      "grok": {
+       "precision": 1.0,
+       "recall": 0.867,
+       "f1": 0.929,
+       "support": 150,
+       "predicted": 130
+      },
+      "ideogram": {
+       "precision": 0.094,
+       "recall": 0.12,
+       "f1": 0.105,
+       "support": 150,
+       "predicted": 192
+      },
+      "kling": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "midjourney": {
+       "precision": 0.137,
+       "recall": 0.687,
+       "f1": 0.228,
+       "support": 150,
+       "predicted": 754
+      },
+      "openai": {
+       "precision": 0.152,
+       "recall": 0.113,
+       "f1": 0.13,
+       "support": 150,
+       "predicted": 112
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "qwen": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.293,
+       "recall": 0.94,
+       "f1": 0.446,
+       "support": 150,
+       "predicted": 482
+      },
+      "seedream": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "stable_diffusion": {
+       "precision": 0.135,
+       "recall": 0.16,
+       "f1": 0.146,
+       "support": 150,
+       "predicted": 178
+      }
+     },
+     "confusion": {
+      "gan": {
+       "stable_diffusion": 33,
+       "gan": 56,
+       "real": 61
+      },
+      "firefly": {
+       "midjourney": 34,
+       "real": 19,
+       "flux": 4,
+       "stable_diffusion": 3,
+       "ideogram": 1,
+       "openai": 2
+      },
+      "midjourney": {
+       "stable_diffusion": 19,
+       "midjourney": 103,
+       "openai": 7,
+       "real": 12,
+       "flux": 8,
+       "ideogram": 1
+      },
+      "real": {
+       "real": 141,
+       "flux": 2,
+       "midjourney": 3,
+       "ideogram": 3,
+       "stable_diffusion": 1
+      },
+      "ideogram": {
+       "midjourney": 37,
+       "real": 52,
+       "ideogram": 18,
+       "stable_diffusion": 11,
+       "flux": 22,
+       "openai": 10
+      },
+      "stable_diffusion": {
+       "midjourney": 51,
+       "ideogram": 13,
+       "real": 25,
+       "openai": 20,
+       "stable_diffusion": 24,
+       "flux": 11,
+       "gan": 6
+      },
+      "qwen": {
+       "flux": 5,
+       "ideogram": 19,
+       "real": 47,
+       "midjourney": 38,
+       "stable_diffusion": 31,
+       "openai": 10
+      },
+      "other_diffusion": {
+       "midjourney": 78,
+       "ideogram": 17,
+       "stable_diffusion": 13,
+       "real": 17,
+       "gan": 1,
+       "flux": 10,
+       "openai": 14
+      },
+      "kling": {
+       "midjourney": 145,
+       "stable_diffusion": 3,
+       "real": 1,
+       "flux": 1
+      },
+      "openai": {
+       "stable_diffusion": 9,
+       "openai": 17,
+       "ideogram": 29,
+       "midjourney": 81,
+       "flux": 7,
+       "real": 7
+      },
+      "flux": {
+       "midjourney": 17,
+       "real": 57,
+       "ideogram": 40,
+       "stable_diffusion": 18,
+       "openai": 12,
+       "flux": 5,
+       "gan": 1
+      },
+      "google": {
+       "real": 30,
+       "openai": 12,
+       "midjourney": 55,
+       "ideogram": 32,
+       "flux": 15,
+       "stable_diffusion": 6
+      },
+      "seedream": {
+       "midjourney": 106,
+       "openai": 8,
+       "ideogram": 16,
+       "real": 9,
+       "flux": 8,
+       "stable_diffusion": 3
+      },
+      "grok": {
+       "ideogram": 3,
+       "midjourney": 6,
+       "grok": 130,
+       "stable_diffusion": 4,
+       "google": 2,
+       "flux": 1,
+       "real": 4
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "open_rest": {
+     "n": 2013,
+     "macro_f1": 0.181,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 0
+      },
+      "flux": {
+       "precision": 0.05,
+       "recall": 0.033,
+       "f1": 0.04,
+       "support": 150,
+       "predicted": 101
+      },
+      "gan": {
+       "precision": 0.875,
+       "recall": 0.373,
+       "f1": 0.523,
+       "support": 150,
+       "predicted": 64
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 2
+      },
+      "grok": {
+       "precision": 1.0,
+       "recall": 0.867,
+       "f1": 0.929,
+       "support": 150,
+       "predicted": 130
+      },
+      "ideogram": {
+       "precision": 0.097,
+       "recall": 0.127,
+       "f1": 0.11,
+       "support": 150,
+       "predicted": 195
+      },
+      "kling": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "midjourney": {
+       "precision": 0.135,
+       "recall": 0.68,
+       "f1": 0.225,
+       "support": 150,
+       "predicted": 755
+      },
+      "openai": {
+       "precision": 0.144,
+       "recall": 0.107,
+       "f1": 0.123,
+       "support": 150,
+       "predicted": 111
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "qwen": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.291,
+       "recall": 0.94,
+       "f1": 0.445,
+       "support": 150,
+       "predicted": 484
+      },
+      "seedream": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "stable_diffusion": {
+       "precision": 0.135,
+       "recall": 0.153,
+       "f1": 0.143,
+       "support": 150,
+       "predicted": 171
+      }
+     },
+     "confusion": {
+      "gan": {
+       "stable_diffusion": 33,
+       "gan": 56,
+       "real": 61
+      },
+      "firefly": {
+       "midjourney": 33,
+       "real": 19,
+       "flux": 5,
+       "stable_diffusion": 3,
+       "ideogram": 1,
+       "openai": 2
+      },
+      "midjourney": {
+       "stable_diffusion": 19,
+       "midjourney": 102,
+       "openai": 7,
+       "real": 12,
+       "flux": 9,
+       "ideogram": 1
+      },
+      "real": {
+       "real": 141,
+       "flux": 2,
+       "midjourney": 3,
+       "ideogram": 3,
+       "stable_diffusion": 1
+      },
+      "ideogram": {
+       "midjourney": 37,
+       "real": 52,
+       "ideogram": 19,
+       "stable_diffusion": 10,
+       "flux": 22,
+       "openai": 10
+      },
+      "stable_diffusion": {
+       "midjourney": 51,
+       "ideogram": 13,
+       "real": 25,
+       "openai": 21,
+       "stable_diffusion": 23,
+       "flux": 11,
+       "gan": 6
+      },
+      "qwen": {
+       "flux": 5,
+       "ideogram": 19,
+       "real": 48,
+       "midjourney": 38,
+       "stable_diffusion": 30,
+       "openai": 10
+      },
+      "other_diffusion": {
+       "midjourney": 79,
+       "ideogram": 17,
+       "stable_diffusion": 12,
+       "real": 17,
+       "gan": 1,
+       "flux": 10,
+       "openai": 14
+      },
+      "kling": {
+       "midjourney": 145,
+       "stable_diffusion": 3,
+       "real": 1,
+       "flux": 1
+      },
+      "openai": {
+       "midjourney": 82,
+       "openai": 16,
+       "ideogram": 30,
+       "flux": 7,
+       "stable_diffusion": 8,
+       "real": 7
+      },
+      "flux": {
+       "midjourney": 18,
+       "real": 57,
+       "ideogram": 40,
+       "stable_diffusion": 17,
+       "openai": 12,
+       "flux": 5,
+       "gan": 1
+      },
+      "google": {
+       "real": 31,
+       "openai": 12,
+       "midjourney": 55,
+       "ideogram": 32,
+       "flux": 15,
+       "stable_diffusion": 5
+      },
+      "seedream": {
+       "midjourney": 106,
+       "openai": 7,
+       "ideogram": 17,
+       "real": 9,
+       "flux": 8,
+       "stable_diffusion": 3
+      },
+      "grok": {
+       "ideogram": 3,
+       "midjourney": 6,
+       "grok": 130,
+       "stable_diffusion": 4,
+       "google": 2,
+       "flux": 1,
+       "real": 4
+      }
+     }
+    }
+   },
+   "Perplexity Decider": {
+    "open": {
+     "n": 2013,
+     "macro_f1": 0.147,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 1
+      },
+      "flux": {
+       "precision": 0.08,
+       "recall": 0.113,
+       "f1": 0.094,
+       "support": 150,
+       "predicted": 213
+      },
+      "gan": {
+       "precision": 1.0,
+       "recall": 0.087,
+       "f1": 0.16,
+       "support": 150,
+       "predicted": 13
+      },
+      "google": {
+       "precision": 0.143,
+       "recall": 0.007,
+       "f1": 0.013,
+       "support": 150,
+       "predicted": 7
+      },
+      "grok": {
+       "precision": 1.0,
+       "recall": 0.807,
+       "f1": 0.893,
+       "support": 150,
+       "predicted": 121
+      },
+      "ideogram": {
+       "precision": 0.105,
+       "recall": 0.067,
+       "f1": 0.082,
+       "support": 150,
+       "predicted": 95
+      },
+      "kling": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "midjourney": {
+       "precision": 0.126,
+       "recall": 0.527,
+       "f1": 0.204,
+       "support": 150,
+       "predicted": 626
+      },
+      "openai": {
+       "precision": 0.268,
+       "recall": 0.1,
+       "f1": 0.146,
+       "support": 150,
+       "predicted": 56
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 2
+      },
+      "qwen": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 2
+      },
+      "real": {
+       "precision": 0.183,
+       "recall": 0.98,
+       "f1": 0.308,
+       "support": 150,
+       "predicted": 804
+      },
+      "seedream": {
+       "precision": 0.333,
+       "recall": 0.013,
+       "f1": 0.026,
+       "support": 150,
+       "predicted": 6
+      },
+      "stable_diffusion": {
+       "precision": 0.224,
+       "recall": 0.1,
+       "f1": 0.138,
+       "support": 150,
+       "predicted": 67
+      }
+     },
+     "confusion": {
+      "gan": {
+       "stable_diffusion": 28,
+       "real": 108,
+       "gan": 13,
+       "openai": 1
+      },
+      "firefly": {
+       "real": 22,
+       "flux": 8,
+       "midjourney": 27,
+       "openai": 4,
+       "ideogram": 1,
+       "seedream": 1
+      },
+      "midjourney": {
+       "midjourney": 79,
+       "real": 51,
+       "flux": 16,
+       "stable_diffusion": 1,
+       "google": 1,
+       "openai": 2
+      },
+      "real": {
+       "real": 147,
+       "ideogram": 1,
+       "midjourney": 2
+      },
+      "ideogram": {
+       "real": 78,
+       "midjourney": 31,
+       "ideogram": 10,
+       "stable_diffusion": 2,
+       "flux": 29
+      },
+      "stable_diffusion": {
+       "real": 47,
+       "midjourney": 42,
+       "openai": 9,
+       "ideogram": 8,
+       "flux": 27,
+       "stable_diffusion": 15,
+       "firefly": 1,
+       "google": 1
+      },
+      "qwen": {
+       "flux": 16,
+       "real": 92,
+       "openai": 1,
+       "midjourney": 31,
+       "ideogram": 5,
+       "seedream": 2,
+       "stable_diffusion": 3
+      },
+      "other_diffusion": {
+       "midjourney": 64,
+       "real": 35,
+       "stable_diffusion": 5,
+       "openai": 11,
+       "flux": 28,
+       "ideogram": 5,
+       "google": 2
+      },
+      "kling": {
+       "real": 17,
+       "midjourney": 128,
+       "flux": 2,
+       "stable_diffusion": 2,
+       "other_diffusion": 1
+      },
+      "openai": {
+       "midjourney": 79,
+       "real": 21,
+       "flux": 19,
+       "ideogram": 15,
+       "openai": 15,
+       "stable_diffusion": 1
+      },
+      "flux": {
+       "midjourney": 17,
+       "real": 84,
+       "ideogram": 24,
+       "openai": 5,
+       "flux": 17,
+       "qwen": 1,
+       "stable_diffusion": 2
+      },
+      "google": {
+       "real": 55,
+       "flux": 29,
+       "midjourney": 42,
+       "ideogram": 17,
+       "other_diffusion": 1,
+       "openai": 2,
+       "stable_diffusion": 3,
+       "google": 1
+      },
+      "seedream": {
+       "midjourney": 84,
+       "real": 25,
+       "stable_diffusion": 5,
+       "seedream": 2,
+       "flux": 20,
+       "ideogram": 7,
+       "qwen": 1,
+       "openai": 4,
+       "google": 2
+      },
+      "grok": {
+       "flux": 2,
+       "real": 22,
+       "grok": 121,
+       "ideogram": 2,
+       "openai": 2,
+       "seedream": 1
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "open_rest": {
+     "n": 2013,
+     "macro_f1": 0.147,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 1
+      },
+      "flux": {
+       "precision": 0.08,
+       "recall": 0.113,
+       "f1": 0.094,
+       "support": 150,
+       "predicted": 213
+      },
+      "gan": {
+       "precision": 1.0,
+       "recall": 0.087,
+       "f1": 0.16,
+       "support": 150,
+       "predicted": 13
+      },
+      "google": {
+       "precision": 0.143,
+       "recall": 0.007,
+       "f1": 0.013,
+       "support": 150,
+       "predicted": 7
+      },
+      "grok": {
+       "precision": 1.0,
+       "recall": 0.807,
+       "f1": 0.893,
+       "support": 150,
+       "predicted": 121
+      },
+      "ideogram": {
+       "precision": 0.105,
+       "recall": 0.067,
+       "f1": 0.082,
+       "support": 150,
+       "predicted": 95
+      },
+      "kling": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "midjourney": {
+       "precision": 0.126,
+       "recall": 0.527,
+       "f1": 0.204,
+       "support": 150,
+       "predicted": 626
+      },
+      "openai": {
+       "precision": 0.268,
+       "recall": 0.1,
+       "f1": 0.146,
+       "support": 150,
+       "predicted": 56
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 2
+      },
+      "qwen": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 2
+      },
+      "real": {
+       "precision": 0.183,
+       "recall": 0.98,
+       "f1": 0.308,
+       "support": 150,
+       "predicted": 804
+      },
+      "seedream": {
+       "precision": 0.333,
+       "recall": 0.013,
+       "f1": 0.026,
+       "support": 150,
+       "predicted": 6
+      },
+      "stable_diffusion": {
+       "precision": 0.224,
+       "recall": 0.1,
+       "f1": 0.138,
+       "support": 150,
+       "predicted": 67
+      }
+     },
+     "confusion": {
+      "gan": {
+       "stable_diffusion": 28,
+       "real": 108,
+       "gan": 13,
+       "openai": 1
+      },
+      "firefly": {
+       "real": 22,
+       "flux": 8,
+       "midjourney": 27,
+       "openai": 4,
+       "ideogram": 1,
+       "seedream": 1
+      },
+      "midjourney": {
+       "midjourney": 79,
+       "real": 51,
+       "flux": 16,
+       "stable_diffusion": 1,
+       "google": 1,
+       "openai": 2
+      },
+      "real": {
+       "real": 147,
+       "ideogram": 1,
+       "midjourney": 2
+      },
+      "ideogram": {
+       "real": 78,
+       "midjourney": 31,
+       "ideogram": 10,
+       "stable_diffusion": 2,
+       "flux": 29
+      },
+      "stable_diffusion": {
+       "real": 47,
+       "midjourney": 42,
+       "openai": 9,
+       "ideogram": 8,
+       "flux": 27,
+       "stable_diffusion": 15,
+       "firefly": 1,
+       "google": 1
+      },
+      "qwen": {
+       "flux": 16,
+       "real": 92,
+       "openai": 1,
+       "midjourney": 31,
+       "ideogram": 5,
+       "seedream": 2,
+       "stable_diffusion": 3
+      },
+      "other_diffusion": {
+       "midjourney": 64,
+       "real": 35,
+       "stable_diffusion": 5,
+       "openai": 11,
+       "flux": 28,
+       "ideogram": 5,
+       "google": 2
+      },
+      "kling": {
+       "real": 17,
+       "midjourney": 128,
+       "flux": 2,
+       "stable_diffusion": 2,
+       "other_diffusion": 1
+      },
+      "openai": {
+       "midjourney": 79,
+       "real": 21,
+       "flux": 19,
+       "ideogram": 15,
+       "openai": 15,
+       "stable_diffusion": 1
+      },
+      "flux": {
+       "midjourney": 17,
+       "real": 84,
+       "ideogram": 24,
+       "openai": 5,
+       "flux": 17,
+       "qwen": 1,
+       "stable_diffusion": 2
+      },
+      "google": {
+       "real": 55,
+       "flux": 29,
+       "midjourney": 42,
+       "ideogram": 17,
+       "other_diffusion": 1,
+       "openai": 2,
+       "stable_diffusion": 3,
+       "google": 1
+      },
+      "seedream": {
+       "midjourney": 84,
+       "real": 25,
+       "stable_diffusion": 5,
+       "seedream": 2,
+       "flux": 20,
+       "ideogram": 7,
+       "qwen": 1,
+       "openai": 4,
+       "google": 2
+      },
+      "grok": {
+       "flux": 2,
+       "real": 22,
+       "grok": 121,
+       "ideogram": 2,
+       "openai": 2,
+       "seedream": 1
+      }
+     }
+    }
+   },
+   "Cloudflare Clef": {
+    "open": {
+     "n": 2011,
+     "macro_f1": 0.121,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 0
+      },
+      "flux": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "gan": {
+       "precision": 0.455,
+       "recall": 0.033,
+       "f1": 0.062,
+       "support": 150,
+       "predicted": 11
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "grok": {
+       "precision": 1.0,
+       "recall": 0.72,
+       "f1": 0.837,
+       "support": 150,
+       "predicted": 108
+      },
+      "ideogram": {
+       "precision": 0.102,
+       "recall": 0.08,
+       "f1": 0.09,
+       "support": 150,
+       "predicted": 118
+      },
+      "kling": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 149,
+       "predicted": 0
+      },
+      "midjourney": {
+       "precision": 0.121,
+       "recall": 0.653,
+       "f1": 0.205,
+       "support": 150,
+       "predicted": 807
+      },
+      "openai": {
+       "precision": 0.107,
+       "recall": 0.154,
+       "f1": 0.127,
+       "support": 149,
+       "predicted": 214
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "qwen": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.199,
+       "recall": 0.973,
+       "f1": 0.33,
+       "support": 150,
+       "predicted": 734
+      },
+      "seedream": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "stable_diffusion": {
+       "precision": 0.211,
+       "recall": 0.027,
+       "f1": 0.047,
+       "support": 150,
+       "predicted": 19
+      }
+     },
+     "confusion": {
+      "gan": {
+       "real": 126,
+       "openai": 16,
+       "stable_diffusion": 3,
+       "gan": 5
+      },
+      "firefly": {
+       "midjourney": 43,
+       "real": 13,
+       "openai": 7
+      },
+      "midjourney": {
+       "midjourney": 98,
+       "real": 37,
+       "openai": 15
+      },
+      "real": {
+       "real": 146,
+       "midjourney": 4
+      },
+      "ideogram": {
+       "midjourney": 47,
+       "real": 75,
+       "openai": 15,
+       "ideogram": 12,
+       "gan": 1
+      },
+      "stable_diffusion": {
+       "real": 48,
+       "midjourney": 63,
+       "ideogram": 7,
+       "openai": 26,
+       "stable_diffusion": 4,
+       "gan": 2
+      },
+      "qwen": {
+       "openai": 24,
+       "midjourney": 46,
+       "real": 69,
+       "ideogram": 8,
+       "gan": 3
+      },
+      "other_diffusion": {
+       "midjourney": 83,
+       "real": 27,
+       "openai": 28,
+       "stable_diffusion": 2,
+       "ideogram": 10
+      },
+      "kling": {
+       "real": 8,
+       "midjourney": 132,
+       "openai": 7,
+       "stable_diffusion": 2
+      },
+      "openai": {
+       "midjourney": 81,
+       "real": 17,
+       "ideogram": 24,
+       "openai": 23,
+       "stable_diffusion": 4
+      },
+      "flux": {
+       "midjourney": 31,
+       "real": 77,
+       "ideogram": 20,
+       "openai": 22
+      },
+      "google": {
+       "midjourney": 66,
+       "real": 42,
+       "ideogram": 25,
+       "openai": 16,
+       "stable_diffusion": 1
+      },
+      "seedream": {
+       "midjourney": 109,
+       "real": 16,
+       "openai": 12,
+       "ideogram": 10,
+       "stable_diffusion": 3
+      },
+      "grok": {
+       "openai": 3,
+       "real": 33,
+       "grok": 108,
+       "midjourney": 4,
+       "ideogram": 2
+      }
+     },
+     "unscored": 2,
+     "dropped_unpaired": 0
+    },
+    "open_rest": {
+     "n": 2011,
+     "macro_f1": 0.121,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 0
+      },
+      "flux": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "gan": {
+       "precision": 0.455,
+       "recall": 0.033,
+       "f1": 0.062,
+       "support": 150,
+       "predicted": 11
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "grok": {
+       "precision": 1.0,
+       "recall": 0.72,
+       "f1": 0.837,
+       "support": 150,
+       "predicted": 108
+      },
+      "ideogram": {
+       "precision": 0.102,
+       "recall": 0.08,
+       "f1": 0.09,
+       "support": 150,
+       "predicted": 118
+      },
+      "kling": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 149,
+       "predicted": 0
+      },
+      "midjourney": {
+       "precision": 0.121,
+       "recall": 0.653,
+       "f1": 0.205,
+       "support": 150,
+       "predicted": 808
+      },
+      "openai": {
+       "precision": 0.107,
+       "recall": 0.154,
+       "f1": 0.127,
+       "support": 149,
+       "predicted": 214
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "qwen": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.199,
+       "recall": 0.973,
+       "f1": 0.331,
+       "support": 150,
+       "predicted": 733
+      },
+      "seedream": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "stable_diffusion": {
+       "precision": 0.211,
+       "recall": 0.027,
+       "f1": 0.047,
+       "support": 150,
+       "predicted": 19
+      }
+     },
+     "confusion": {
+      "gan": {
+       "real": 126,
+       "openai": 16,
+       "stable_diffusion": 3,
+       "gan": 5
+      },
+      "firefly": {
+       "midjourney": 44,
+       "real": 12,
+       "openai": 7
+      },
+      "midjourney": {
+       "midjourney": 98,
+       "real": 37,
+       "openai": 15
+      },
+      "real": {
+       "real": 146,
+       "midjourney": 4
+      },
+      "ideogram": {
+       "midjourney": 47,
+       "real": 75,
+       "openai": 15,
+       "ideogram": 12,
+       "gan": 1
+      },
+      "stable_diffusion": {
+       "real": 48,
+       "midjourney": 63,
+       "ideogram": 7,
+       "openai": 26,
+       "stable_diffusion": 4,
+       "gan": 2
+      },
+      "qwen": {
+       "openai": 24,
+       "midjourney": 46,
+       "real": 69,
+       "ideogram": 8,
+       "gan": 3
+      },
+      "other_diffusion": {
+       "midjourney": 83,
+       "real": 27,
+       "openai": 28,
+       "stable_diffusion": 2,
+       "ideogram": 10
+      },
+      "kling": {
+       "real": 8,
+       "midjourney": 132,
+       "openai": 7,
+       "stable_diffusion": 2
+      },
+      "openai": {
+       "midjourney": 81,
+       "real": 17,
+       "ideogram": 24,
+       "openai": 23,
+       "stable_diffusion": 4
+      },
+      "flux": {
+       "midjourney": 31,
+       "real": 77,
+       "ideogram": 20,
+       "openai": 22
+      },
+      "google": {
+       "midjourney": 66,
+       "real": 42,
+       "ideogram": 25,
+       "openai": 16,
+       "stable_diffusion": 1
+      },
+      "seedream": {
+       "midjourney": 109,
+       "real": 16,
+       "openai": 12,
+       "ideogram": 10,
+       "stable_diffusion": 3
+      },
+      "grok": {
+       "openai": 3,
+       "real": 33,
+       "grok": 108,
+       "midjourney": 4,
+       "ideogram": 2
+      }
+     }
+    }
+   },
+   "Gemini Decision 1": {
+    "open": {
+     "n": 2013,
+     "macro_f1": 0.216,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 0
+      },
+      "flux": {
+       "precision": 0.081,
+       "recall": 0.113,
+       "f1": 0.094,
+       "support": 150,
+       "predicted": 211
+      },
+      "gan": {
+       "precision": 0.92,
+       "recall": 0.533,
+       "f1": 0.675,
+       "support": 150,
+       "predicted": 87
+      },
+      "google": {
+       "precision": 1.0,
+       "recall": 0.047,
+       "f1": 0.089,
+       "support": 150,
+       "predicted": 7
+      },
+      "grok": {
+       "precision": 1.0,
+       "recall": 0.933,
+       "f1": 0.966,
+       "support": 150,
+       "predicted": 140
+      },
+      "ideogram": {
+       "precision": 0.094,
+       "recall": 0.133,
+       "f1": 0.11,
+       "support": 150,
+       "predicted": 213
+      },
+      "kling": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "midjourney": {
+       "precision": 0.135,
+       "recall": 0.633,
+       "f1": 0.222,
+       "support": 150,
+       "predicted": 705
+      },
+      "openai": {
+       "precision": 0.269,
+       "recall": 0.12,
+       "f1": 0.166,
+       "support": 150,
+       "predicted": 67
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 1
+      },
+      "qwen": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.293,
+       "recall": 1.0,
+       "f1": 0.453,
+       "support": 150,
+       "predicted": 512
+      },
+      "seedream": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 2
+      },
+      "stable_diffusion": {
+       "precision": 0.397,
+       "recall": 0.18,
+       "f1": 0.248,
+       "support": 150,
+       "predicted": 68
+      }
+     },
+     "confusion": {
+      "gan": {
+       "gan": 80,
+       "stable_diffusion": 9,
+       "real": 61
+      },
+      "firefly": {
+       "midjourney": 35,
+       "real": 14,
+       "flux": 7,
+       "ideogram": 2,
+       "openai": 4,
+       "stable_diffusion": 1
+      },
+      "midjourney": {
+       "midjourney": 95,
+       "flux": 21,
+       "real": 31,
+       "stable_diffusion": 1,
+       "openai": 2
+      },
+      "real": {
+       "real": 150
+      },
+      "ideogram": {
+       "midjourney": 33,
+       "real": 56,
+       "ideogram": 20,
+       "flux": 36,
+       "openai": 4,
+       "stable_diffusion": 1
+      },
+      "stable_diffusion": {
+       "stable_diffusion": 27,
+       "midjourney": 52,
+       "ideogram": 15,
+       "real": 22,
+       "flux": 18,
+       "gan": 6,
+       "openai": 9,
+       "other_diffusion": 1
+      },
+      "qwen": {
+       "openai": 9,
+       "ideogram": 27,
+       "real": 48,
+       "midjourney": 41,
+       "stable_diffusion": 7,
+       "flux": 17,
+       "gan": 1
+      },
+      "other_diffusion": {
+       "midjourney": 75,
+       "ideogram": 19,
+       "stable_diffusion": 5,
+       "real": 18,
+       "flux": 26,
+       "seedream": 1,
+       "openai": 6
+      },
+      "kling": {
+       "midjourney": 139,
+       "stable_diffusion": 4,
+       "real": 3,
+       "flux": 4
+      },
+      "openai": {
+       "midjourney": 65,
+       "ideogram": 30,
+       "flux": 24,
+       "openai": 18,
+       "stable_diffusion": 4,
+       "real": 9
+      },
+      "flux": {
+       "midjourney": 24,
+       "real": 55,
+       "ideogram": 46,
+       "openai": 6,
+       "flux": 17,
+       "seedream": 1,
+       "stable_diffusion": 1
+      },
+      "google": {
+       "midjourney": 51,
+       "real": 31,
+       "ideogram": 34,
+       "flux": 21,
+       "google": 7,
+       "stable_diffusion": 2,
+       "openai": 4
+      },
+      "seedream": {
+       "midjourney": 93,
+       "openai": 5,
+       "real": 11,
+       "stable_diffusion": 6,
+       "flux": 16,
+       "ideogram": 19
+      },
+      "grok": {
+       "flux": 4,
+       "midjourney": 2,
+       "grok": 140,
+       "ideogram": 1,
+       "real": 3
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "open_rest": {
+     "n": 2013,
+     "macro_f1": 0.216,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 0
+      },
+      "flux": {
+       "precision": 0.081,
+       "recall": 0.113,
+       "f1": 0.094,
+       "support": 150,
+       "predicted": 211
+      },
+      "gan": {
+       "precision": 0.92,
+       "recall": 0.533,
+       "f1": 0.675,
+       "support": 150,
+       "predicted": 87
+      },
+      "google": {
+       "precision": 1.0,
+       "recall": 0.047,
+       "f1": 0.089,
+       "support": 150,
+       "predicted": 7
+      },
+      "grok": {
+       "precision": 1.0,
+       "recall": 0.933,
+       "f1": 0.966,
+       "support": 150,
+       "predicted": 140
+      },
+      "ideogram": {
+       "precision": 0.094,
+       "recall": 0.133,
+       "f1": 0.11,
+       "support": 150,
+       "predicted": 213
+      },
+      "kling": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "midjourney": {
+       "precision": 0.135,
+       "recall": 0.633,
+       "f1": 0.222,
+       "support": 150,
+       "predicted": 705
+      },
+      "openai": {
+       "precision": 0.269,
+       "recall": 0.12,
+       "f1": 0.166,
+       "support": 150,
+       "predicted": 67
+      },
+      "other_diffusion": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 1
+      },
+      "qwen": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.293,
+       "recall": 1.0,
+       "f1": 0.453,
+       "support": 150,
+       "predicted": 512
+      },
+      "seedream": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 2
+      },
+      "stable_diffusion": {
+       "precision": 0.397,
+       "recall": 0.18,
+       "f1": 0.248,
+       "support": 150,
+       "predicted": 68
+      }
+     },
+     "confusion": {
+      "gan": {
+       "gan": 80,
+       "stable_diffusion": 9,
+       "real": 61
+      },
+      "firefly": {
+       "midjourney": 35,
+       "real": 14,
+       "flux": 7,
+       "ideogram": 2,
+       "openai": 4,
+       "stable_diffusion": 1
+      },
+      "midjourney": {
+       "midjourney": 95,
+       "flux": 21,
+       "real": 31,
+       "stable_diffusion": 1,
+       "openai": 2
+      },
+      "real": {
+       "real": 150
+      },
+      "ideogram": {
+       "midjourney": 33,
+       "real": 56,
+       "ideogram": 20,
+       "flux": 36,
+       "openai": 4,
+       "stable_diffusion": 1
+      },
+      "stable_diffusion": {
+       "stable_diffusion": 27,
+       "midjourney": 52,
+       "ideogram": 15,
+       "real": 22,
+       "flux": 18,
+       "gan": 6,
+       "openai": 9,
+       "other_diffusion": 1
+      },
+      "qwen": {
+       "openai": 9,
+       "ideogram": 27,
+       "real": 48,
+       "midjourney": 41,
+       "stable_diffusion": 7,
+       "flux": 17,
+       "gan": 1
+      },
+      "other_diffusion": {
+       "midjourney": 75,
+       "ideogram": 19,
+       "stable_diffusion": 5,
+       "real": 18,
+       "flux": 26,
+       "seedream": 1,
+       "openai": 6
+      },
+      "kling": {
+       "midjourney": 139,
+       "stable_diffusion": 4,
+       "real": 3,
+       "flux": 4
+      },
+      "openai": {
+       "midjourney": 65,
+       "ideogram": 30,
+       "flux": 24,
+       "openai": 18,
+       "stable_diffusion": 4,
+       "real": 9
+      },
+      "flux": {
+       "midjourney": 24,
+       "real": 55,
+       "ideogram": 46,
+       "openai": 6,
+       "flux": 17,
+       "seedream": 1,
+       "stable_diffusion": 1
+      },
+      "google": {
+       "midjourney": 51,
+       "real": 31,
+       "ideogram": 34,
+       "flux": 21,
+       "google": 7,
+       "stable_diffusion": 2,
+       "openai": 4
+      },
+      "seedream": {
+       "midjourney": 93,
+       "openai": 5,
+       "real": 11,
+       "stable_diffusion": 6,
+       "flux": 16,
+       "ideogram": 19
+      },
+      "grok": {
+       "flux": 4,
+       "midjourney": 2,
+       "grok": 140,
+       "ideogram": 1,
+       "real": 3
+      }
+     }
+    }
+   },
+   "Liquid D1 Ultra": {
+    "open": {
+     "n": 2006,
+     "macro_f1": 0.188,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 3
+      },
+      "flux": {
+       "precision": 0.07,
+       "recall": 0.147,
+       "f1": 0.095,
+       "support": 150,
+       "predicted": 315
+      },
+      "gan": {
+       "precision": 0.77,
+       "recall": 0.58,
+       "f1": 0.662,
+       "support": 150,
+       "predicted": 113
+      },
+      "google": {
+       "precision": 0.5,
+       "recall": 0.02,
+       "f1": 0.038,
+       "support": 150,
+       "predicted": 6
+      },
+      "grok": {
+       "precision": 1.0,
+       "recall": 0.9,
+       "f1": 0.947,
+       "support": 150,
+       "predicted": 135
+      },
+      "ideogram": {
+       "precision": 0.049,
+       "recall": 0.013,
+       "f1": 0.021,
+       "support": 150,
+       "predicted": 41
+      },
+      "kling": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 149,
+       "predicted": 0
+      },
+      "midjourney": {
+       "precision": 0.145,
+       "recall": 0.527,
+       "f1": 0.228,
+       "support": 150,
+       "predicted": 544
+      },
+      "openai": {
+       "precision": 0.113,
+       "recall": 0.062,
+       "f1": 0.08,
+       "support": 144,
+       "predicted": 80
+      },
+      "other_diffusion": {
+       "precision": 0.312,
+       "recall": 0.033,
+       "f1": 0.06,
+       "support": 150,
+       "predicted": 16
+      },
+      "qwen": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.215,
+       "recall": 1.0,
+       "f1": 0.354,
+       "support": 150,
+       "predicted": 697
+      },
+      "seedream": {
+       "precision": 0.25,
+       "recall": 0.007,
+       "f1": 0.013,
+       "support": 150,
+       "predicted": 4
+      },
+      "stable_diffusion": {
+       "precision": 0.25,
+       "recall": 0.087,
+       "f1": 0.129,
+       "support": 150,
+       "predicted": 52
+      }
+     },
+     "confusion": {
+      "gan": {
+       "gan": 87,
+       "real": 63
+      },
+      "firefly": {
+       "real": 29,
+       "midjourney": 16,
+       "openai": 8,
+       "flux": 8,
+       "stable_diffusion": 1,
+       "other_diffusion": 1
+      },
+      "midjourney": {
+       "midjourney": 79,
+       "real": 40,
+       "flux": 27,
+       "gan": 1,
+       "openai": 3
+      },
+      "real": {
+       "real": 150
+      },
+      "ideogram": {
+       "midjourney": 17,
+       "real": 77,
+       "flux": 47,
+       "gan": 2,
+       "openai": 3,
+       "ideogram": 2,
+       "other_diffusion": 1,
+       "stable_diffusion": 1
+      },
+      "stable_diffusion": {
+       "real": 38,
+       "midjourney": 40,
+       "openai": 12,
+       "stable_diffusion": 13,
+       "flux": 28,
+       "gan": 15,
+       "other_diffusion": 2,
+       "ideogram": 1,
+       "seedream": 1
+      },
+      "qwen": {
+       "flux": 16,
+       "openai": 13,
+       "real": 74,
+       "midjourney": 32,
+       "stable_diffusion": 5,
+       "gan": 5,
+       "seedream": 2,
+       "ideogram": 2,
+       "other_diffusion": 1
+      },
+      "other_diffusion": {
+       "midjourney": 51,
+       "real": 32,
+       "flux": 46,
+       "gan": 2,
+       "openai": 3,
+       "stable_diffusion": 6,
+       "ideogram": 5,
+       "other_diffusion": 5
+      },
+      "kling": {
+       "midjourney": 128,
+       "flux": 6,
+       "stable_diffusion": 4,
+       "real": 9,
+       "other_diffusion": 1,
+       "openai": 1
+      },
+      "openai": {
+       "openai": 9,
+       "real": 19,
+       "stable_diffusion": 6,
+       "midjourney": 69,
+       "flux": 31,
+       "ideogram": 9,
+       "other_diffusion": 1
+      },
+      "flux": {
+       "midjourney": 17,
+       "real": 85,
+       "ideogram": 7,
+       "flux": 22,
+       "gan": 1,
+       "openai": 14,
+       "stable_diffusion": 4
+      },
+      "google": {
+       "midjourney": 34,
+       "real": 47,
+       "firefly": 3,
+       "ideogram": 10,
+       "flux": 39,
+       "google": 3,
+       "openai": 11,
+       "other_diffusion": 1,
+       "stable_diffusion": 2
+      },
+      "seedream": {
+       "stable_diffusion": 10,
+       "midjourney": 61,
+       "flux": 42,
+       "real": 24,
+       "other_diffusion": 3,
+       "seedream": 1,
+       "openai": 2,
+       "google": 3,
+       "ideogram": 4
+      },
+      "grok": {
+       "openai": 1,
+       "real": 10,
+       "grok": 135,
+       "ideogram": 1,
+       "flux": 3
+      }
+     },
+     "unscored": 7,
+     "dropped_unpaired": 0
+    },
+    "open_rest": {
+     "n": 2006,
+     "macro_f1": 0.187,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 3
+      },
+      "flux": {
+       "precision": 0.067,
+       "recall": 0.147,
+       "f1": 0.092,
+       "support": 150,
+       "predicted": 329
+      },
+      "gan": {
+       "precision": 0.746,
+       "recall": 0.587,
+       "f1": 0.657,
+       "support": 150,
+       "predicted": 118
+      },
+      "google": {
+       "precision": 0.5,
+       "recall": 0.02,
+       "f1": 0.038,
+       "support": 150,
+       "predicted": 6
+      },
+      "grok": {
+       "precision": 1.0,
+       "recall": 0.9,
+       "f1": 0.947,
+       "support": 150,
+       "predicted": 135
+      },
+      "ideogram": {
+       "precision": 0.045,
+       "recall": 0.013,
+       "f1": 0.021,
+       "support": 150,
+       "predicted": 44
+      },
+      "kling": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 149,
+       "predicted": 0
+      },
+      "midjourney": {
+       "precision": 0.146,
+       "recall": 0.52,
+       "f1": 0.227,
+       "support": 150,
+       "predicted": 536
+      },
+      "openai": {
+       "precision": 0.115,
+       "recall": 0.062,
+       "f1": 0.081,
+       "support": 144,
+       "predicted": 78
+      },
+      "other_diffusion": {
+       "precision": 0.312,
+       "recall": 0.033,
+       "f1": 0.06,
+       "support": 150,
+       "predicted": 16
+      },
+      "qwen": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.219,
+       "recall": 1.0,
+       "f1": 0.359,
+       "support": 150,
+       "predicted": 686
+      },
+      "seedream": {
+       "precision": 0.25,
+       "recall": 0.007,
+       "f1": 0.013,
+       "support": 150,
+       "predicted": 4
+      },
+      "stable_diffusion": {
+       "precision": 0.255,
+       "recall": 0.087,
+       "f1": 0.129,
+       "support": 150,
+       "predicted": 51
+      }
+     },
+     "confusion": {
+      "gan": {
+       "gan": 88,
+       "real": 62
+      },
+      "firefly": {
+       "real": 28,
+       "midjourney": 17,
+       "openai": 8,
+       "flux": 8,
+       "stable_diffusion": 1,
+       "other_diffusion": 1
+      },
+      "midjourney": {
+       "midjourney": 78,
+       "real": 37,
+       "flux": 30,
+       "gan": 2,
+       "openai": 3
+      },
+      "real": {
+       "real": 150
+      },
+      "ideogram": {
+       "midjourney": 16,
+       "real": 75,
+       "flux": 50,
+       "gan": 2,
+       "openai": 3,
+       "ideogram": 2,
+       "other_diffusion": 1,
+       "stable_diffusion": 1
+      },
+      "stable_diffusion": {
+       "real": 37,
+       "midjourney": 37,
+       "openai": 12,
+       "stable_diffusion": 13,
+       "gan": 17,
+       "flux": 30,
+       "other_diffusion": 2,
+       "ideogram": 1,
+       "seedream": 1
+      },
+      "qwen": {
+       "flux": 17,
+       "openai": 12,
+       "real": 72,
+       "ideogram": 4,
+       "midjourney": 33,
+       "stable_diffusion": 4,
+       "gan": 5,
+       "seedream": 2,
+       "other_diffusion": 1
+      },
+      "other_diffusion": {
+       "midjourney": 50,
+       "real": 32,
+       "flux": 47,
+       "gan": 2,
+       "openai": 3,
+       "stable_diffusion": 6,
+       "ideogram": 5,
+       "other_diffusion": 5
+      },
+      "kling": {
+       "midjourney": 127,
+       "flux": 7,
+       "stable_diffusion": 4,
+       "real": 9,
+       "other_diffusion": 1,
+       "openai": 1
+      },
+      "openai": {
+       "openai": 9,
+       "real": 19,
+       "stable_diffusion": 6,
+       "midjourney": 69,
+       "flux": 31,
+       "ideogram": 9,
+       "other_diffusion": 1
+      },
+      "flux": {
+       "midjourney": 17,
+       "real": 84,
+       "ideogram": 7,
+       "flux": 22,
+       "gan": 2,
+       "openai": 14,
+       "stable_diffusion": 4
+      },
+      "google": {
+       "midjourney": 33,
+       "real": 47,
+       "firefly": 3,
+       "ideogram": 11,
+       "flux": 40,
+       "google": 3,
+       "openai": 10,
+       "other_diffusion": 1,
+       "stable_diffusion": 2
+      },
+      "seedream": {
+       "stable_diffusion": 10,
+       "midjourney": 59,
+       "flux": 44,
+       "real": 24,
+       "other_diffusion": 3,
+       "seedream": 1,
+       "openai": 2,
+       "google": 3,
+       "ideogram": 4
+      },
+      "grok": {
+       "openai": 1,
+       "real": 10,
+       "grok": 135,
+       "ideogram": 1,
+       "flux": 3
+      }
+     }
+    }
+   },
+   "Microsoft Decision 1.1": {
+    "open": {
+     "n": 2013,
+     "macro_f1": 0.169,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 0
+      },
+      "flux": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "gan": {
+       "precision": 0.896,
+       "recall": 0.4,
+       "f1": 0.553,
+       "support": 150,
+       "predicted": 67
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "grok": {
+       "precision": 1.0,
+       "recall": 0.88,
+       "f1": 0.936,
+       "support": 150,
+       "predicted": 132
+      },
+      "ideogram": {
+       "precision": 0.107,
+       "recall": 0.1,
+       "f1": 0.103,
+       "support": 150,
+       "predicted": 140
+      },
+      "kling": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "midjourney": {
+       "precision": 0.138,
+       "recall": 0.707,
+       "f1": 0.231,
+       "support": 150,
+       "predicted": 767
+      },
+      "openai": {
+       "precision": 0.157,
+       "recall": 0.093,
+       "f1": 0.117,
+       "support": 150,
+       "predicted": 89
+      },
+      "other_diffusion": {
+       "precision": 0.103,
+       "recall": 0.02,
+       "f1": 0.034,
+       "support": 150,
+       "predicted": 29
+      },
+      "qwen": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.189,
+       "recall": 0.973,
+       "f1": 0.316,
+       "support": 150,
+       "predicted": 773
+      },
+      "seedream": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "stable_diffusion": {
+       "precision": 0.375,
+       "recall": 0.04,
+       "f1": 0.072,
+       "support": 150,
+       "predicted": 16
+      }
+     },
+     "confusion": {
+      "gan": {
+       "gan": 60,
+       "real": 90
+      },
+      "firefly": {
+       "midjourney": 37,
+       "other_diffusion": 3,
+       "real": 17,
+       "openai": 6
+      },
+      "midjourney": {
+       "midjourney": 106,
+       "openai": 8,
+       "real": 36
+      },
+      "real": {
+       "real": 146,
+       "ideogram": 2,
+       "midjourney": 2
+      },
+      "ideogram": {
+       "real": 96,
+       "midjourney": 36,
+       "ideogram": 15,
+       "openai": 1,
+       "other_diffusion": 2
+      },
+      "stable_diffusion": {
+       "real": 60,
+       "midjourney": 51,
+       "openai": 21,
+       "stable_diffusion": 6,
+       "ideogram": 4,
+       "gan": 4,
+       "other_diffusion": 4
+      },
+      "qwen": {
+       "midjourney": 47,
+       "other_diffusion": 5,
+       "real": 73,
+       "ideogram": 10,
+       "openai": 10,
+       "gan": 3,
+       "stable_diffusion": 2
+      },
+      "other_diffusion": {
+       "midjourney": 91,
+       "ideogram": 11,
+       "real": 33,
+       "openai": 11,
+       "other_diffusion": 3,
+       "stable_diffusion": 1
+      },
+      "kling": {
+       "midjourney": 133,
+       "real": 8,
+       "other_diffusion": 3,
+       "stable_diffusion": 2,
+       "openai": 4
+      },
+      "openai": {
+       "midjourney": 80,
+       "ideogram": 23,
+       "real": 29,
+       "openai": 14,
+       "other_diffusion": 2,
+       "stable_diffusion": 2
+      },
+      "flux": {
+       "midjourney": 25,
+       "real": 91,
+       "other_diffusion": 3,
+       "ideogram": 26,
+       "openai": 5
+      },
+      "google": {
+       "midjourney": 56,
+       "real": 52,
+       "ideogram": 33,
+       "openai": 5,
+       "other_diffusion": 2,
+       "stable_diffusion": 2
+      },
+      "seedream": {
+       "midjourney": 101,
+       "openai": 4,
+       "ideogram": 16,
+       "real": 27,
+       "other_diffusion": 1,
+       "stable_diffusion": 1
+      },
+      "grok": {
+       "real": 15,
+       "grok": 132,
+       "other_diffusion": 1,
+       "midjourney": 2
+      }
+     },
+     "unscored": 0,
+     "dropped_unpaired": 0
+    },
+    "open_rest": {
+     "n": 2013,
+     "macro_f1": 0.169,
+     "out_of_set_picks": 0.0,
+     "per_class": {
+      "firefly": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 63,
+       "predicted": 0
+      },
+      "flux": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "gan": {
+       "precision": 0.896,
+       "recall": 0.4,
+       "f1": 0.553,
+       "support": 150,
+       "predicted": 67
+      },
+      "google": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "grok": {
+       "precision": 1.0,
+       "recall": 0.88,
+       "f1": 0.936,
+       "support": 150,
+       "predicted": 132
+      },
+      "ideogram": {
+       "precision": 0.107,
+       "recall": 0.1,
+       "f1": 0.103,
+       "support": 150,
+       "predicted": 140
+      },
+      "kling": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "midjourney": {
+       "precision": 0.138,
+       "recall": 0.707,
+       "f1": 0.231,
+       "support": 150,
+       "predicted": 767
+      },
+      "openai": {
+       "precision": 0.157,
+       "recall": 0.093,
+       "f1": 0.117,
+       "support": 150,
+       "predicted": 89
+      },
+      "other_diffusion": {
+       "precision": 0.103,
+       "recall": 0.02,
+       "f1": 0.034,
+       "support": 150,
+       "predicted": 29
+      },
+      "qwen": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "real": {
+       "precision": 0.189,
+       "recall": 0.973,
+       "f1": 0.316,
+       "support": 150,
+       "predicted": 773
+      },
+      "seedream": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 150,
+       "predicted": 0
+      },
+      "stable_diffusion": {
+       "precision": 0.375,
+       "recall": 0.04,
+       "f1": 0.072,
+       "support": 150,
+       "predicted": 16
+      }
+     },
+     "confusion": {
+      "gan": {
+       "gan": 60,
+       "real": 90
+      },
+      "firefly": {
+       "midjourney": 37,
+       "other_diffusion": 3,
+       "real": 17,
+       "openai": 6
+      },
+      "midjourney": {
+       "midjourney": 106,
+       "openai": 8,
+       "real": 36
+      },
+      "real": {
+       "real": 146,
+       "ideogram": 2,
+       "midjourney": 2
+      },
+      "ideogram": {
+       "real": 96,
+       "midjourney": 36,
+       "ideogram": 15,
+       "openai": 1,
+       "other_diffusion": 2
+      },
+      "stable_diffusion": {
+       "real": 60,
+       "midjourney": 51,
+       "openai": 21,
+       "stable_diffusion": 6,
+       "ideogram": 4,
+       "gan": 4,
+       "other_diffusion": 4
+      },
+      "qwen": {
+       "midjourney": 47,
+       "other_diffusion": 5,
+       "real": 73,
+       "ideogram": 10,
+       "openai": 10,
+       "gan": 3,
+       "stable_diffusion": 2
+      },
+      "other_diffusion": {
+       "midjourney": 91,
+       "ideogram": 11,
+       "real": 33,
+       "openai": 11,
+       "other_diffusion": 3,
+       "stable_diffusion": 1
+      },
+      "kling": {
+       "midjourney": 133,
+       "real": 8,
+       "other_diffusion": 3,
+       "stable_diffusion": 2,
+       "openai": 4
+      },
+      "openai": {
+       "midjourney": 80,
+       "ideogram": 23,
+       "real": 29,
+       "openai": 14,
+       "other_diffusion": 2,
+       "stable_diffusion": 2
+      },
+      "flux": {
+       "midjourney": 25,
+       "real": 91,
+       "other_diffusion": 3,
+       "ideogram": 26,
+       "openai": 5
+      },
+      "google": {
+       "midjourney": 56,
+       "real": 52,
+       "ideogram": 33,
+       "openai": 5,
+       "other_diffusion": 2,
+       "stable_diffusion": 2
+      },
+      "seedream": {
+       "midjourney": 101,
+       "openai": 4,
+       "ideogram": 16,
+       "real": 27,
+       "other_diffusion": 1,
+       "stable_diffusion": 1
+      },
+      "grok": {
+       "real": 15,
+       "grok": 132,
+       "other_diffusion": 1,
+       "midjourney": 2
+      }
+     }
+    }
+   }
+  }
+ }
+}

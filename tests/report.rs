@@ -44,6 +44,7 @@ fn report_uses_latest_line_per_id() {
         mode: Mode::Binary,
         requested_model: "~typesafe/jev-latest".into(),
         created_at: Utc::now(),
+        options: vec![],
     };
     std::fs::write(
         tmp.path().join("run.json"),

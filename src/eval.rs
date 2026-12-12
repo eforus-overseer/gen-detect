@@ -57,6 +57,10 @@ pub struct RunMeta {
     pub mode: Mode,
     pub requested_model: String,
     pub created_at: DateTime<Utc>,
+    /// Closed answer set (`--options`): the only choice options offered. Empty = every option in
+    /// modes.toml (open set). Recorded so a resumed run can't silently mix the two.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub options: Vec<String>,
 }
 
 pub struct EvalArgs {
@@ -70,6 +74,25 @@ pub struct EvalArgs {
     pub runs_dir: PathBuf,
     /// Skip the Box question (non-Jev decision models reject it).
     pub no_box: bool,
+    /// Offer only these choice options (closed set, e.g. the classes a dataset actually contains).
+    /// Empty = all options in modes.toml.
+    pub options: Vec<String>,
+}
+
+/// Options to drop so that only `keep` is offered, in modes.toml order. Empty `keep` = open set.
+/// Errors on a name that isn't a configured option, or on fewer than 2 kept options.
+pub fn closed_set_exclude(all: &[String], keep: &[String]) -> Result<Vec<String>> {
+    if keep.is_empty() {
+        return Ok(Vec::new());
+    }
+    if let Some(bad) = keep.iter().find(|k| !all.contains(k)) {
+        bail!("--options: `{bad}` is not an option of this mode (have: {})", all.join(", "));
+    }
+    let kept: HashSet<&String> = keep.iter().collect();
+    if kept.len() < 2 {
+        bail!("--options needs at least 2 distinct options");
+    }
+    Ok(all.iter().filter(|o| !kept.contains(o)).cloned().collect())
 }
 
 pub fn read_results(path: &Path) -> Result<Vec<ResultLine>> {
@@ -159,6 +182,7 @@ async fn process_row(
     row: &ManifestRow,
     truth: &str,
     include_box: bool,
+    exclude: &[String],
 ) -> Result<ResultLine, JevError> {
     let bytes = match tokio::fs::read(ds_dir.join(&row.path)).await {
         Ok(b) => b,
@@ -183,7 +207,7 @@ async fn process_row(
         }
         Err(e) => return Ok(line_from_error(row, truth, Status::Error, e.to_string())),
     };
-    match det.detect_opts(&prepared, mode, &[], include_box).await {
+    match det.detect_opts(&prepared, mode, exclude, include_box).await {
         Ok((d, raw)) => Ok(line_from_detection(
             row,
             truth,
@@ -241,11 +265,19 @@ pub async fn run(detector: Arc<Detector>, args: EvalArgs) -> Result<PathBuf> {
             Utc::now().format("%Y%m%dT%H%M%SZ")
         )
     });
+    let exclude = closed_set_exclude(&detector.modes().get(mode).option_names(), &args.options)?;
     let run_dir = args.runs_dir.join(&run_id);
     std::fs::create_dir_all(&run_dir)?;
     let meta_path = run_dir.join("run.json");
     if meta_path.exists() {
         let meta: RunMeta = serde_json::from_slice(&std::fs::read(&meta_path)?)?;
+        if meta.options != args.options {
+            bail!(
+                "run `{run_id}` was made with options [{}]; refusing to resume with [{}]",
+                meta.options.join(","),
+                args.options.join(",")
+            );
+        }
         if meta.dataset != args.dataset || meta.mode != mode {
             bail!(
                 "run `{run_id}` is {} / mode {}; refusing to mix in {} / mode {}",
@@ -262,6 +294,7 @@ pub async fn run(detector: Arc<Detector>, args: EvalArgs) -> Result<PathBuf> {
             mode,
             requested_model: detector.model().to_string(),
             created_at: Utc::now(),
+            options: args.options.clone(),
         };
         std::fs::write(&meta_path, serde_json::to_vec_pretty(&meta)?)?;
     }
@@ -303,7 +336,8 @@ pub async fn run(detector: Arc<Detector>, args: EvalArgs) -> Result<PathBuf> {
         .map(|(row, truth)| {
             let det = detector.clone();
             let dir = ds_dir.clone();
-            async move { process_row(&det, &dir, mode, &row, &truth, include_box).await }
+            let exclude = exclude.clone();
+            async move { process_row(&det, &dir, mode, &row, &truth, include_box, &exclude).await }
         })
         .buffer_unordered(args.concurrency.max(1));
 

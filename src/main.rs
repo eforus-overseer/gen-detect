@@ -87,6 +87,10 @@ enum Cmd {
         /// Skip the Box question (non-Jev decision models reject it)
         #[arg(long)]
         no_box: bool,
+        /// Offer only these choice options, comma-separated (closed set, e.g. the classes the
+        /// dataset contains). Default: every option in modes.toml.
+        #[arg(long, value_delimiter = ',')]
+        options: Vec<String>,
     },
     /// Re-render report.md / report.json for a run (no API calls)
     Report {
@@ -153,6 +157,7 @@ async fn main() -> Result<()> {
             overwrite,
             model,
             no_box,
+            options,
         } => {
             let detector = Arc::new(build_detector(&cli.config_dir, model)?);
             let args = EvalArgs {
@@ -165,6 +170,7 @@ async fn main() -> Result<()> {
                 data_dir: cli.data_dir,
                 runs_dir: cli.runs_dir,
                 no_box,
+                options,
             };
             let run_dir = eval::run(detector, args).await?;
             println!("{}", std::fs::read_to_string(run_dir.join("report.md"))?);

@@ -1,236 +1,431 @@
 {
-  "_note": "Mode 1 (generated vs authentic), positive class = generated. Identical images for Jev and Perplexity; Clef covers all sets but Kaggle is n=599 (existing downloaded images). Source of truth for docs/RESULTS.md tables and the charts in this folder.",
-  "models": [
-    "TypeSafe Jev",
-    "Perplexity Decider",
-    "Cloudflare Clef"
-  ],
-  "datasets": [
-    {
-      "name": "GenImage + CommunityForensics",
-      "short": "GenImage + CF",
-      "n": 1644,
-      "TypeSafe Jev": {
-        "precision": 0.857,
-        "recall": 0.809,
-        "f1": 0.832,
-        "tp": 665,
-        "fp": 111,
-        "fn": 157,
-        "tn": 711
-      },
-      "Perplexity Decider": {
-        "precision": 0.993,
-        "recall": 0.354,
-        "f1": 0.522,
-        "tp": 291,
-        "fp": 2,
-        "fn": 531,
-        "tn": 820
-      },
-      "Cloudflare Clef": {
-        "precision": 0.981,
-        "recall": 0.313,
-        "f1": 0.474,
-        "tp": 257,
-        "fp": 5,
-        "fn": 565,
-        "tn": 817
-      }
-    },
-    {
-      "name": "Kaggle AI-vs-Human (stock photos)",
-      "short": "Kaggle AI-vs-Human",
-      "n": 4000,
-      "TypeSafe Jev": {
-        "precision": 0.758,
-        "recall": 0.973,
-        "f1": 0.852,
-        "tp": 1945,
-        "fp": 622,
-        "fn": 55,
-        "tn": 1378
-      },
-      "Perplexity Decider": {
-        "precision": 0.978,
-        "recall": 0.401,
-        "f1": 0.569,
-        "tp": 802,
-        "fp": 18,
-        "fn": 1198,
-        "tn": 1982
-      },
-      "Cloudflare Clef": {
-        "precision": 0.975,
-        "recall": 0.44,
-        "f1": 0.607,
-        "tp": 997,
-        "fp": 26,
-        "fn": 1267,
-        "tn": 2230,
-        "_note": "n=4520 scored out of 4600 sent, 80 errors from DeepInfra backend (no image_url support); same 4520 images as Jev"
-      }
-    },
-    {
-      "name": "tristanzhang32 AI-vs-real (Kaggle)",
-      "short": "tristanzhang32",
-      "n": 1000,
-      "TypeSafe Jev": {
-        "precision": 0.857,
-        "recall": 0.974,
-        "f1": 0.912,
-        "tp": 487,
-        "fp": 81,
-        "fn": 13,
-        "tn": 419
-      },
-      "Perplexity Decider": {
-        "precision": 0.967,
-        "recall": 0.714,
-        "f1": 0.822,
-        "tp": 357,
-        "fp": 12,
-        "fn": 143,
-        "tn": 488
-      },
-      "Cloudflare Clef": {
-        "precision": 0.957,
-        "recall": 0.802,
-        "f1": 0.873,
-        "tp": 401,
-        "fp": 18,
-        "fn": 99,
-        "tn": 482
-      }
-    },
-    {
-      "name": "AI art vs real art (OmAlve)",
-      "short": "AI art (OmAlve)",
-      "n": 868,
-      "TypeSafe Jev": {
-        "precision": 0.715,
-        "recall": 0.94,
-        "f1": 0.812,
-        "tp": 408,
-        "fp": 163,
-        "fn": 26,
-        "tn": 271
-      },
-      "Perplexity Decider": {
-        "precision": 0.893,
-        "recall": 0.809,
-        "f1": 0.849,
-        "tp": 351,
-        "fp": 42,
-        "fn": 83,
-        "tn": 392
-      },
-      "Cloudflare Clef": {
-        "precision": 0.862,
-        "recall": 0.85,
-        "f1": 0.856,
-        "tp": 368,
-        "fp": 59,
-        "fn": 65,
-        "tn": 375,
-        "_note": "n=867"
-      }
-    },
-    {
-      "name": "Face-swap deepfakes (Hemg)",
-      "short": "Face swaps (Hemg)",
-      "n": 1000,
-      "TypeSafe Jev": {
-        "precision": 0.647,
-        "recall": 0.334,
-        "f1": 0.441,
-        "tp": 167,
-        "fp": 91,
-        "fn": 333,
-        "tn": 409
-      },
-      "Perplexity Decider": {
-        "precision": 1.0,
-        "recall": 0.008,
-        "f1": 0.016,
-        "tp": 4,
-        "fp": 0,
-        "fn": 496,
-        "tn": 500
-      },
-      "Cloudflare Clef": {
-        "precision": 1.0,
-        "recall": 0.002,
-        "f1": 0.004,
-        "tp": 1,
-        "fp": 0,
-        "fn": 499,
-        "tn": 500
-      }
-    },
-    {
-      "name": "CIFAKE, 32x32 px (Kaggle)",
-      "short": "CIFAKE 32x32",
-      "n": 1000,
-      "TypeSafe Jev": {
-        "precision": 0.564,
-        "recall": 0.676,
-        "f1": 0.615,
-        "tp": 338,
-        "fp": 261,
-        "fn": 162,
-        "tn": 239
-      },
-      "Perplexity Decider": {
-        "precision": 0.875,
-        "recall": 0.014,
-        "f1": 0.028,
-        "tp": 7,
-        "fp": 1,
-        "fn": 493,
-        "tn": 499
-      },
-      "Cloudflare Clef": {
-        "precision": 0.556,
-        "recall": 0.01,
-        "f1": 0.02,
-        "tp": 5,
-        "fp": 4,
-        "fn": 495,
-        "tn": 496
-      }
-    },
-    {
-      "name": "Defactify (MS COCO real + 5 generators)",
-      "short": "Defactify",
-      "n": 7522,
-      "TypeSafe Jev": {
-        "precision": 0.926,
-        "recall": 0.858,
-        "f1": 0.891,
-        "tp": 3227,
-        "fp": 257,
-        "fn": 534,
-        "tn": 3504
-      },
-      "Perplexity Decider": {
-        "precision": 0.968,
-        "recall": 0.429,
-        "f1": 0.594,
-        "tp": 1612,
-        "fp": 54,
-        "fn": 2149,
-        "tn": 3707
-      },
-      "Cloudflare Clef": {
-        "precision": 0.996,
-        "recall": 0.442,
-        "f1": 0.612,
-        "tp": 1661,
-        "fp": 7,
-        "fn": 2099,
-        "tn": 3752
-      }
-    }
-  ]
+ "_note": "Mode 1 (generated vs authentic), positive class = generated. Identical images across models (same seed/targets); new models (Gemini, Liquid, Microsoft) recomputed from raw runs/ CSVs by scripts/merge_results.py. Source of truth for docs/RESULTS.md tables and the charts here.",
+ "models": [
+  "TypeSafe Jev",
+  "Perplexity Decider",
+  "Cloudflare Clef",
+  "Gemini Decision 1",
+  "Liquid D1 Ultra",
+  "Microsoft Decision 1.1"
+ ],
+ "datasets": [
+  {
+   "name": "GenImage + CommunityForensics",
+   "short": "GenImage + CF",
+   "n": 1644,
+   "TypeSafe Jev": {
+    "precision": 0.857,
+    "recall": 0.809,
+    "f1": 0.832,
+    "tp": 665,
+    "fp": 111,
+    "fn": 157,
+    "tn": 711
+   },
+   "Perplexity Decider": {
+    "precision": 0.993,
+    "recall": 0.354,
+    "f1": 0.522,
+    "tp": 291,
+    "fp": 2,
+    "fn": 531,
+    "tn": 820
+   },
+   "Cloudflare Clef": {
+    "precision": 0.981,
+    "recall": 0.313,
+    "f1": 0.474,
+    "tp": 257,
+    "fp": 5,
+    "fn": 565,
+    "tn": 817
+   },
+   "Gemini Decision 1": {
+    "precision": 0.972,
+    "recall": 0.859,
+    "f1": 0.912,
+    "tp": 705,
+    "fp": 20,
+    "fn": 116,
+    "tn": 802,
+    "_note": "n=1643 scored of 1644 (1 unscored errors)"
+   },
+   "Liquid D1 Ultra": {
+    "precision": 0.987,
+    "recall": 0.566,
+    "f1": 0.719,
+    "tp": 465,
+    "fp": 6,
+    "fn": 357,
+    "tn": 816
+   },
+   "Microsoft Decision 1.1": {
+    "precision": 0.886,
+    "recall": 0.85,
+    "f1": 0.868,
+    "tp": 699,
+    "fp": 90,
+    "fn": 123,
+    "tn": 732
+   }
+  },
+  {
+   "name": "Kaggle AI-vs-Human (stock photos)",
+   "short": "Kaggle AI-vs-Human",
+   "n": 4000,
+   "TypeSafe Jev": {
+    "precision": 0.758,
+    "recall": 0.973,
+    "f1": 0.852,
+    "tp": 1945,
+    "fp": 622,
+    "fn": 55,
+    "tn": 1378
+   },
+   "Perplexity Decider": {
+    "precision": 0.978,
+    "recall": 0.401,
+    "f1": 0.569,
+    "tp": 802,
+    "fp": 18,
+    "fn": 1198,
+    "tn": 1982
+   },
+   "Cloudflare Clef": {
+    "precision": 0.975,
+    "recall": 0.44,
+    "f1": 0.607,
+    "tp": 997,
+    "fp": 26,
+    "fn": 1267,
+    "tn": 2230,
+    "_note": "n=4520 scored out of 4600 sent, 80 errors from DeepInfra backend (no image_url support); same 4520 images as Jev"
+   },
+   "Gemini Decision 1": {
+    "precision": 0.965,
+    "recall": 0.994,
+    "f1": 0.979,
+    "tp": 1986,
+    "fp": 73,
+    "fn": 12,
+    "tn": 1927,
+    "_note": "n=3998 scored of 4000 (2 unscored errors)"
+   },
+   "Liquid D1 Ultra": {
+    "precision": 0.974,
+    "recall": 0.854,
+    "f1": 0.91,
+    "tp": 1708,
+    "fp": 46,
+    "fn": 292,
+    "tn": 1954
+   },
+   "Microsoft Decision 1.1": {
+    "precision": 0.826,
+    "recall": 0.89,
+    "f1": 0.857,
+    "tp": 1780,
+    "fp": 374,
+    "fn": 220,
+    "tn": 1626
+   }
+  },
+  {
+   "name": "tristanzhang32 AI-vs-real (Kaggle)",
+   "short": "tristanzhang32",
+   "n": 1000,
+   "TypeSafe Jev": {
+    "precision": 0.857,
+    "recall": 0.974,
+    "f1": 0.912,
+    "tp": 487,
+    "fp": 81,
+    "fn": 13,
+    "tn": 419
+   },
+   "Perplexity Decider": {
+    "precision": 0.967,
+    "recall": 0.714,
+    "f1": 0.822,
+    "tp": 357,
+    "fp": 12,
+    "fn": 143,
+    "tn": 488
+   },
+   "Cloudflare Clef": {
+    "precision": 0.957,
+    "recall": 0.802,
+    "f1": 0.873,
+    "tp": 401,
+    "fp": 18,
+    "fn": 99,
+    "tn": 482
+   },
+   "Gemini Decision 1": {
+    "precision": 0.943,
+    "recall": 0.96,
+    "f1": 0.951,
+    "tp": 480,
+    "fp": 29,
+    "fn": 20,
+    "tn": 471
+   },
+   "Liquid D1 Ultra": {
+    "precision": 0.955,
+    "recall": 0.928,
+    "f1": 0.941,
+    "tp": 464,
+    "fp": 22,
+    "fn": 36,
+    "tn": 478
+   },
+   "Microsoft Decision 1.1": {
+    "precision": 0.763,
+    "recall": 0.934,
+    "f1": 0.84,
+    "tp": 467,
+    "fp": 145,
+    "fn": 33,
+    "tn": 355
+   }
+  },
+  {
+   "name": "AI art vs real art (OmAlve)",
+   "short": "AI art (OmAlve)",
+   "n": 868,
+   "TypeSafe Jev": {
+    "precision": 0.715,
+    "recall": 0.94,
+    "f1": 0.812,
+    "tp": 408,
+    "fp": 163,
+    "fn": 26,
+    "tn": 271
+   },
+   "Perplexity Decider": {
+    "precision": 0.893,
+    "recall": 0.809,
+    "f1": 0.849,
+    "tp": 351,
+    "fp": 42,
+    "fn": 83,
+    "tn": 392
+   },
+   "Cloudflare Clef": {
+    "precision": 0.862,
+    "recall": 0.85,
+    "f1": 0.856,
+    "tp": 368,
+    "fp": 59,
+    "fn": 65,
+    "tn": 375,
+    "_note": "n=867"
+   },
+   "Gemini Decision 1": {
+    "precision": 0.815,
+    "recall": 0.915,
+    "f1": 0.862,
+    "tp": 397,
+    "fp": 90,
+    "fn": 37,
+    "tn": 344
+   },
+   "Liquid D1 Ultra": {
+    "precision": 0.821,
+    "recall": 0.88,
+    "f1": 0.849,
+    "tp": 380,
+    "fp": 83,
+    "fn": 52,
+    "tn": 351,
+    "_note": "n=866 scored of 868 (2 unscored errors)"
+   },
+   "Microsoft Decision 1.1": {
+    "precision": 0.713,
+    "recall": 0.899,
+    "f1": 0.795,
+    "tp": 390,
+    "fp": 157,
+    "fn": 44,
+    "tn": 277
+   }
+  },
+  {
+   "name": "Face-swap deepfakes (Hemg)",
+   "short": "Face swaps (Hemg)",
+   "n": 1000,
+   "TypeSafe Jev": {
+    "precision": 0.647,
+    "recall": 0.334,
+    "f1": 0.441,
+    "tp": 167,
+    "fp": 91,
+    "fn": 333,
+    "tn": 409
+   },
+   "Perplexity Decider": {
+    "precision": 1.0,
+    "recall": 0.008,
+    "f1": 0.016,
+    "tp": 4,
+    "fp": 0,
+    "fn": 496,
+    "tn": 500
+   },
+   "Cloudflare Clef": {
+    "precision": 1.0,
+    "recall": 0.002,
+    "f1": 0.004,
+    "tp": 1,
+    "fp": 0,
+    "fn": 499,
+    "tn": 500
+   },
+   "Gemini Decision 1": {
+    "precision": 0.959,
+    "recall": 0.278,
+    "f1": 0.431,
+    "tp": 139,
+    "fp": 6,
+    "fn": 361,
+    "tn": 494
+   },
+   "Liquid D1 Ultra": {
+    "precision": 1.0,
+    "recall": 0.024,
+    "f1": 0.047,
+    "tp": 12,
+    "fp": 0,
+    "fn": 488,
+    "tn": 500
+   },
+   "Microsoft Decision 1.1": {
+    "precision": 0.947,
+    "recall": 0.036,
+    "f1": 0.069,
+    "tp": 18,
+    "fp": 1,
+    "fn": 482,
+    "tn": 499
+   }
+  },
+  {
+   "name": "CIFAKE, 32x32 px (Kaggle)",
+   "short": "CIFAKE 32x32",
+   "n": 1000,
+   "TypeSafe Jev": {
+    "precision": 0.564,
+    "recall": 0.676,
+    "f1": 0.615,
+    "tp": 338,
+    "fp": 261,
+    "fn": 162,
+    "tn": 239
+   },
+   "Perplexity Decider": {
+    "precision": 0.875,
+    "recall": 0.014,
+    "f1": 0.028,
+    "tp": 7,
+    "fp": 1,
+    "fn": 493,
+    "tn": 499
+   },
+   "Cloudflare Clef": {
+    "precision": 0.556,
+    "recall": 0.01,
+    "f1": 0.02,
+    "tp": 5,
+    "fp": 4,
+    "fn": 495,
+    "tn": 496
+   },
+   "Gemini Decision 1": {
+    "precision": 0.595,
+    "recall": 0.358,
+    "f1": 0.447,
+    "tp": 179,
+    "fp": 122,
+    "fn": 321,
+    "tn": 378
+   },
+   "Liquid D1 Ultra": {
+    "precision": 0.857,
+    "recall": 0.012,
+    "f1": 0.024,
+    "tp": 6,
+    "fp": 1,
+    "fn": 494,
+    "tn": 499
+   },
+   "Microsoft Decision 1.1": {
+    "precision": 0.917,
+    "recall": 0.022,
+    "f1": 0.043,
+    "tp": 11,
+    "fp": 1,
+    "fn": 489,
+    "tn": 499
+   }
+  },
+  {
+   "name": "Defactify (MS COCO real + 5 generators)",
+   "short": "Defactify",
+   "n": 7522,
+   "TypeSafe Jev": {
+    "precision": 0.926,
+    "recall": 0.858,
+    "f1": 0.891,
+    "tp": 3227,
+    "fp": 257,
+    "fn": 534,
+    "tn": 3504
+   },
+   "Perplexity Decider": {
+    "precision": 0.968,
+    "recall": 0.429,
+    "f1": 0.594,
+    "tp": 1612,
+    "fp": 54,
+    "fn": 2149,
+    "tn": 3707
+   },
+   "Cloudflare Clef": {
+    "precision": 0.996,
+    "recall": 0.442,
+    "f1": 0.612,
+    "tp": 1661,
+    "fp": 7,
+    "fn": 2099,
+    "tn": 3752
+   },
+   "Gemini Decision 1": {
+    "precision": 0.973,
+    "recall": 0.911,
+    "f1": 0.941,
+    "tp": 3426,
+    "fp": 94,
+    "fn": 335,
+    "tn": 3667
+   },
+   "Liquid D1 Ultra": {
+    "precision": 0.993,
+    "recall": 0.74,
+    "f1": 0.848,
+    "tp": 2783,
+    "fp": 20,
+    "fn": 978,
+    "tn": 3741
+   },
+   "Microsoft Decision 1.1": {
+    "precision": 0.982,
+    "recall": 0.877,
+    "f1": 0.926,
+    "tp": 3299,
+    "fp": 62,
+    "fn": 462,
+    "tn": 3699
+   }
+  }
+ ]
 }

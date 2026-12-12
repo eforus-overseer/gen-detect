@@ -44,6 +44,11 @@ mode2 = [
   { field = "model_name", pattern = "(?i)(dall|gpt.?image)", class = "openai" },
   { field = "model_name", pattern = "(?i)flux", class = "flux" },
   { field = "model_name", pattern = "(?i)(imagen|gemini)", class = "google" },
+  { field = "model_name", pattern = "(?i)firefly", class = "firefly" },
+  { field = "model_name", pattern = "(?i)ideogram", class = "ideogram" },
+  # kvikontent_midjourney_v6 is an open-weights latent-diffusion fine-tune imitating Midjourney's style,
+  # not Midjourney itself, so it must match before the midjourney rule.
+  { field = "model_name", pattern = "(?i)kvikontent", class = "stable_diffusion" },
   { field = "model_name", pattern = "(?i)midjourney", class = "midjourney" },
   { field = "model_name", pattern = "(?i)(stable|sdxl|^sd[-_ ]?\\d|^sd$)", class = "stable_diffusion" },
   { field = "architecture", pattern = "(?i)gan", class = "gan" },
