@@ -64,6 +64,7 @@ fn args(data_dir: PathBuf, runs_dir: PathBuf, mode: Mode) -> EvalArgs {
         data_dir,
         runs_dir,
         no_box: false,
+        options: vec![],
     }
 }
 
@@ -192,4 +193,22 @@ async fn truncated_last_line_is_skipped_on_resume() {
         !lines.iter().any(|l| l.id == "partial"),
         "partial line should be skipped"
     );
+}
+
+#[test]
+fn closed_set_exclude_keeps_only_named_options_in_order() {
+    let all: Vec<String> = ["real", "midjourney", "stable_diffusion", "flux", "openai"]
+        .iter().map(|s| s.to_string()).collect();
+    let keep: Vec<String> = ["openai", "real", "midjourney"].iter().map(|s| s.to_string()).collect();
+    let ex = eval::closed_set_exclude(&all, &keep).unwrap();
+    assert_eq!(ex, vec!["stable_diffusion".to_string(), "flux".to_string()]);
+    // empty keep-list = open set, nothing excluded
+    assert!(eval::closed_set_exclude(&all, &[]).unwrap().is_empty());
+}
+
+#[test]
+fn closed_set_exclude_rejects_unknown_or_too_few_options() {
+    let all: Vec<String> = ["real", "midjourney", "flux"].iter().map(|s| s.to_string()).collect();
+    assert!(eval::closed_set_exclude(&all, &["real".into(), "dalle".into()]).is_err());
+    assert!(eval::closed_set_exclude(&all, &["real".into()]).is_err());
 }

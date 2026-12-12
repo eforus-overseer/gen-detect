@@ -53,6 +53,8 @@ def main() -> None:
     ap.add_argument("--concurrency", type=int, default=8, help="parallel detect calls")
     ap.add_argument("--dl-concurrency", type=int, default=3, help="parallel Kaggle downloads (gentle)")
     ap.add_argument("--batch", type=int, default=300, help="images held on disk at once")
+    ap.add_argument("--keep", action="store_true",
+                    help="keep downloaded images so later models reuse them (no re-download)")
     ap.add_argument("--bin", default="target/release/gen-detect")
     ap.add_argument("--data-dir", default=Path("data/kaggle-ai-human"), type=Path)
     ap.add_argument("--out", default=Path("runs/kaggle-pplx"), type=Path)
@@ -131,7 +133,7 @@ def main() -> None:
             c["dlfail"] += len(batch) - len(got)
         with ThreadPoolExecutor(max_workers=args.concurrency) as pool:
             list(pool.map(work, got))
-        for _, p in got:
+        for _, p in ([] if args.keep else got):
             try:
                 Path(p).unlink()
             except OSError:

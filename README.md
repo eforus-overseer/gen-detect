@@ -1,9 +1,10 @@
 # gen-detect
 
 AI-generated image detection with **decision models**, benchmarked head-to-head. A fast Rust detector and
-web UI that sends the same images to three decision models through OpenRouter's Decisions API: TypeSafe
-**Jev** (plus **Jev Box** for localization), **Perplexity Decider** and **Cloudflare Clef**. Results are scored
-with precision, recall and F1 across seven datasets.
+web UI that sends the same images to decision models through OpenRouter's Decisions API: TypeSafe
+**Jev** (plus **Jev Box** for localization), **Perplexity Decider**, **Cloudflare Clef**, **Google Gemini Decision 1**,
+**Liquid D1 Ultra** and **Microsoft Decision 1.1**. Results are scored with precision, recall and F1 across
+seven datasets. (The web UI dropdown still offers Jev, Perplexity and Clef.)
 
 ## What's a decision model?
 
@@ -58,25 +59,55 @@ Drop an image, pick a model and mode, get an instant verdict with probability ba
 
 ## Benchmark results
 
-Across **7 datasets**, all three models scored on identical images.
+Across **7 datasets**, all six models scored on identical images. Metrics are precision, recall and F1 for the positive class `generated`.
 
 ![Precision, recall and F1 by dataset](docs/charts/prf1-by-dataset-light.png)
 
-![Operating-point scatter — Jev high-recall, Perplexity+Clef high-precision](docs/charts/operating-points-light.png)
+![Operating points by dataset](docs/charts/operating-points-light.png)
 
-Full results: **[docs/RESULTS.md](docs/RESULTS.md)**
+F1 by dataset (best per row in bold; full precision/recall/confusion tables in [docs/RESULTS.md](docs/RESULTS.md)):
 
-| dataset | n | Jev F1 | Perplexity F1 | Clef F1 |
-|---|---|---|---|---|
-| **Defactify** (MS COCO + SD/DALL-E/MJ, cleanest benchmark) | 7,522 | **0.891** | 0.594 | 0.612 |
-| **tristanzhang32** (Kaggle test split) | 1,000 | **0.912** | 0.822 | **0.873** |
-| **Kaggle AI-vs-Human** (stock photos) | 4k–15k | **0.852** | 0.569 | 0.607 |
-| **GenImage + CommunityForensics** | 1,644 | **0.832** | 0.522 | 0.474 |
-| **AI art** (OmAlve) | ~867 | 0.812 | **0.849** | **0.856** |
-| Face swaps (256px) | 1,000 | 0.441 | 0.016 | 0.004 |
-| CIFAKE 32×32 px | 1,000 | 0.615 | 0.028 | 0.020 |
+<!-- BEGIN mode1-f1 -->
+| dataset | n | Jev F1 | Perplexity F1 | Clef F1 | Gemini F1 | Liquid F1 | Microsoft F1 |
+|---|---|---|---|---|---|---|---|
+| GenImage + CommunityForensics | 1,644 | 0.832 | 0.522 | 0.474 | **0.912** | 0.719 | 0.868 |
+| Kaggle AI-vs-Human (stock photos) | 4,000 | 0.852 | 0.569 | 0.607 | **0.979** | 0.910 | 0.857 |
+| tristanzhang32 AI-vs-real (Kaggle) | 1,000 | 0.912 | 0.822 | 0.873 | **0.951** | 0.941 | 0.840 |
+| AI art vs real art (OmAlve) | 868 | 0.812 | 0.849 | 0.856 | **0.862** | 0.849 | 0.795 |
+| Face-swap deepfakes (Hemg) | 1,000 | **0.441** | 0.016 | 0.004 | 0.431 | 0.047 | 0.069 |
+| CIFAKE, 32x32 px (Kaggle) | 1,000 | **0.615** | 0.028 | 0.020 | 0.447 | 0.024 | 0.043 |
+| Defactify (MS COCO real + 5 generators) | 7,522 | 0.891 | 0.594 | 0.612 | **0.941** | 0.848 | 0.926 |
+<!-- END mode1-f1 -->
 
-**Jev** — highest F1 on most sets; best for coverage. **Perplexity / Clef** — near-perfect precision; best when a false alarm is costly. Cost: ~$0.05/1k images. Latency: ~450 ms median.
+**Gemini Decision 1** has the best F1 on 5 of 7 sets with high recall *and* high precision. **Jev** keeps the lead on face swaps and CIFAKE, where every model is weak. **Perplexity, Clef and Liquid** are high-precision / low-recall, best when a false alarm is costly. **Microsoft** sits in the middle. OpenAI's `gpt-6-luna-decisions` is not scored: the account is blocked (HTTP 403) by OpenAI.
+
+**Which generator made it? (Mode 2)** Attribution is much harder than detection: no model goes above 0.43 macro-F1. The production question offers 15 generator families, but each dataset contains only 4 to 10, so we score three ways:
+- **open:** all 15 offered.
+- **open, re-picked:** the same answers, re-picked among the dataset's classes only, with no new API calls.
+- **closed:** a re-run that offers only the dataset's classes. This is oracle knowledge that a real deployment doesn't have.
+
+Closing the menu helps Microsoft most (up to +0.10), hurts Perplexity and Clef on Defactify, and barely changes Jev and Gemini once re-picked. ✱ = the change's 95% CI excludes zero.
+
+On **OpenFake+**, a 2,013-image set covering 14 of the 15 families (built from [OpenFake](https://huggingface.co/datasets/ComplexDataLab/OpenFake) plus Firefly and GAN images), macro-F1 is 0.12 to 0.22, with Gemini best. Grok is the only family every model gets right, and it's because its images carry a visible "Grok" watermark. Details, the research context, per-class P/R/F1 and confusion matrices are in [docs/RESULTS.md](docs/RESULTS.md#mode-2-which-generator-made-it).
+
+<!-- BEGIN mode2-macro -->
+| dataset | condition | Jev | Perplexity | Clef | Gemini | Liquid | Microsoft |
+|---|---|---|---|---|---|---|---|
+| Tiny-GenImage | open (15) | 0.373 | 0.216 | 0.179 | **0.385** | 0.243 | 0.261 |
+|  | open, re-picked | 0.381 | 0.237 | 0.214 | **0.420** | 0.261 | 0.264 |
+|  | closed (5) | 0.390 | 0.251 | 0.224 | **0.394** | 0.282 | 0.361 |
+| | closed − open<br><sub>95% CI</sub> | *+0.017*<br><sub>[-0.004, +0.037]</sub> | *+0.035* ✱<br><sub>[+0.018, +0.055]</sub> | *+0.045* ✱<br><sub>[+0.028, +0.063]</sub> | *+0.009*<br><sub>[-0.020, +0.036]</sub> | *+0.039* ✱<br><sub>[+0.019, +0.059]</sub> | *+0.100* ✱<br><sub>[+0.076, +0.125]</sub> |
+| Community-Forensics | open (15) | 0.199 | 0.153 | 0.123 | **0.263** | 0.203 | 0.238 |
+|  | open, re-picked | 0.205 | 0.153 | 0.123 | **0.263** | 0.202 | 0.238 |
+|  | closed (10) | 0.196 | 0.148 | 0.120 | **0.268** | 0.207 | 0.252 |
+| | closed − open<br><sub>95% CI</sub> | *-0.003*<br><sub>[-0.016, +0.010]</sub> | *-0.005*<br><sub>[-0.021, +0.009]</sub> | *-0.003*<br><sub>[-0.011, +0.005]</sub> | *+0.005*<br><sub>[-0.009, +0.018]</sub> | *+0.004*<br><sub>[-0.009, +0.018]</sub> | *+0.014*<br><sub>[-0.004, +0.032]</sub> |
+| Defactify | open (15) | **0.389** | 0.268 | 0.220 | 0.344 | 0.220 | 0.181 |
+|  | open, re-picked | **0.397** | 0.260 | 0.221 | 0.343 | 0.220 | 0.209 |
+|  | closed (4) | 0.413 | 0.248 | 0.194 | **0.430** | 0.268 | 0.232 |
+| | closed − open<br><sub>95% CI</sub> | *+0.024* ✱<br><sub>[+0.019, +0.027]</sub> | *-0.020* ✱<br><sub>[-0.023, -0.015]</sub> | *-0.026* ✱<br><sub>[-0.030, -0.022]</sub> | *+0.086* ✱<br><sub>[+0.081, +0.092]</sub> | *+0.048* ✱<br><sub>[+0.044, +0.053]</sub> | *+0.051* ✱<br><sub>[+0.047, +0.054]</sub> |
+| OpenFake+ (14 of 15) | open (15) | 0.182 | 0.147 | 0.121 | **0.216** | 0.188 | 0.169 |
+|  | open, re-picked | 0.181 | 0.147 | 0.121 | **0.216** | 0.187 | 0.169 |
+<!-- END mode2-macro -->
 
 ---
 
