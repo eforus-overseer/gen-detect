@@ -48,6 +48,9 @@ pub struct ResultLine {
     pub error: Option<String>,
     pub raw: Option<Value>,
     pub ts: DateTime<Utc>,
+    /// Choice options in the order they were offered (only for `--shuffle-options` runs).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub option_order: Option<Vec<String>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -61,6 +64,9 @@ pub struct RunMeta {
     /// modes.toml (open set). Recorded so a resumed run can't silently mix the two.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub options: Vec<String>,
+    /// `--shuffle-options` seed: each image got its own option order. None = modes.toml order.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shuffle_seed: Option<u64>,
 }
 
 pub struct EvalArgs {
@@ -77,6 +83,23 @@ pub struct EvalArgs {
     /// Offer only these choice options (closed set, e.g. the classes a dataset actually contains).
     /// Empty = all options in modes.toml.
     pub options: Vec<String>,
+    /// Offer the options in a random order per image, derived from this seed and the image id
+    /// (option-order permutation test). None = modes.toml order.
+    pub shuffle_seed: Option<u64>,
+}
+
+/// Deterministic per-image permutation of `names`: the same (seed, id) always gives the same order,
+/// so a shuffled run can resume and be re-created. ChaCha8 seeded from seed ^ FNV-1a(id).
+pub fn shuffled_order(names: &[String], seed: u64, id: &str) -> Vec<String> {
+    use rand::seq::SliceRandom;
+    use rand::SeedableRng;
+    let fnv = id.bytes().fold(0xcbf29ce484222325u64, |h, b| {
+        (h ^ b as u64).wrapping_mul(0x100000001b3)
+    });
+    let mut rng = rand_chacha::ChaCha8Rng::seed_from_u64(seed ^ fnv);
+    let mut v = names.to_vec();
+    v.shuffle(&mut rng);
+    v
 }
 
 /// Options to drop so that only `keep` is offered, in modes.toml order. Empty `keep` = open set.
@@ -144,6 +167,7 @@ fn base_line(row: &ManifestRow, truth: &str, status: Status) -> ResultLine {
         error: None,
         raw: None,
         ts: Utc::now(),
+        option_order: None,
     }
 }
 
@@ -183,6 +207,7 @@ async fn process_row(
     truth: &str,
     include_box: bool,
     exclude: &[String],
+    order: Option<Vec<String>>,
 ) -> Result<ResultLine, JevError> {
     let bytes = match tokio::fs::read(ds_dir.join(&row.path)).await {
         Ok(b) => b,
@@ -207,14 +232,15 @@ async fn process_row(
         }
         Err(e) => return Ok(line_from_error(row, truth, Status::Error, e.to_string())),
     };
-    match det.detect_opts(&prepared, mode, exclude, include_box).await {
-        Ok((d, raw)) => Ok(line_from_detection(
-            row,
-            truth,
-            &d,
-            raw,
-            prepared.passthrough,
-        )),
+    match det
+        .detect_ordered(&prepared, mode, exclude, include_box, order.as_deref())
+        .await
+    {
+        Ok((d, raw)) => {
+            let mut l = line_from_detection(row, truth, &d, raw, prepared.passthrough);
+            l.option_order = order;
+            Ok(l)
+        }
         Err(e @ JevError::Fatal { .. }) => Err(e),
         Err(e @ JevError::Rejected { .. }) => Ok(line_from_error(
             row,
@@ -265,7 +291,10 @@ pub async fn run(detector: Arc<Detector>, args: EvalArgs) -> Result<PathBuf> {
             Utc::now().format("%Y%m%dT%H%M%SZ")
         )
     });
-    let exclude = closed_set_exclude(&detector.modes().get(mode).option_names(), &args.options)?;
+    let all_names = detector.modes().get(mode).option_names();
+    let exclude = closed_set_exclude(&all_names, &args.options)?;
+    let offered: Vec<String> = all_names.into_iter().filter(|o| !exclude.contains(o)).collect();
+    let shuffle_seed = args.shuffle_seed;
     let run_dir = args.runs_dir.join(&run_id);
     std::fs::create_dir_all(&run_dir)?;
     let meta_path = run_dir.join("run.json");
@@ -276,6 +305,13 @@ pub async fn run(detector: Arc<Detector>, args: EvalArgs) -> Result<PathBuf> {
                 "run `{run_id}` was made with options [{}]; refusing to resume with [{}]",
                 meta.options.join(","),
                 args.options.join(",")
+            );
+        }
+        if meta.shuffle_seed != args.shuffle_seed {
+            bail!(
+                "run `{run_id}` was made with shuffle seed {:?}; refusing to resume with {:?}",
+                meta.shuffle_seed,
+                args.shuffle_seed
             );
         }
         if meta.dataset != args.dataset || meta.mode != mode {
@@ -295,6 +331,7 @@ pub async fn run(detector: Arc<Detector>, args: EvalArgs) -> Result<PathBuf> {
             requested_model: detector.model().to_string(),
             created_at: Utc::now(),
             options: args.options.clone(),
+            shuffle_seed: args.shuffle_seed,
         };
         std::fs::write(&meta_path, serde_json::to_vec_pretty(&meta)?)?;
     }
@@ -337,7 +374,10 @@ pub async fn run(detector: Arc<Detector>, args: EvalArgs) -> Result<PathBuf> {
             let det = detector.clone();
             let dir = ds_dir.clone();
             let exclude = exclude.clone();
-            async move { process_row(&det, &dir, mode, &row, &truth, include_box, &exclude).await }
+            let order = shuffle_seed.map(|s| shuffled_order(&offered, s, &row.id));
+            async move {
+                process_row(&det, &dir, mode, &row, &truth, include_box, &exclude, order).await
+            }
         })
         .buffer_unordered(args.concurrency.max(1));
 

@@ -1,6 +1,6 @@
 use gen_detect::boxes::Rect;
 use gen_detect::config::{Mode, ModesFile};
-use gen_detect::detector::{build_questions, build_state, interpret, Detector};
+use gen_detect::detector::{build_questions, build_questions_ordered, build_state, interpret, Detector};
 use gen_detect::image_prep::prepare;
 use gen_detect::jev::{parse_decision, Decision, JevClient, JevError};
 use image::{ImageFormat, Rgb, RgbImage};
@@ -242,4 +242,21 @@ async fn detect_end_to_end_against_mock() {
         b.top
     );
     assert!((b.bottom - 1.0).abs() < 1e-9, "bottom = {}", b.bottom);
+}
+
+#[test]
+fn build_questions_ordered_sends_options_in_the_given_order() {
+    let m = modes();
+    let order: Vec<String> = ["real", "gan", "flux", "openai"].map(String::from).to_vec();
+    // Order lists only kept options; excluded ones stay out even if listed elsewhere.
+    let exclude: Vec<String> = m
+        .get(Mode::Generator)
+        .option_names()
+        .into_iter()
+        .filter(|o| !order.contains(o))
+        .collect();
+    let q = build_questions_ordered(m.get(Mode::Generator), &m.box_instructions, &exclude, false, Some(&order));
+    let keys: Vec<_> = q["verdict"]["criteria"].as_object().unwrap().keys().cloned().collect();
+    assert_eq!(keys, order);
+    assert!(q.get("artifact").is_none());
 }

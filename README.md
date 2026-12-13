@@ -88,7 +88,11 @@ F1 by dataset (best per row in bold; full precision/recall/confusion tables in [
 
 Closing the menu helps Microsoft most (up to +0.10), hurts Perplexity and Clef on Defactify, and barely changes Jev and Gemini once re-picked. ✱ = the change's 95% CI excludes zero.
 
-On **OpenFake+**, a 2,013-image set covering 14 of the 15 families (built from [OpenFake](https://huggingface.co/datasets/ComplexDataLab/OpenFake) plus Firefly and GAN images), macro-F1 is 0.12 to 0.22, with Gemini best. Grok is the only family every model gets right, and it's because its images carry a visible "Grok" watermark. Details, the research context, per-class P/R/F1 and confusion matrices are in [docs/RESULTS.md](docs/RESULTS.md#mode-2-which-generator-made-it).
+On **OpenFake+**, a 2,013-image set covering 14 of the 15 families (built from [OpenFake](https://huggingface.co/datasets/ComplexDataLab/OpenFake) plus Firefly and GAN images), macro-F1 is 0.12 to 0.22, with Gemini best. Grok is the only family every model gets right, and it's because its images carry a visible "Grok" watermark.
+
+**Option order:** asking again with the 15 options shuffled per image changes no ranking. Gemini and Microsoft return the same probabilities in any order. Jev changes 12 to 13% of its picks, against 5 to 6% when the same question is simply asked twice. Its macro-F1 moves by less than 0.02.
+
+Details, the research context, per-class P/R/F1 and confusion matrices are in [docs/RESULTS.md](docs/RESULTS.md#mode-2-which-generator-made-it).
 
 <!-- BEGIN mode2-macro -->
 | dataset | condition | Jev | Perplexity | Clef | Gemini | Liquid | Microsoft |

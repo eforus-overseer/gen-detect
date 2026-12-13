@@ -39,6 +39,19 @@ pub fn build_questions(
     exclude: &[String],
     include_box: bool,
 ) -> Value {
+    build_questions_ordered(m, box_instructions, exclude, include_box, None)
+}
+
+/// `build_questions` with the choice options sent in `order` (option names; any kept option it
+/// leaves out goes last, in modes.toml order). `None` = modes.toml order. Used by the option-order
+/// permutation test: criteria keep insertion order (serde_json `preserve_order`).
+pub fn build_questions_ordered(
+    m: &ModeConfig,
+    box_instructions: &str,
+    exclude: &[String],
+    include_box: bool,
+    order: Option<&[String]>,
+) -> Value {
     // Drop excluded options (e.g. "real" once Mode 1 has ruled the image generated), but never
     // fall below 2 options — a one-option choice would be meaningless, so ignore exclusions then.
     let kept: Vec<&crate::config::ModeOption> = m
@@ -46,11 +59,15 @@ pub fn build_questions(
         .iter()
         .filter(|o| !exclude.contains(&o.name))
         .collect();
-    let options = if kept.len() >= 2 {
+    let mut options = if kept.len() >= 2 {
         kept
     } else {
         m.options.iter().collect()
     };
+    if let Some(order) = order {
+        let pos = |name: &str| order.iter().position(|o| o == name).unwrap_or(usize::MAX);
+        options.sort_by_key(|o| pos(&o.name)); // stable: unlisted options keep modes.toml order
+    }
     let criteria: Map<String, Value> = options
         .iter()
         .map(|o| (o.name.clone(), Value::String(o.description.clone())))
@@ -192,9 +209,22 @@ impl Detector {
         exclude: &[String],
         include_box: bool,
     ) -> Result<(Detection, Value), JevError> {
+        self.detect_ordered(img, mode, exclude, include_box, None).await
+    }
+
+    /// `detect_opts` with the choice options sent in `order` (see `build_questions_ordered`).
+    pub async fn detect_ordered(
+        &self,
+        img: &PreparedImage,
+        mode: Mode,
+        exclude: &[String],
+        include_box: bool,
+        order: Option<&[String]>,
+    ) -> Result<(Detection, Value), JevError> {
         let m = self.modes.get(mode);
         let started = Instant::now();
-        let questions = build_questions(m, &self.modes.box_instructions, exclude, include_box);
+        let questions =
+            build_questions_ordered(m, &self.modes.box_instructions, exclude, include_box, order);
         let result = self
             .client
             .decide(
