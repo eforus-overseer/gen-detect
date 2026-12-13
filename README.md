@@ -222,8 +222,8 @@ python3 scripts/kaggle_compare.py --n 4000                         # Jev vs mode
 
 
 <!-- codex-pixel-art -->
-## Project visual
+<!-- ## Project visual
 
 ![Pixel-art cover for gen-detect](assets/project-cover.png)
 
-<sub>Pixel-art adaptation of [OpenMoji DNA](https://github.com/hfg-gmuend/openmoji/blob/master/color/618x618/1F9EC.png) by OpenMoji contributors, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Source: OpenMoji.</sub>
+<sub>Pixel-art adaptation of [OpenMoji DNA](https://github.com/hfg-gmuend/openmoji/blob/master/color/618x618/1F9EC.png) by OpenMoji contributors, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Source: OpenMoji.</sub>-->–
