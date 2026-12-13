@@ -209,7 +209,8 @@ impl Detector {
         exclude: &[String],
         include_box: bool,
     ) -> Result<(Detection, Value), JevError> {
-        self.detect_ordered(img, mode, exclude, include_box, None).await
+        self.detect_ordered(img, mode, exclude, include_box, None)
+            .await
     }
 
     /// `detect_opts` with the choice options sent in `order` (see `build_questions_ordered`).

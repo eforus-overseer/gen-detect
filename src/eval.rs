@@ -109,7 +109,10 @@ pub fn closed_set_exclude(all: &[String], keep: &[String]) -> Result<Vec<String>
         return Ok(Vec::new());
     }
     if let Some(bad) = keep.iter().find(|k| !all.contains(k)) {
-        bail!("--options: `{bad}` is not an option of this mode (have: {})", all.join(", "));
+        bail!(
+            "--options: `{bad}` is not an option of this mode (have: {})",
+            all.join(", ")
+        );
     }
     let kept: HashSet<&String> = keep.iter().collect();
     if kept.len() < 2 {
@@ -199,17 +202,23 @@ pub fn line_from_error(row: &ManifestRow, truth: &str, status: Status, msg: Stri
     l
 }
 
-async fn process_row(
-    det: &Detector,
-    ds_dir: &Path,
+/// Shared inputs for one eval row. Grouped so `process_row` stays under clippy's
+/// argument limit (`too_many_arguments` is 7).
+struct RowJob<'a> {
+    det: &'a Detector,
+    ds_dir: &'a Path,
     mode: Mode,
+    include_box: bool,
+    exclude: &'a [String],
+}
+
+async fn process_row(
+    job: &RowJob<'_>,
     row: &ManifestRow,
     truth: &str,
-    include_box: bool,
-    exclude: &[String],
     order: Option<Vec<String>>,
 ) -> Result<ResultLine, JevError> {
-    let bytes = match tokio::fs::read(ds_dir.join(&row.path)).await {
+    let bytes = match tokio::fs::read(job.ds_dir.join(&row.path)).await {
         Ok(b) => b,
         Err(e) => {
             return Ok(line_from_error(
@@ -232,8 +241,15 @@ async fn process_row(
         }
         Err(e) => return Ok(line_from_error(row, truth, Status::Error, e.to_string())),
     };
-    match det
-        .detect_ordered(&prepared, mode, exclude, include_box, order.as_deref())
+    match job
+        .det
+        .detect_ordered(
+            &prepared,
+            job.mode,
+            job.exclude,
+            job.include_box,
+            order.as_deref(),
+        )
         .await
     {
         Ok((d, raw)) => {
@@ -293,7 +309,10 @@ pub async fn run(detector: Arc<Detector>, args: EvalArgs) -> Result<PathBuf> {
     });
     let all_names = detector.modes().get(mode).option_names();
     let exclude = closed_set_exclude(&all_names, &args.options)?;
-    let offered: Vec<String> = all_names.into_iter().filter(|o| !exclude.contains(o)).collect();
+    let offered: Vec<String> = all_names
+        .into_iter()
+        .filter(|o| !exclude.contains(o))
+        .collect();
     let shuffle_seed = args.shuffle_seed;
     let run_dir = args.runs_dir.join(&run_id);
     std::fs::create_dir_all(&run_dir)?;
@@ -376,7 +395,14 @@ pub async fn run(detector: Arc<Detector>, args: EvalArgs) -> Result<PathBuf> {
             let exclude = exclude.clone();
             let order = shuffle_seed.map(|s| shuffled_order(&offered, s, &row.id));
             async move {
-                process_row(&det, &dir, mode, &row, &truth, include_box, &exclude, order).await
+                let job = RowJob {
+                    det: &det,
+                    ds_dir: &dir,
+                    mode,
+                    include_box,
+                    exclude: &exclude,
+                };
+                process_row(&job, &row, &truth, order).await
             }
         })
         .buffer_unordered(args.concurrency.max(1));
