@@ -31,6 +31,7 @@ fn line(
         model: Some("typesafe/jev-1.14-20261001".into()),
         error: None,
         raw: None,
+        option_order: None,
         ts: Utc::now(),
     }
 }
@@ -45,6 +46,7 @@ fn report_uses_latest_line_per_id() {
         requested_model: "~typesafe/jev-latest".into(),
         created_at: Utc::now(),
         options: vec![],
+        shuffle_seed: None,
     };
     std::fs::write(
         tmp.path().join("run.json"),

@@ -33,7 +33,9 @@ OpenAI `openai/gpt-6-luna-decisions` was requested but **not scored**: the API r
    0.43 on datasets with 4 to 10 generator families. On a 2,013-image set covering 14 of the 15
    families (OpenFake+), it falls to 0.12 to 0.22 (Gemini best), and to 0.16 at most once Grok's
    visible watermark is set aside. Offering only the generators a dataset contains changes the score
-   by −0.03 to +0.10 depending on the model. See [Mode 2](#mode-2-which-generator-made-it).
+   by −0.03 to +0.10 depending on the model. Reordering the options changes no ranking. Gemini and
+   Microsoft ignore order entirely, and Jev is the most order-sensitive: it changes 12 to 13% of its
+   picks, against 5 to 6% on a plain repeat. See [Mode 2](#mode-2-which-generator-made-it).
 5. **Data quality matters as much as the model.** One popular HF dataset turned out to be mislabeled
    and one Kaggle dataset was a byte-for-byte copy of an HF one; both were caught by inspection before
    they could distort the conclusions.
@@ -185,8 +187,8 @@ decision models. The closest evidence:
 detector doesn't know which generators it will meet. So **closed** measures attribution ability among
 the right candidates, and **open** measures the realistic 15-way question. We report both and don't
 replace one with the other. Option order is fixed (the `modes.toml` order) for every model and condition.
-Given the order effects above, a permutation test (each question in several orders) is the natural next
-check, and isn't done here.
+Given the order effects above, we also ran a permutation test: see
+[Does option order matter?](#does-option-order-matter).
 
 **Ground-truth fix (Dec 2026).** Labels are frozen into each dataset's manifest at fetch time.
 Community-Forensics had been fetched before Mode 2 grew to 15 families, so 130 of its 634 generator labels
@@ -323,7 +325,7 @@ OpenFake's generator labels are assigned by its pipeline, not checked by hand, a
 **What it shows.**
 
 1. **With every family in play, attribution mostly collapses.** Macro-F1 is 0.12 to 0.22, about half
-   of the best scores on the 4- to 8-class datasets. The same ranking holds: Gemini first, Clef last.
+   of the best scores on the 4- to 10-class datasets. The same ranking holds: Gemini first, Clef last.
 2. **`grok` is solved by a watermark, not by attribution.** All 150 Grok 2 images carry a visible
    "Grok" logo in the bottom-right corner, and every model scores F1 0.84 to 0.97 on them. Without
    `grok`, macro-F1 drops to 0.07 to 0.16. Treat the Grok number as a watermark-reading test.
@@ -338,6 +340,83 @@ OpenFake's generator labels are assigned by its pipeline, not checked by hand, a
    it, so re-picking changes nothing (≤ 0.001) and there is no closed run.
 
 Per-class P/R/F1 for every model is in the *OpenFake+ (14 of 15)* table below.
+
+### Does option order matter?
+
+Every run above offers the 15 options in one fixed order (`modes.toml`). Song et al. (above) found that
+Jev keeps its aggregate score under reordering but changes *which* questions it gets right. So we asked
+the open 15-way question again on Tiny-GenImage (1,301 images) and OpenFake+ (2,013) in two ways:
+
+- **retest:** the same fixed order, asked a second time. Any change is the model's own run-to-run noise.
+- **shuffled ×3:** a different random order for every image (`eval --shuffle-options <seed>`, seeds 1 to
+  3). The order is derived from the seed and the image id, and saved in each result row.
+
+Disagreement beyond the retest level is the effect of order. *Correct answers lost* is Song et al.'s
+metric: of the images the fixed order got right, the share a re-ask gets wrong. The CI is a paired
+bootstrap over images, and ✱ marks a CI that excludes zero.
+
+<!-- BEGIN perm-summary -->
+| dataset | model | n | fixed | retest | shuffled ×3 | shuffled − fixed<br><sub>95% CI</sub> | pick changed vs fixed<br><sub>retest / shuffled</sub> | correct answers lost<br><sub>retest / shuffled</sub> |
+|---|---|---|---|---|---|---|---|---|
+| Tiny-GenImage | Jev | 1,301 | 0.373 | 0.380 | 0.358 / 0.351 / 0.356 | *-0.018* ✱<br><sub>[-0.032, -0.002]</sub> | 6% / 12% | 2% / 7% |
+| Tiny-GenImage | Perplexity | 1,301 | 0.216 | 0.216 | 0.213 / 0.196 / 0.203 | *-0.012*<br><sub>[-0.025, +0.002]</sub> | 0% / 5% | 0% / 3% |
+| Tiny-GenImage | Clef | 1,301 | 0.179 | 0.181 | 0.181 / 0.179 / 0.182 | *+0.002*<br><sub>[-0.007, +0.010]</sub> | 2% / 2% | 0% / 0% |
+| Tiny-GenImage | Gemini | 1,300 | 0.385 | 0.385 | 0.385 / 0.385 / 0.385 | *+0.000*<br><sub>[-0.000, +0.000]</sub> | 0% / 0% | 0% / 0% |
+| Tiny-GenImage | Liquid | 1,301 | 0.243 | 0.244 | 0.253 / 0.254 / 0.246 | *+0.008*<br><sub>[-0.005, +0.022]</sub> | 7% / 11% | 2% / 3% |
+| Tiny-GenImage | Microsoft | 1,301 | 0.261 | 0.261 | 0.261 / 0.261 / 0.261 | *+0.000*<br><sub>[-0.000, +0.000]</sub> | 0% / 0% | 0% / 0% |
+| OpenFake+ | Jev | 2,013 | 0.182 | 0.184 | 0.180 / 0.173 / 0.171 | *-0.007* ✱<br><sub>[-0.014, -0.001]</sub> | 5% / 13% | 3% / 10% |
+| OpenFake+ | Perplexity | 2,013 | 0.147 | 0.147 | 0.150 / 0.159 / 0.145 | *+0.004*<br><sub>[-0.003, +0.011]</sub> | 0% / 9% | 0% / 5% |
+| OpenFake+ | Clef | 2,011 | 0.121 | 0.119 | 0.123 / 0.121 / 0.122 | *+0.001*<br><sub>[-0.002, +0.004]</sub> | 5% / 5% | 4% / 3% |
+| OpenFake+ | Gemini | 2,013 | 0.216 | 0.216 | 0.216 / 0.216 / 0.216 | *+0.000*<br><sub>[-0.000, +0.000]</sub> | 0% / 0% | 0% / 0% |
+| OpenFake+ | Liquid | 2,006 | 0.188 | 0.188 | 0.184 / 0.187 / 0.189 | *-0.001*<br><sub>[-0.007, +0.005]</sub> | 0% / 14% | 0% / 6% |
+| OpenFake+ | Microsoft | 2,013 | 0.169 | 0.169 | 0.169 / 0.169 / 0.169 | *+0.000*<br><sub>[-0.000, +0.000]</sub> | 0% / 0% | 0% / 0% |
+<!-- END perm-summary -->
+
+With a random order per image, a model that ignores position picks each of the 15 slots equally often
+(6.7% per slot, 33% per third). The χ² test checks the pick-position histogram against that uniform
+expectation:
+
+<!-- BEGIN perm-position -->
+| dataset | model | slot 1 | slots 1–5 | slots 11–15 | χ² p |
+|---|---|---|---|---|---|
+| Tiny-GenImage | Jev | 8% | 36% | 33% | 0.008 |
+| Tiny-GenImage | Perplexity | 7% | 34% | 32% | 0.666 |
+| Tiny-GenImage | Clef | 6% | 34% | 34% | 0.211 |
+| Tiny-GenImage | Gemini | 6% | 35% | 34% | 0.250 |
+| Tiny-GenImage | Liquid | 7% | 35% | 32% | 0.036 |
+| Tiny-GenImage | Microsoft | 6% | 34% | 33% | 0.478 |
+| OpenFake+ | Jev | 7% | 34% | 34% | <0.001 |
+| OpenFake+ | Perplexity | 7% | 34% | 32% | 0.051 |
+| OpenFake+ | Clef | 6% | 33% | 34% | 0.599 |
+| OpenFake+ | Gemini | 6% | 33% | 34% | 0.498 |
+| OpenFake+ | Liquid | 6% | 33% | 33% | 0.010 |
+| OpenFake+ | Microsoft | 6% | 34% | 33% | 0.089 |
+<!-- END perm-position -->
+
+1. **Gemini and Microsoft ignore option order completely.** Every shuffled run returns the same
+   probabilities as the fixed run, to the last digit, for every image. The retest does too, so both are
+   deterministic. The repeats were billed in full and took normal time, so this isn't a response
+   cache. These two models seem to score each option on its own, or to canonicalize the menu before
+   scoring. We can't tell which from outside.
+2. **Clef is order-blind within its noise.** It changes 2 to 5% of picks under reordering, and the
+   same 2 to 5% on a plain repeat.
+3. **Jev is order-sensitive, as Song et al. reported, but less.** Reordering changes 12 to 13% of its
+   picks, against 5 to 6% on a repeat. It loses 7 to 10% of its correct answers, against 2 to 3% on a
+   repeat. Song et al. measured 25 to 26% against 8 to 9%. Its macro-F1 is slightly lower with shuffled
+   orders (−0.018 on Tiny-GenImage, −0.007 on OpenFake+, both ✱). So the fixed order we used is, if
+   anything, a little kind to Jev. Jev is also the only model whose pick position isn't uniform after
+   correcting for 12 tests (Bonferroni, p < 0.004), and only on OpenFake+ (p < 0.001; Tiny-GenImage
+   p = 0.008). There's no simple first-slot or last-slot preference, though: slot shares range from
+   5.7% to 7.8%, against 6.7% expected.
+4. **Perplexity and Liquid move their picks but not their score.** Reordering changes 5 to 9%
+   (Perplexity) and 11 to 14% (Liquid) of picks, far above their repeat noise (0% and 0 to 7%), yet
+   macro-F1 stays within noise. Wrong answers get swapped for other wrong answers. Liquid's position
+   p-values (0.04, 0.01) don't survive the correction, and show no first-slot preference.
+5. **No ranking changes.** Every model keeps its place on both datasets under every order. The
+   largest average macro-F1 change is 0.018, and the largest for a single order is 0.020. So the
+   fixed-order Mode 2 results above hold. Single-image attributions are less stable: reordering changes
+   the answer for 5 to 14% of images with Jev, Perplexity and Liquid. Averaging over several orders
+   would steady them, at the cost of extra calls.
 
 ### Per-class results
 
@@ -1174,6 +1253,11 @@ uv run -q --with huggingface_hub --with pyarrow --with pillow python scripts/ope
 python3 scripts/build_all15.py
 scripts/run_all15.sh google/gemini-decision-1 gemini              # per model; --box for Jev
 python3 scripts/merge_m2.py
+
+# option-order permutation test (open 15-way question; 3 shuffled orders + a same-order retest)
+scripts/run_perm.sh google/gemini-decision-1 gemini                # per model; --box for Jev
+scripts/run_retest.sh google/gemini-decision-1 gemini              # per model; --box for Jev
+python3 scripts/merge_perm.py
 ```
 
 Cost per 1,000 images (Mode 1): Gemini about $0.12, Jev about $0.05, Liquid about $0.03, Microsoft about

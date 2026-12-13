@@ -91,6 +91,10 @@ enum Cmd {
         /// dataset contains). Default: every option in modes.toml.
         #[arg(long, value_delimiter = ',')]
         options: Vec<String>,
+        /// Offer the options in a random order per image, from this seed and the image id
+        /// (option-order permutation test). Default: modes.toml order.
+        #[arg(long)]
+        shuffle_options: Option<u64>,
     },
     /// Re-render report.md / report.json for a run (no API calls)
     Report {
@@ -158,6 +162,7 @@ async fn main() -> Result<()> {
             model,
             no_box,
             options,
+            shuffle_options,
         } => {
             let detector = Arc::new(build_detector(&cli.config_dir, model)?);
             let args = EvalArgs {
@@ -171,6 +176,7 @@ async fn main() -> Result<()> {
                 runs_dir: cli.runs_dir,
                 no_box,
                 options,
+                shuffle_seed: shuffle_options,
             };
             let run_dir = eval::run(detector, args).await?;
             println!("{}", std::fs::read_to_string(run_dir.join("report.md"))?);
