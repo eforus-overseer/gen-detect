@@ -5,6 +5,11 @@
                        datasets on the y-axis, the two models as paired horizontal bars.
 2. operating-points  — precision (y) vs recall (x), one point per model per dataset, a hairline
                        joining the two models on the same dataset, faint iso-F1 guides.
+3. order-sensitivity — Mode 2 permutation test (docs/charts/results-perm.json): per model, the share
+                       of picks that change on a same-order repeat (ring, the noise floor) vs under a
+                       shuffled option order (dot). The gap is the effect of option order.
+4. order-macro-f1    — Mode 2 macro-F1 per model: fixed order (ring) vs three shuffled orders (dots),
+                       with the mean shuffled - fixed change and ✱ when its 95% CI excludes zero.
 
 Palette and marks follow the dataviz skill's reference instance (validated: categorical slot 1 blue
 for Jev, slot 2 orange for Perplexity; both modes pass every check, all-pairs). No number on every
@@ -25,6 +30,7 @@ from matplotlib.patches import FancyBboxPatch  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs/charts/results.json"
+PERM = ROOT / "docs/charts/results-perm.json"
 OUT = ROOT / "docs/charts"
 
 THEMES = {
@@ -35,8 +41,11 @@ THEMES = {
     "dark": {"surface": "#1a1a19", "ink": "#f0efec", "ink2": "#c3c2b7", "muted": "#898781",
              "grid": "#2c2c2a", "axis": "#383835",
              "series": {"TypeSafe Jev": "#3987e5", "Perplexity Decider": "#d95926", "Cloudflare Clef": "#199e70",
-                          "Gemini Decision 1": "#9275e6", "Liquid D1 Ultra": "#d9b53a", "Microsoft Decision 1.1": "#e5608a"}},
+                          "Gemini Decision 1": "#9275e6", "Liquid D1 Ultra": "#bb9620", "Microsoft Decision 1.1": "#e5608a"}},
 }
+# results-perm.json keys models by short name
+FULL = {"Jev": "TypeSafe Jev", "Perplexity": "Perplexity Decider", "Clef": "Cloudflare Clef",
+        "Gemini": "Gemini Decision 1", "Liquid": "Liquid D1 Ultra", "Microsoft": "Microsoft Decision 1.1"}
 FONT = ["system-ui", "-apple-system", "Helvetica Neue", "Segoe UI", "Arial", "sans-serif"]
 
 
@@ -136,13 +145,119 @@ def operating_points(d, mode):
     plt.close(fig)
 
 
+def _changed(r, run):
+    return 1 - r["agreement_with_fixed"][run]
+
+
+def _shuffled_changed(r):
+    ag = r["agreement_with_fixed"]
+    return 1 - sum(ag[k] for k in ag if k.startswith("s")) / sum(k.startswith("s") for k in ag)
+
+
+def order_sensitivity(perm, mode):
+    """Dumbbell per model: % picks changed on a same-order repeat (ring) vs a shuffled order (dot)."""
+    t = THEMES[mode]
+    sets = list(perm)
+    models = list(perm[sets[0]])
+    # one row order for both panels: most order-sensitive first (mean over datasets)
+    models.sort(key=lambda m: -sum(_shuffled_changed(perm[s][m]) for s in sets))
+    fig, axes = plt.subplots(1, len(sets), figsize=(11, 4.6), sharey=True, facecolor=t["surface"])
+    for ax, sname in zip(axes, sets):
+        style(ax, t)
+        for i, m in enumerate(models[::-1]):
+            r = perm[sname][m]
+            a, b = 100 * _changed(r, "retest"), 100 * _shuffled_changed(r)
+            color = t["series"][FULL[m]]
+            ax.plot([a, b], [i, i], color=t["axis"], linewidth=2, solid_capstyle="round", zorder=1)
+            ax.scatter([a], [i], s=90, facecolors=t["surface"], edgecolors=t["ink2"], linewidths=1.8, zorder=2)
+            ax.scatter([b], [i], s=80, color=color, edgecolors=t["surface"], linewidths=1.6, zorder=3)
+            ax.text(max(a, b) + 0.7, i, f"{b:.0f}%", va="center", ha="left", fontsize=9, color=t["ink2"])
+        ax.set_xlim(-0.8, 17)
+        ax.set_xticks([0, 5, 10, 15])
+        ax.set_xticklabels(["0%", "5%", "10%", "15%"])
+        ax.set_ylim(-0.6, len(models) - 0.4)
+        n = max(perm[sname][m]["n"] for m in models)
+        ax.set_title(f"{sname}  (n={n:,})", loc="left", color=t["ink"], fontsize=10.5, fontweight="bold", pad=8)
+    axes[0].set_yticks(range(len(models)))
+    axes[0].set_yticklabels(models[::-1], color=t["ink2"], fontsize=10)
+    handles = [plt.Line2D([0], [0], marker="o", linestyle="", markersize=8, markerfacecolor=t["surface"],
+                          markeredgecolor=t["ink2"], markeredgewidth=1.6),
+               plt.Line2D([0], [0], marker="o", linestyle="", markersize=8, color=t["muted"],
+                          markeredgecolor=t["surface"])]
+    fig.legend(handles, ["same order, asked twice (noise floor)", "options shuffled per image (mean of 3 orders)"],
+               loc="upper left", bbox_to_anchor=(0.01, 0.955), ncol=2, frameon=False, fontsize=9.5,
+               labelcolor=t["ink"], handletextpad=0.3)
+    fig.suptitle("Mode 2: share of answers that change when the 15-way question is asked again",
+                 x=0.01, y=0.995, ha="left", color=t["ink"], fontsize=11.5, fontweight="bold")
+    fig.text(0.99, 0.015, "Gap between ring and dot = effect of option order. Exact values: docs/RESULTS.md",
+             ha="right", color=t["muted"], fontsize=8.5)
+    fig.tight_layout(rect=(0, 0.03, 1, 0.90))
+    fig.savefig(OUT / f"order-sensitivity-{mode}.png", dpi=160, facecolor=t["surface"])
+    plt.close(fig)
+
+
+def order_macro_f1(perm, mode):
+    """Dot plot per dataset: macro-F1 with the fixed order (ring) and three shuffled orders (dots)."""
+    t = THEMES[mode]
+    sets = list(perm)
+    fig, axes = plt.subplots(1, len(sets), figsize=(11, 4.6), facecolor=t["surface"])
+    for ax, sname in zip(axes, sets):
+        style(ax, t)
+        res = perm[sname]
+        models = sorted(res, key=lambda m: res[m]["macro_f1"]["fixed"])  # best at the top
+        lo = min(v for m in models for k, v in res[m]["macro_f1"].items() if k != "retest")
+        hi = max(v for m in models for k, v in res[m]["macro_f1"].items() if k != "retest")
+        pad = (hi - lo) * 0.08
+        for i, m in enumerate(models):
+            r, color = res[m], t["series"][FULL[m]]
+            f = r["macro_f1"]
+            shuf = [f[k] for k in f if k.startswith("s")]
+            ax.plot([min(shuf + [f["fixed"]]), max(shuf + [f["fixed"]])], [i, i], color=t["axis"],
+                    linewidth=2, solid_capstyle="round", zorder=1)
+            ax.scatter(shuf, [i] * len(shuf), s=34, color=color, edgecolors=t["surface"], linewidths=1.0,
+                       zorder=3)
+            ax.scatter([f["fixed"]], [i], s=120, facecolors="none", edgecolors=color, linewidths=2.0, zorder=2)
+            d = r["shuffled_minus_fixed"]
+            star = " *" if d["ci95"][0] > 0 or d["ci95"][1] < 0 else ""
+            ax.annotate(f"{d['delta']:+.3f}{star}", (1.03, i), xycoords=("axes fraction", "data"),
+                        va="center", ha="left", fontsize=9, color=t["ink"] if star else t["muted"],
+                        annotation_clip=False)
+        ax.set_yticks(range(len(models)))
+        ax.set_yticklabels(models, color=t["ink2"], fontsize=10)
+        ax.set_xlim(lo - pad, hi + pad)
+        ax.set_ylim(-0.6, len(models) - 0.4)
+        ax.set_title(f"{sname}  (n={max(res[m]['n'] for m in models):,})", loc="left", color=t["ink"],
+                     fontsize=10.5, fontweight="bold", pad=8)
+        ax.annotate("shuffled − fixed", (1.03, len(models) - 0.45), xycoords=("axes fraction", "data"),
+                    ha="left", va="bottom", fontsize=8.5, color=t["muted"], annotation_clip=False)
+    handles = [plt.Line2D([0], [0], marker="o", linestyle="", markersize=10, markerfacecolor="none",
+                          markeredgecolor=t["ink2"], markeredgewidth=1.8),
+               plt.Line2D([0], [0], marker="o", linestyle="", markersize=6, color=t["ink2"],
+                          markeredgecolor=t["surface"])]
+    fig.legend(handles, ["fixed order (modes.toml), as published", "three random orders per image"],
+               loc="upper left", bbox_to_anchor=(0.01, 0.955), ncol=2, frameon=False, fontsize=9.5,
+               labelcolor=t["ink"], handletextpad=0.3)
+    fig.suptitle("Mode 2 macro-F1 under shuffled option orders: no model changes rank",
+                 x=0.01, y=0.995, ha="left", color=t["ink"], fontsize=11.5, fontweight="bold")
+    fig.text(0.99, 0.015, "* = paired bootstrap 95% CI excludes zero. Each panel has its own x-scale.",
+             ha="right", color=t["muted"], fontsize=8.5)
+    fig.tight_layout(rect=(0, 0.03, 1, 0.90))
+    fig.subplots_adjust(wspace=0.55, right=0.90)
+    fig.savefig(OUT / f"order-macro-f1-{mode}.png", dpi=160, facecolor=t["surface"])
+    plt.close(fig)
+
+
 def main():
     plt.rcParams["font.family"] = "sans-serif"
     plt.rcParams["font.sans-serif"] = FONT
     d = json.loads(DATA.read_text())
+    perm = json.loads(PERM.read_text()) if PERM.exists() else None
     for mode in THEMES:
         prf1_by_dataset(d, mode)
         operating_points(d, mode)
+        if perm:
+            order_sensitivity(perm, mode)
+            order_macro_f1(perm, mode)
     print("wrote", sorted(p.name for p in OUT.glob("*.png")))
 
 

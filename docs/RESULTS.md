@@ -372,6 +372,10 @@ bootstrap over images, and ✱ marks a CI that excludes zero.
 | OpenFake+ | Microsoft | 2,013 | 0.169 | 0.169 | 0.169 / 0.169 / 0.169 | *+0.000*<br><sub>[-0.000, +0.000]</sub> | 0% / 0% | 0% / 0% |
 <!-- END perm-summary -->
 
+![Share of Mode 2 answers that change on a repeat vs under a shuffled option order](charts/order-sensitivity-light.png)
+
+![Mode 2 macro-F1 with the fixed order vs three shuffled orders](charts/order-macro-f1-light.png)
+
 With a random order per image, a model that ignores position picks each of the 15 slots equally often
 (6.7% per slot, 33% per third). The χ² test checks the pick-position histogram against that uniform
 expectation:
