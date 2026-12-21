@@ -7,6 +7,7 @@ use gen_detect::eval::{self, EvalArgs};
 use gen_detect::fetch::{self, FetchParams};
 use gen_detect::image_prep;
 use gen_detect::jev::JevClient;
+use gen_detect::provenance::{self, ProvenanceRules};
 use gen_detect::report;
 use gen_detect::server;
 use std::path::{Path, PathBuf};
@@ -16,7 +17,7 @@ use std::sync::Arc;
 #[command(
     name = "gen-detect",
     version,
-    about = "AI-generated image detection with decision models (Jev, Perplexity Decider, Cloudflare Clef)"
+    about = "AI-generated image detection with decision models (Jev, Perplexity Decider, Cloudflare Clef, Gemini Decision 1 and 2, Liquid D1 Ultra, Microsoft Decision 1.1)"
 )]
 struct Cli {
     /// Directory holding modes.toml and datasets.toml
@@ -101,6 +102,14 @@ enum Cmd {
         #[arg(long)]
         run_id: String,
     },
+    /// Offline: how often file metadata names the generator on a fetched dataset, and whether it
+    /// agrees with the dataset's labels (the UI's "Check file metadata first" step). No API calls.
+    InspectMeta {
+        #[arg(long)]
+        dataset: String,
+        #[arg(long)]
+        limit: Option<usize>,
+    },
     /// Local web UI on 127.0.0.1 (opens your browser automatically)
     Serve {
         #[arg(long, default_value_t = 8080)]
@@ -108,8 +117,11 @@ enum Cmd {
         /// Don't auto-open the browser on startup
         #[arg(long)]
         no_open: bool,
-        /// Comma-separated extra models for the dropdown (e.g. "perplexity/pplx-decider-v1.2,cloudflare/clef")
-        #[arg(long, default_value = "perplexity/pplx-decider-v1.2,cloudflare/clef")]
+        /// Comma-separated extra models for the dropdown (default: every non-Jev model we support)
+        #[arg(
+            long,
+            default_value = "perplexity/pplx-decider-v1.2,cloudflare/clef,google/gemini-decision-2,google/gemini-decision-1,liquid/d1-ultra,microsoft/microsoft-decision-1.1"
+        )]
         compare_model: String,
     },
 }
@@ -187,6 +199,11 @@ async fn main() -> Result<()> {
             report::write(&run_dir, &modes)?;
             println!("{}", std::fs::read_to_string(run_dir.join("report.md"))?);
         }
+        Cmd::InspectMeta { dataset, limit } => {
+            let rules = load_provenance(&cli.config_dir)?;
+            let dir = cli.data_dir.join(&dataset);
+            print!("{}", provenance::coverage_report(&dir, &rules, limit)?);
+        }
         Cmd::Serve {
             port,
             no_open,
@@ -206,6 +223,10 @@ async fn main() -> Result<()> {
                 let label = match spec {
                     s if s.starts_with("perplexity/") => "Perplexity Decider",
                     s if s.starts_with("cloudflare/") => "Cloudflare Clef",
+                    s if s.starts_with("google/gemini-decision-2") => "Gemini Decision 2",
+                    s if s.starts_with("google/gemini-decision-1") => "Gemini Decision 1",
+                    s if s.starts_with("liquid/") => "Liquid D1 Ultra",
+                    s if s.starts_with("microsoft/") => "Microsoft Decision 1.1",
                     s => s.split('/').next_back().unwrap_or(s),
                 };
                 models.push(server::ModelChoice {
@@ -214,10 +235,17 @@ async fn main() -> Result<()> {
                     detector: Arc::new(build_detector(&cli.config_dir, Some(spec.to_string()))?),
                 });
             }
-            server::serve(server::AppState { models }, port, !no_open).await?;
+            let provenance = Arc::new(load_provenance(&cli.config_dir)?);
+            server::serve(server::AppState { models, provenance }, port, !no_open).await?;
         }
     }
     Ok(())
+}
+
+/// `config/provenance.toml` (+ the bundled C2PA trust list), validated against the Mode 2 options.
+fn load_provenance(config_dir: &Path) -> Result<ProvenanceRules> {
+    let modes = ModesFile::load(&config_dir.join("modes.toml"))?;
+    ProvenanceRules::load_config(config_dir, &modes.get(Mode::Generator).option_names())
 }
 
 fn build_detector(config_dir: &Path, model_override: Option<String>) -> Result<Detector> {

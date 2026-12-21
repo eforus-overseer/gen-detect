@@ -4,7 +4,8 @@ AI-generated image detection with **decision models**, benchmarked head-to-head.
 web UI that sends the same images to decision models through OpenRouter's Decisions API: TypeSafe
 **Jev** (plus **Jev Box** for localization), **Perplexity Decider**, **Cloudflare Clef**, **Google Gemini Decision 1**,
 **Liquid D1 Ultra** and **Microsoft Decision 1.1**. Results are scored with precision, recall and F1 across
-seven datasets. (The web UI dropdown still offers Jev, Perplexity and Clef.)
+seven datasets. The web UI dropdown offers all six, plus Google's newest **Gemini Decision 2** (released
+2026-12-15, in the UI but not benchmarked yet).
 
 ## What's a decision model?
 
@@ -35,7 +36,17 @@ models' OpenRouter descriptions.</sub>
 
 ## Web UI
 
-Drop an image, pick a model and mode, get an instant verdict with probability bars and an artifact-region overlay.
+Drop, pick or paste an image (PNG, JPEG, WebP or AVIF), choose one of the 7 models and a mode, and get an instant verdict with probability bars. For Jev you also get an artifact-region overlay.
+
+| Dropdown label | OpenRouter model | Box |
+|---|---|:---:|
+| TypeSafe Jev (default) | `~typesafe/jev-latest` | ✅ |
+| Perplexity Decider | `perplexity/pplx-decider-v1.2` | — |
+| Cloudflare Clef | `cloudflare/clef` | — |
+| Gemini Decision 2 (new, not benchmarked yet) | `google/gemini-decision-2` | — |
+| Gemini Decision 1 | `google/gemini-decision-1` | — |
+| Liquid D1 Ultra | `liquid/d1-ultra` | — |
+| Microsoft Decision 1.1 | `microsoft/microsoft-decision-1.1` | — |
 
 ![Live UI classification — a chocolate-lab image flagged generated, red box on the most telling region](docs/showcase/img/ui-live-classification.png)
 
@@ -44,6 +55,10 @@ Drop an image, pick a model and mode, get an instant verdict with probability ba
 | TypeSafe Jev → generated (with box) | Perplexity Decider → authentic (no box) |
 |:---:|:---:|
 | ![Jev verdict — generated](docs/showcase/img/ui-model-jev.png) | ![Perplexity verdict — authentic](docs/showcase/img/ui-model-pplx.png) |
+
+**Any model, either mode.** Here Gemini Decision 1 runs Mode 2 on a generated portrait. Flux leads at 37%, then Midjourney at 23%. The footer shows the dated snapshot that answered, the latency, the cost per call ($0.000157), and the size actually sent: the wide image was resized to 1568×466.
+
+![Gemini Decision 1 in Mode 2 — a generated portrait attributed to Flux at 37%, then Midjourney 23%](docs/showcase/img/ui-gemini-mode2-flux.png)
 
 **Mode 2 — 15 generator families with logos.**
 
@@ -54,6 +69,34 @@ Drop an image, pick a model and mode, get an instant verdict with probability ba
 | Authentic image → Mode 2 = real | Generated image → Mode 2 names a generator |
 |:---:|:---:|
 | ![Mode 2 gated — real](docs/showcase/img/ui-mode2-gated-real.png) | ![Mode 2 gated — generator named](docs/showcase/img/ui-mode2-gated-generator.png) |
+
+**File metadata first, then pixels.** Before any model call, the UI reads the uploaded file's own metadata. If that names the generator, the metadata answers and no model is called ($0). If it doesn't, the pixels are classified as usual. The **Check file metadata first** checkbox (on by default) turns this off. Metadata is checked in this order, and the first field that names a generator wins:
+
+1. a **C2PA** manifest (signer, claim generator, software agent, digital source type), with its signature checked against the bundled [C2PA trust list](config/c2pa-trust-anchors.pem);
+2. the Chinese **AIGC** label;
+3. **XMP/IPTC** (`Credit`, `CreatorTool`, `DigitalSourceType`);
+4. **EXIF** (`Make`, `Software`);
+5. **PNG text** from A1111 and ComfyUI (model and checkpoint names only, never the prompt).
+
+The card says how much to trust the answer:
+
+- **trusted C2PA**: the signature is intact and the signer chains to the C2PA trust list.
+- **signed, signer not verified**: the signature is intact, but anyone can make one (c2patool ships a public test certificate). Treat it like a plain field.
+- **unsigned**: a plain text field anyone can add, edit or strip, or a C2PA manifest whose signature or content hash is broken.
+
+Only a **trusted** camera capture can make the metadata answer *authentic*. An unverified "camera capture" claim is shown, and the pixels decide. A capture later edited with AI reads as *generated, edited with AI*.
+
+Captions, artist and creator names are never matched, because a photo of the aurora isn't Grok and "Flux Photography" isn't FLUX. A bare company name never counts on its own either, since a Pixel phone photo has `Make: Google`. If the metadata says "AI-made" but names no generator, Mode 2 still classifies the pixels and notes what the metadata said. Rules live in [`config/provenance.toml`](config/provenance.toml).
+
+![Mode 2 answered from a C2PA manifest signed with a test certificate: openai, "signed, signer not verified", no model call](docs/showcase/img/ui-metadata-c2pa.png)
+
+This step is **UI only**. Evals and the benchmark numbers below stay pixel-only. An offline check (`gen-detect inspect-meta --dataset openfake`, no API calls) shows how much it would cover:
+
+| dataset | files with a metadata answer | named generator agrees with label | Mode 1 agrees |
+|---|---|---|---|
+| OpenFake | 396 / 1,800 (22%); 8 trusted C2PA | 282 / 285 (98.9%) | 396 / 396 (100%) |
+| real-vs-ai-art | 5 / 972 (0.5%) | — | 4 / 5 (one "real" file says `Software: stability.ai`) |
+| Tiny-GenImage | 0 / 1,301 | — | — |
 
 ---
 
@@ -91,6 +134,8 @@ Closing the menu helps Microsoft most (up to +0.10), hurts Perplexity and Clef o
 On **OpenFake+**, a 2,013-image set covering 14 of the 15 families (built from [OpenFake](https://huggingface.co/datasets/ComplexDataLab/OpenFake) plus Firefly and GAN images), macro-F1 is 0.12 to 0.22, with Gemini best. Grok is the only family every model gets right, and it's because its images carry a visible "Grok" watermark.
 
 **Option order:** asking again with the 15 options shuffled per image changes no ranking. Gemini and Microsoft return the same probabilities in any order. Jev changes 12 to 13% of its picks, against 5 to 6% when the same question is simply asked twice. Its macro-F1 moves by less than 0.02.
+
+![Share of Mode 2 answers that change on a repeat vs under a shuffled option order](docs/charts/order-sensitivity-light.png)
 
 Details, the research context, per-class P/R/F1 and confusion matrices are in [docs/RESULTS.md](docs/RESULTS.md#mode-2-which-generator-made-it).
 
@@ -136,7 +181,9 @@ Gemini and ChatGPT images correctly flagged **generated**, with a red box markin
 | **Mode 1** | Generated or authentic? | `generated`, `authentic` |
 | **Mode 2** | Which generator? | `real`, `midjourney`, `stable_diffusion`, `flux`, `openai`, `google`, `qwen`, `seedream`, `hunyuan`, `kling`, `grok`, `firefly`, `ideogram`, `gan`, `other_diffusion` |
 
-Each request sends the choice question **and** a Jev Box question in a single API call. Box localises the most telling artifact region; it is shown only when the verdict is not authentic.
+In the web UI, the file's metadata is checked first (see [Web UI](#web-ui)). The rest of this section describes the model request.
+
+For Jev, each request sends the choice question **and** a Jev Box question in a single API call. Box localises the most telling artifact region; it is shown only when the verdict is not authentic. Box is Jev-only, so every other model gets the choice question alone.
 
 ---
 
@@ -144,13 +191,14 @@ Each request sends the choice question **and** a Jev Box question in a single AP
 
 ```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh   # if Rust isn't installed
+brew install dav1d              # AVIF decoder (Linux: apt install libdav1d-dev)
 cp .env.example .env            # add OPENROUTER_API_KEY
-cargo build --release
+cargo build --release           # without AVIF support: cargo build --release --no-default-features
 ```
 
 | env key | required | purpose |
 |---|---|---|
-| `OPENROUTER_API_KEY` | ✅ | reaches Jev, Perplexity, Clef via OpenRouter Decisions API |
+| `OPENROUTER_API_KEY` | ✅ | reaches every decision model via OpenRouter's Decisions API |
 | `JEV_MODEL` | — | defaults to `~typesafe/jev-latest` |
 | `HF_TOKEN` | — | for gated HF datasets / higher rate limits |
 | `KAGGLE_TOKEN` | — | for Kaggle datasets |
@@ -165,8 +213,11 @@ cargo run --release -- serve
 cargo run --release -- detect photo.jpg --mode 1
 cargo run --release -- detect photo.jpg --mode 2 --model perplexity/pplx-decider-v1.2 --no-box
 
-# Serve with all three models in the dropdown (default)
-cargo run --release -- serve --compare-model "perplexity/pplx-decider-v1.2,cloudflare/clef"
+# Offline: how often file metadata names the generator on a fetched dataset (no API calls)
+cargo run --release -- inspect-meta --dataset openfake
+
+# Serve with a custom dropdown (default: Jev plus the six models in the table above)
+cargo run --release -- serve --compare-model "perplexity/pplx-decider-v1.2,google/gemini-decision-2"
 ```
 
 ## Evaluate on datasets
@@ -215,6 +266,8 @@ python3 scripts/kaggle_compare.py --n 4000                         # Jev vs mode
 ## Notes
 
 - Images within Jev's limits (PNG/JPEG, **280–1568 px per side**) are sent byte-for-byte so generator fingerprints survive. Others are EXIF-rotated, Lanczos-resized, padded with neutral gray. (280 px = √78,400; the live API rejects [256, 279] despite a doc saying 256.)
+- The metadata check reads the original upload bytes, because resizing strips metadata. It never touches the network (no remote C2PA manifests, no OCSP), and decoded PNG text is capped at 1 MiB per field, 4 MiB and 64 chunks per file. With metadata on and no match, the model request is byte-identical to the request with it off (tested).
+- WebP and AVIF uploads are decoded and re-sent as PNG, because the API takes only PNG and JPEG. AVIF decoding uses the system `dav1d` library (cargo feature `avif`, on by default).
 - Cloudflare Clef rejects large resized PNGs (>~4 MB); `image_prep::compact()` retries automatically as JPEG.
 - `JEV_MODEL` defaults to `~typesafe/jev-latest`; every result records the dated snapshot that served it.
 - `data/`, `runs/`, `.env` are gitignored. Check each dataset's license before reusing its images.

@@ -28,6 +28,16 @@ parquet = { version = "60", default-features = false, features = ["arrow", "snap
 arrow-array = "60"
 arrow-schema = "60"
 arrow-cast = "60"
+# Metadata-first provenance (UI only). Pure-Rust crypto, no network features.
+c2pa = { version = "0.92", default-features = false, features = ["rust_native_crypto"] }
+kamadak-exif = "0.6"
+flate2 = "1"
+
+[features]
+# AVIF decoding links the system dav1d library (macOS: `brew install dav1d`).
+# Build without it: `cargo build --no-default-features`.
+default = ["avif"]
+avif = ["image/avif-native"]
 
 [dev-dependencies]
 png = "0.18"

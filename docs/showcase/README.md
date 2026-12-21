@@ -22,6 +22,15 @@ recall, Perplexity favors precision.
 |---|---|
 | ![jev](img/ui-model-jev.png) | ![pplx](img/ui-model-pplx.png) |
 
+## Any model in the dropdown: Gemini Decision 1, Mode 2
+
+The dropdown holds 7 decision models: Jev, Perplexity, Clef, Gemini Decision 2 and 1, Liquid D1 Ultra and
+Microsoft Decision 1.1. In this screenshot Gemini Decision 1 attributes a generated portrait to Flux at 37%,
+with Midjourney second at 23%. It cost $0.000157 and took 963 ms. The image was wider than the API allows,
+so it was resized to 1568×466 before sending.
+
+![Gemini Decision 1, Mode 2 — Flux 37%](img/ui-gemini-mode2-flux.png)
+
 ## Generator families with logos (Mode 2)
 
 Mode 2 distinguishes 15 model families, each with its logo (text badges where none is wired up), showing
@@ -30,6 +39,16 @@ Attribution remains much harder than real-vs-generated detection; more classes m
 specific, not more accurate.
 
 ![Mode 2 with family logos](img/ui-logos-mode2.png)
+
+## File metadata first: C2PA answers Mode 2
+
+When the uploaded file's metadata names a generator, the UI answers from it and makes no model
+call. The card shows the trust level and the fields that said so. The trust levels are
+**trusted C2PA** (the signer is on the C2PA trust list), **signed, signer not verified**, and
+**unsigned**. This is a synthetic test fixture signed with c2patool's public test certificate
+(`tests/fixtures/provenance/c2pa-signed-dalle.png`), so it shows "signed, signer not verified".
+
+![Mode 2 answered from file metadata](img/ui-metadata-c2pa.png)
 
 ## Mode 2 follows Mode 1
 

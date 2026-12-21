@@ -1,0 +1,96 @@
+# File-metadata → Mode 2 class rules for the web UI's "Check file metadata first" step.
+# Evals and the CLI never use these; the benchmark stays pixel-only.
+#
+# [[generator]] rules match AI *product* names and apply to every metadata field
+# (C2PA claim generator / software agent, XMP Credit/CreatorTool/creator, EXIF Make/Software/
+# Artist/ImageDescription, PNG text, AIGC label).
+#
+# [[company]] rules match bare company names. A bare company name never means "AI-made" on its
+# own (a Pixel phone photo carries `Make: Google`), so these apply ONLY to a C2PA signer whose
+# manifest declares an AI digital source type, or to an AIGC label.
+#
+# First match in file order wins. Classes must be Mode 2 option names from modes.toml.
+# Literal TOML strings ('...') so regex backslashes need no escaping. Use word boundaries:
+# Some fields are near-free text: credit lines, tool names ("Aurora HDR" is a photo app, "Imagen"
+# is Spanish for "image", "The Dalles" is a town). Product names need product context.
+
+[[generator]]
+pattern = '(?i)\bflux[ ._-]?(\d|dev\b|schnell|pro\b|kontext|krea)|black.?forest|\bchroma1?[_ -]'
+class = "flux"
+
+[[generator]]
+pattern = '(?i)\bdall[·. -]?e\b|chatgpt|gpt-?image|\bsora\b'
+class = "openai"
+
+[[generator]]
+pattern = '(?i)\bimagen[ -]?\d|google imagen|\bgemini[ -]?(\d|pro\b|flash|nano|image)|google gemini|synthid|nano.?banana|google ai\b'
+class = "google"
+
+[[generator]]
+pattern = '(?i)adobe firefly|firefly[ _-]?(image|v?\d)'
+class = "firefly"
+
+[[generator]]
+pattern = '(?i)midjourney'
+class = "midjourney"
+
+[[generator]]
+pattern = '(?i)ideogram'
+class = "ideogram"
+
+[[generator]]
+pattern = '(?i)\bgrok\b|\bxai\b'
+class = "grok"
+
+[[generator]]
+pattern = '(?i)qwen|tongyi|wanx|\bz[_ -]?image(\b|_)|\bzimage'
+class = "qwen"
+
+[[generator]]
+pattern = '(?i)seedream|doubao|jimeng|dreamina'
+class = "seedream"
+
+[[generator]]
+pattern = '(?i)hunyuan'
+class = "hunyuan"
+
+[[generator]]
+pattern = '(?i)\bkling\b|kolors'
+class = "kling"
+
+[[generator]]
+pattern = '(?i)stable.?diffusion|\bsdxl|sd_?xl|\bsd[_ -]?(1\.5|2|3)|stability[. ]?ai'
+class = "stable_diffusion"
+
+# Known generators outside the named families.
+[[generator]]
+pattern = '(?i)ernie[_ -]?image'
+class = "other_diffusion"
+
+[[company]]
+pattern = '(?i)^openai'
+class = "openai"
+
+[[company]]
+pattern = '(?i)^google'
+class = "google"
+
+[[company]]
+pattern = '(?i)^adobe'
+class = "firefly"
+
+[[company]]
+pattern = '(?i)bytedance'
+class = "seedream"
+
+[[company]]
+pattern = '(?i)tencent'
+class = "hunyuan"
+
+[[company]]
+pattern = '(?i)kuaishou'
+class = "kling"
+
+[[company]]
+pattern = '(?i)alibaba'
+class = "qwen"

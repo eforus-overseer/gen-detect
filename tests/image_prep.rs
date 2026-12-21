@@ -205,3 +205,17 @@ fn compact_reencodes_resized_png_as_jpeg_with_same_geometry() {
     assert_eq!(c.content, p.content);
     assert!(c.bytes.len() < p.bytes.len());
 }
+
+#[cfg(feature = "avif")]
+#[test]
+fn avif_is_decoded_and_converted_to_png() {
+    // Made with `avifenc -q 60` from a 320x240 gradient PNG. The API only accepts PNG/JPEG,
+    // so AVIF goes through the same decode -> re-encode path as WebP.
+    let bytes = include_bytes!("fixtures/gradient-320x240.avif");
+    let p = prepare(bytes).unwrap();
+    assert!(!p.passthrough);
+    assert_eq!(p.mime, "image/png");
+    assert_eq!((p.width, p.height), (374, 280)); // short side 240 is upscaled to the 280 minimum
+    let out = image::load_from_memory(&p.bytes).unwrap().to_rgb8();
+    assert_eq!(out.dimensions(), (374, 280));
+}

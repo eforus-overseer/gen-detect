@@ -53,6 +53,12 @@
   dl { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:12px; color:var(--muted); margin:18px 0 0; }
   dd { margin:0; color:var(--text); font-family:ui-monospace, monospace; word-break:break-all; }
   .err { color:var(--gen); }
+  .meta-pick { display:flex; align-items:center; gap:6px; margin:-4px 0 12px; font-size:12px; color:var(--muted); cursor:pointer; }
+  .meta-card { border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-top:10px; font-size:12px; color:var(--muted); }
+  .meta-card h4 { margin:0 0 6px; font-size:12px; font-weight:600; color:var(--text); }
+  .meta-card ul { margin:6px 0 0; padding-left:16px; word-break:break-word; }
+  .meta-card li { margin:2px 0; font-family:ui-monospace, monospace; font-size:11px; }
+  .badge.signed { border-color:var(--auth); color:var(--auth); }
 </style>
 </head>
 <body>
@@ -65,14 +71,17 @@
 </header>
 <main>
   <section id="drop" title="Click, drop, or paste an image">
-    <p class="muted" id="hint">Drop an image here, click to choose, or paste (PNG, JPEG, WebP)</p>
+    <p class="muted" id="hint">Drop an image here, click to choose, or paste (PNG, JPEG, WebP, AVIF)</p>
     <div id="stage"><img id="img" alt="image under review"><div id="boxes"></div></div>
-    <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+    <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden>
   </section>
   <aside>
     <label class="model-pick">Model
       <select id="modelSel" aria-label="Model"></select>
       <span id="modelBrand"></span>
+    </label>
+    <label class="meta-pick" title="Answer from the file's own metadata (C2PA, IPTC/XMP, EXIF, PNG text) when it names a generator; otherwise classify the pixels. Evals are always pixel-only.">
+      <input type="checkbox" id="metaFirst" checked> Check file metadata first
     </label>
     <div class="modes">
       <button data-mode="1" class="active"><b>Mode 1</b>generated / authentic</button>
@@ -83,7 +92,7 @@
 </main>
 <script>
 const $ = (s) => document.querySelector(s);
-let mode = "1", file = null, model = "";
+let mode = "1", file = null, model = "", metaFirst = true;
 // Results for the current image, keyed by mode. Cleared when a new image loads so
 // switching modes shows the stored result instead of paying for a fresh classification.
 let cache = {};
@@ -122,7 +131,11 @@ const CLASSIFIER_LOGO = {
   "cloudflare/clef": "/logos/cloudflare.svg",
   "cloudflare/clef-flash": "/logos/cloudflare.svg",
   "cloudflare/clef-omni": "/logos/cloudflare.svg",
+  "google/gemini-decision": "/logos/google.svg",
+  "microsoft/": "/logos/microsoft.svg",
 };
+// Classifiers with no logo on Wikimedia Commons get a named text badge.
+const CLASSIFIER_BADGE = { "liquid/": "Liquid AI" };
 // Families/categories with no logo on Wikimedia Commons get a text badge.
 const CLASS_BADGE = {
   ideogram: "Ideogram", gan: "GAN", other_diffusion: "other", real: "camera / human",
@@ -137,6 +150,9 @@ function modelMark(id) {
   const clean = id.replace(/^~/, "");
   for (const [prefix, src] of Object.entries(CLASSIFIER_LOGO)) {
     if (clean.startsWith(prefix)) return el("img", { class: "logo big", src, alt: clean });
+  }
+  for (const [prefix, name] of Object.entries(CLASSIFIER_BADGE)) {
+    if (clean.startsWith(prefix)) return el("span", { class: "badge big" }, name);
   }
   return el("span", { class: "badge big" }, clean.split("/").pop());
 }
@@ -160,8 +176,15 @@ $("#modelSel").onchange = (e) => {
   if (cache[k]) render(cache[k].j, cache[k].rtt);
   else run();
 };
-// Results are cached per (model, mode) so switching either back and forth doesn't re-classify.
-const key = (m = mode) => `${model}|${m}`;
+// Results are cached per (model, mode, metadata toggle) so switching back and forth doesn't re-classify.
+const key = (m = mode) => `${model}|${m}|${metaFirst ? 1 : 0}`;
+$("#metaFirst").onchange = (e) => {
+  metaFirst = e.target.checked;
+  if (!file) return;
+  const k = key();
+  if (cache[k]) render(cache[k].j, cache[k].rtt);
+  else run();
+};
 
 $("#exit").onclick = async () => {
   if (!confirm("Stop the gen-detect server?")) return;
@@ -202,6 +225,7 @@ async function classify(m, exclude = []) {
   fd.append("mode", m);
   fd.append("model", model);
   if (exclude.length) fd.append("exclude", exclude.join(","));
+  fd.append("metadata", metaFirst ? "1" : "0");
   fd.append("image", file);
   const t0 = performance.now();
   try {
@@ -247,6 +271,7 @@ async function run() {
         cost: 0,
         latency_ms: 0,
         derived_from_mode1: true,
+        derived_from_capture: m1.j.source === "metadata",
       },
       rtt: 0,
     };
@@ -281,8 +306,9 @@ function render(j, rtt) {
   const label = (s) => String(s).replace(/_/g, " ");
   const pct = (v, d = 1) => `${(v * 100).toFixed(d)}%`;
   const probs = Object.entries(j.probabilities).sort((a, b) => b[1] - a[1]);
+  const fromMeta = j.source === "metadata";
   const meta = [
-    ["served by", j.model],
+    ["served by", fromMeta ? "file metadata (no model call)" : j.model],
     ["latency", `${j.latency_ms} ms (round trip ${rtt} ms)`],
     ["cost", j.cost == null ? "n/a" : `$${Number(j.cost).toFixed(6)}`],
     ["sent", `${j.sent_width}x${j.sent_height} ${j.passthrough ? "(original bytes)" : "(resized)"}`],
@@ -293,17 +319,47 @@ function render(j, rtt) {
       ? `${nBoxes} flagged`
       : "none shown (verdict not generated)"]);
   }
+  const derivedNote = !j.derived_from_mode1 ? null
+    : j.derived_from_capture
+      ? "Signed C2PA camera capture: no generator to attribute (no model call)."
+      : "Mode 1 judged this image authentic, so there is no generator to attribute (no extra API call).";
+  const p = j.provenance;
+  // Model verdict, but the metadata said "AI-made" without naming the generator.
+  const fallbackNote = fromMeta || !p ? null : el("p", { class: "muted" },
+    p.verdict === "authentic"
+      ? `File metadata claims a camera capture, but its C2PA signer is not on the trust list — classified from pixels.`
+      : `File metadata marks this as AI-made (${label(p.source)}) but names no generator — classified from pixels.`);
   show(
-    j.derived_from_mode1
-      ? el("p", { class: "muted" }, "Mode 1 judged this image authentic, so there is no generator to attribute (no extra API call).")
-      : null,
-    el("div", { class: "muted" }, "Verdict"),
+    derivedNote ? el("p", { class: "muted" }, derivedNote) : null,
+    fallbackNote,
+    el("div", { class: "muted" }, fromMeta ? "From file metadata" : "Verdict"),
     el("div", { class: `verdict ${j.is_negative ? "auth" : "gen"}` }, classMark(j.verdict, true), label(j.verdict)),
-    el("div", { class: "muted" }, j.confidence == null ? "confidence n/a" : `confidence ${pct(j.confidence, 0)}`),
-    barsEl(j, probs, pct, label),
+    fromMeta ? metaCard(p) : el("div", { class: "muted" }, j.confidence == null ? "confidence n/a" : `confidence ${pct(j.confidence, 0)}`),
+    fromMeta ? null : barsEl(j, probs, pct, label),
     el("dl", {}, meta.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, String(v))])),
   );
   drawBoxes(j, pct);
+}
+
+// Evidence card for a verdict answered from file metadata: trust badge + the fields that said so.
+function metaCard(p) {
+  if (!p) return null;
+  const badge = {
+    trusted: ["badge signed", "trusted C2PA"],
+    untrusted: ["badge", "signed, signer not verified"],
+    unsigned: ["badge", "unsigned"],
+  }[p.strength] || ["badge", p.strength];
+  const note = {
+    trusted: "Intact signature from a signer on the C2PA trust list.",
+    untrusted: "Intact signature, but the signer is on no trust list, and anyone can create one. As reliable as a plain metadata field.",
+    unsigned: "Plain metadata field: easy to add, edit or strip. A hint, not proof.",
+  }[p.strength] || "";
+  return el("div", { class: "meta-card" },
+    el("h4", {},
+      el("span", { class: badge[0] }, badge[1]),
+      p.edited ? "edited with AI" : (p.verdict === "authentic" ? "camera capture" : "AI-generated")),
+    el("div", {}, note),
+    el("ul", {}, (p.evidence || []).map((e) => el("li", {}, e))));
 }
 
 // Up to 5 red boxes (rules R2–R8). #1 (highest confidence) is captioned "most telling region"
