@@ -4,6 +4,9 @@
 !.env.example
 *.key
 *.pem
+# public certificates, not secrets: the C2PA trust list and c2patool's test root (tests)
+!config/c2pa-trust-anchors.pem
+!tests/fixtures/provenance/*.pem
 *credential*.json
 
 # build

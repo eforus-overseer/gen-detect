@@ -7,5 +7,6 @@ pub mod fetch;
 pub mod image_prep;
 pub mod jev;
 pub mod metrics;
+pub mod provenance;
 pub mod report;
 pub mod server;

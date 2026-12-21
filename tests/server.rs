@@ -163,3 +163,168 @@ async fn logos_are_served_with_content_type_and_unknown_is_404() {
         .unwrap();
     assert_eq!(resp.status(), StatusCode::NOT_FOUND);
 }
+
+// ---- metadata-first provenance (UI only) ----
+
+fn multipart_with(fields: &[(&str, &str)], image: &[u8]) -> (String, Vec<u8>) {
+    let b = "XBOUNDARYX";
+    let mut body = Vec::new();
+    for (k, v) in fields {
+        body.extend_from_slice(
+            format!("--{b}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n")
+                .as_bytes(),
+        );
+    }
+    body.extend_from_slice(
+        format!("--{b}\r\nContent-Disposition: form-data; name=\"image\"; filename=\"x.png\"\r\nContent-Type: image/png\r\n\r\n").as_bytes(),
+    );
+    body.extend_from_slice(image);
+    body.extend_from_slice(format!("\r\n--{b}--\r\n").as_bytes());
+    (format!("multipart/form-data; boundary={b}"), body)
+}
+
+async fn call_with(
+    app: axum::Router,
+    fields: &[(&str, &str)],
+    image: &[u8],
+) -> (StatusCode, Value) {
+    let (ct, body) = multipart_with(fields, image);
+    let req = Request::builder()
+        .method("POST")
+        .uri("/api/detect")
+        .header("content-type", ct)
+        .body(Body::from(body))
+        .unwrap();
+    let resp = app.oneshot(req).await.unwrap();
+    let status = resp.status();
+    let bytes = axum::body::to_bytes(resp.into_body(), usize::MAX)
+        .await
+        .unwrap();
+    (status, serde_json::from_slice(&bytes).unwrap())
+}
+
+fn fixture(name: &str) -> Vec<u8> {
+    std::fs::read(format!("tests/fixtures/provenance/{name}")).unwrap()
+}
+
+async fn model_calls(s: &MockServer) -> usize {
+    s.received_requests().await.unwrap().len()
+}
+
+#[tokio::test]
+async fn metadata_hit_skips_model_call() {
+    let (app, s) = app().await;
+    let (status, j) = call_with(app, &[("mode", "2")], &fixture("c2pa-signed-dalle.png")).await;
+    assert_eq!(status, StatusCode::OK, "{j}");
+    assert_eq!(model_calls(&s).await, 0);
+    assert_eq!(j["source"], "metadata");
+    assert_eq!(j["verdict"], "openai");
+    assert_eq!(j["model"], "file metadata");
+    assert_eq!(j["cost"], 0.0);
+    assert_eq!(j["probabilities"], json!({}));
+    assert_eq!(j["provenance"]["strength"], "untrusted");
+}
+
+#[tokio::test]
+async fn metadata_off_calls_model() {
+    let (app, s) = app().await;
+    let (status, j) = call_with(
+        app,
+        &[("mode", "2"), ("metadata", "0")],
+        &fixture("c2pa-signed-dalle.png"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{j}");
+    assert!(model_calls(&s).await >= 1);
+    assert_eq!(j["source"], "model");
+    assert!(j.get("provenance").is_none(), "{j}");
+}
+
+#[tokio::test]
+async fn mode1_hit_is_generated() {
+    let (app, s) = app().await;
+    let (_, j) = call_with(app, &[("mode", "1")], &fixture("exif-ideogram.png")).await;
+    assert_eq!(model_calls(&s).await, 0);
+    assert_eq!(j["verdict"], "generated");
+    assert_eq!(j["is_negative"], false);
+    assert_eq!(j["source"], "metadata");
+}
+
+#[tokio::test]
+async fn untrusted_capture_is_classified_from_pixels() {
+    // Self-signed "camera capture" claims (anyone can mint them) must not override the pixels.
+    let (a, s) = app().await;
+    let (_, j) = call_with(a, &[("mode", "2")], &fixture("c2pa-signed-capture.png")).await;
+    assert!(model_calls(&s).await >= 1, "{j}");
+    assert_eq!(j["source"], "model");
+    assert_eq!(j["provenance"]["verdict"], "authentic");
+    assert_eq!(j["provenance"]["strength"], "untrusted");
+}
+
+#[tokio::test]
+async fn trusted_capture_mode2_is_real() {
+    use gen_detect::provenance::ProvenanceRules;
+    use gen_detect::server::{router_with, AppState, ModelChoice};
+    let (_, s) = app().await;
+    let modes = ModesFile::load(Path::new("config/modes.toml")).unwrap();
+    let names = modes
+        .get(gen_detect::config::Mode::Generator)
+        .option_names();
+    let root = std::fs::read_to_string("tests/fixtures/provenance/c2patool-test-root.pem").unwrap();
+    let rules = ProvenanceRules::load(Path::new("config/provenance.toml"), &names)
+        .unwrap()
+        .with_trust_anchors(root);
+    let det = Arc::new(Detector::new(
+        JevClient::new(s.uri(), "k", "~typesafe/jev-latest"),
+        modes,
+    ));
+    let mk = || {
+        router_with(AppState {
+            models: vec![ModelChoice {
+                label: "TypeSafe Jev".into(),
+                supports_box: true,
+                detector: det.clone(),
+            }],
+            provenance: Arc::new(rules.clone()),
+        })
+    };
+    let (_, j) = call_with(mk(), &[("mode", "2")], &fixture("c2pa-signed-capture.png")).await;
+    assert_eq!(model_calls(&s).await, 0, "{j}");
+    assert_eq!(j["verdict"], "real");
+    assert_eq!(j["is_negative"], true);
+    assert_eq!(j["provenance"]["strength"], "trusted");
+
+    let (_, j) = call_with(
+        mk(),
+        &[("mode", "2"), ("exclude", "real")],
+        &fixture("c2pa-signed-capture.png"),
+    )
+    .await;
+    assert!(model_calls(&s).await >= 1, "{j}");
+    assert_eq!(j["source"], "model");
+}
+
+#[tokio::test]
+async fn class_unknown_falls_back_with_provenance() {
+    let (app, s) = app().await;
+    let (_, j) = call_with(app, &[("mode", "2")], &fixture("xmp-iptc-only.png")).await;
+    assert!(model_calls(&s).await >= 1);
+    assert_eq!(j["source"], "model");
+    assert_eq!(j["provenance"]["verdict"], "generated");
+}
+
+#[tokio::test]
+async fn no_hit_sends_identical_model_request() {
+    let mut first = Vec::new();
+    for flag in ["1", "0"] {
+        let (a, s) = app().await;
+        let (status, j) = call_with(a, &[("mode", "2"), ("metadata", flag)], &png()).await;
+        assert_eq!(status, StatusCode::OK, "{j}");
+        assert!(j.get("provenance").is_none(), "{j}");
+        first.push(s.received_requests().await.unwrap()[0].body.clone());
+    }
+    assert_eq!(
+        first[0], first[1],
+        "metadata on/off must not change the model request"
+    );
+}

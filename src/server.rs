@@ -5,6 +5,7 @@ use crate::config::Mode;
 use crate::detector::{Detection, Detector, EXTRA_BOX_QS};
 use crate::image_prep;
 use crate::jev::JevError;
+use crate::provenance::{self, Provenance, ProvenanceRules, Strength, Verdict};
 use anyhow::Result;
 use axum::extract::{DefaultBodyLimit, Multipart, State};
 use axum::http::StatusCode;
@@ -31,6 +32,13 @@ pub struct DetectResponse {
     /// Empty for authentic verdicts and non-Jev models. UI-only; never part of the eval path.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub boxes: Vec<BoxHit>,
+    /// `"model"` (pixel classifier, the eval-identical request) or `"metadata"` (answered from the
+    /// file's own metadata; no model call). UI only — evals never read metadata.
+    pub source: &'static str,
+    /// What the file's metadata said, when it said anything (also on model verdicts, e.g. "AI-made
+    /// but generator not named").
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub provenance: Option<Provenance>,
 }
 
 /// One overlay box. `kind` is the artifact family it was found by (for a hover tooltip).
@@ -101,6 +109,8 @@ pub struct ModelChoice {
 /// Server state: the selectable models. The first one is the default.
 pub struct AppState {
     pub models: Vec<ModelChoice>,
+    /// Rules for the UI's "Check file metadata first" step (`config/provenance.toml`).
+    pub provenance: Arc<ProvenanceRules>,
 }
 
 impl AppState {
@@ -116,9 +126,16 @@ impl AppState {
     }
 }
 
-/// Single-model router (kept for tests and simple use).
+/// Single-model router (kept for tests and simple use). Loads `config/provenance.toml` (and the
+/// bundled C2PA trust list) relative to the working directory; panics if they are invalid.
 pub fn router(detector: Arc<Detector>) -> Router {
+    let rules = ProvenanceRules::load_config(
+        std::path::Path::new("config"),
+        &detector.modes().get(Mode::Generator).option_names(),
+    )
+    .expect("config/provenance.toml");
     router_with(AppState {
+        provenance: Arc::new(rules),
         models: vec![ModelChoice {
             label: "TypeSafe Jev".into(),
             supports_box: true,
@@ -186,6 +203,10 @@ async fn logo(axum::extract::Path(file): axum::extract::Path<String>) -> Respons
             include_bytes!("../static/logos/perplexity.svg"),
             "image/svg+xml",
         ),
+        "microsoft.svg" => (
+            include_bytes!("../static/logos/microsoft.svg"),
+            "image/svg+xml",
+        ),
         "stability.png" => (include_bytes!("../static/logos/stability.png"), "image/png"),
         "jev.png" => (include_bytes!("../static/logos/jev.png"), "image/png"),
         "bfl.png" => (include_bytes!("../static/logos/bfl.png"), "image/png"),
@@ -231,6 +252,7 @@ async fn detect(
     // Comma-separated option names to drop from the choice question (e.g. "real").
     let mut exclude: Vec<String> = Vec::new();
     let mut model_id: Option<String> = None;
+    let mut use_metadata = true;
     while let Some(field) = mp.next_field().await.map_err(bad)? {
         let name = field.name().unwrap_or_default().to_string();
         match name.as_str() {
@@ -240,6 +262,7 @@ async fn detect(
             }
             "image" => image = Some(field.bytes().await.map_err(bad)?),
             "model" => model_id = Some(field.text().await.map_err(bad)?.trim().to_string()),
+            "metadata" => use_metadata = field.text().await.map_err(bad)?.trim() != "0",
             "exclude" => {
                 let t = field.text().await.map_err(bad)?;
                 exclude = t
@@ -253,12 +276,56 @@ async fn detect(
         }
     }
     let bytes = image.ok_or_else(|| bad("missing `image` field"))?;
-    let prepared = tokio::task::spawn_blocking(move || image_prep::prepare(&bytes))
-        .await
-        .map_err(|e| ApiError(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
-        .map_err(|e| ApiError(StatusCode::UNPROCESSABLE_ENTITY, e.to_string()))?;
+    let rules = st.provenance.clone();
+    // Prepare first (its errors stay 422, and `sent_*` stay real), then read metadata from the
+    // SAME original bytes — prepare's re-encode would strip it.
+    let (prepared, prov, inspect_ms) = tokio::task::spawn_blocking(move || {
+        let prepared = image_prep::prepare(&bytes)?;
+        let t0 = std::time::Instant::now();
+        let prov = use_metadata
+            .then(|| provenance::inspect(&bytes, &rules))
+            .flatten();
+        Ok::<_, image_prep::PrepError>((prepared, prov, t0.elapsed().as_millis() as u64))
+    })
+    .await
+    .map_err(|e| ApiError(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+    .map_err(|e| ApiError(StatusCode::UNPROCESSABLE_ENTITY, e.to_string()))?;
     let (sw, sh, pass) = (prepared.width, prepared.height, prepared.passthrough);
     let choice = st.pick(model_id.as_deref())?;
+    if let Some(verdict) = prov
+        .as_ref()
+        .and_then(|p| metadata_verdict(p, mode, &exclude))
+    {
+        let p = prov.expect("checked above");
+        eprintln!(
+            "  [metadata] mode {} -> {verdict} ({:?}, {:?}) in {inspect_ms} ms, no model call",
+            mode.number(),
+            p.source,
+            p.strength
+        );
+        let is_negative = verdict == "authentic" || verdict == "real";
+        return Ok(Json(DetectResponse {
+            detection: Detection {
+                mode,
+                verdict,
+                is_negative,
+                show_box: false,
+                confidence: None,
+                probabilities: Default::default(),
+                artifact_box: None,
+                box_confidence: None,
+                model: "file metadata".into(),
+                cost: Some(0.0),
+                latency_ms: inspect_ms,
+            },
+            sent_width: sw,
+            sent_height: sh,
+            passthrough: pass,
+            boxes: Vec::new(),
+            source: "metadata",
+            provenance: Some(p),
+        }));
+    }
     let (detection, _raw) = choice
         .detector
         .detect_opts(&prepared, mode, &exclude, choice.supports_box)
@@ -317,7 +384,25 @@ async fn detect(
         sent_height: sh,
         passthrough: pass,
         boxes,
+        source: "model",
+        provenance: prov,
     }))
+}
+
+/// The verdict file metadata gives for `mode`, or None to ask the model.
+/// Mode 1: any provenance decides (generated / authentic). Mode 2: a named generator, or "real"
+/// for a signed camera capture — unless the caller excluded that option.
+fn metadata_verdict(p: &Provenance, mode: Mode, exclude: &[String]) -> Option<String> {
+    let v = match (mode, p.verdict, &p.class) {
+        (Mode::Binary, Verdict::Generated, _) => "generated".to_string(),
+        // Only a trusted signer may assert "authentic": anyone can self-sign a capture claim.
+        (_, Verdict::Authentic, _) if p.strength != Strength::Trusted => return None,
+        (Mode::Binary, Verdict::Authentic, _) => "authentic".to_string(),
+        (Mode::Generator, Verdict::Authentic, _) => "real".to_string(),
+        (Mode::Generator, Verdict::Generated, Some(c)) => c.clone(),
+        (Mode::Generator, Verdict::Generated, None) => return None,
+    };
+    (!exclude.contains(&v)).then_some(v)
 }
 
 pub async fn serve(state: AppState, port: u16, open: bool) -> Result<()> {
