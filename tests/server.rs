@@ -329,7 +329,7 @@ async fn no_hit_sends_identical_model_request() {
     );
 }
 
-// ---- sample gallery (50 verified GPT-6 Luna Mode 1 true positives) ----
+// ---- sample gallery (50 AI-generated benchmark images) ----
 
 async fn get_bytes(app: axum::Router, uri: &str) -> (StatusCode, axum::http::HeaderMap, Vec<u8>) {
     let resp = app

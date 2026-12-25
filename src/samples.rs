@@ -1,5 +1,5 @@
-//! Sample gallery for the local web UI: 50 AI-generated benchmark images that GPT-6 Luna
-//! (Mode 1) correctly called generated. The JPEGs and `samples.json` live in `static/samples/`
+//! Sample gallery for the local web UI: 50 AI-generated benchmark images, usable with any
+//! model in the dropdown. The JPEGs and `samples.json` live in `static/samples/`
 //! and are embedded in the binary, like the logos, so `serve` stays self-contained.
 
 pub const MANIFEST: &str = include_str!("../static/samples/samples.json");

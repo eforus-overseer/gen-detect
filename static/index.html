@@ -111,7 +111,7 @@
 <section id="samples" hidden aria-label="Sample images">
   <div class="samples-head">
     <h2>Sample images</h2>
-    <span class="muted">50 AI-generated benchmark images that GPT-6 Luna correctly called generated (Mode 1 true positives). Click one to load and classify it.</span>
+    <span class="muted">50 AI-generated samples. Click one to load and classify it with any model in the dropdown.</span>
     <div id="sampleFilters" role="group" aria-label="Filter samples by dataset"></div>
   </div>
   <div id="sampleGrid"></div>
@@ -412,7 +412,7 @@ function drawBoxes(j, pct) {
     boxesEl.append(d);
   });
 }
-// Sample gallery: 50 verified GPT-6 Luna Mode 1 true positives (static/samples/samples.json).
+// Sample gallery: 50 AI-generated benchmark images (static/samples/samples.json), usable with any model.
 // Clicking a thumbnail loads that image and classifies it with the selected model and mode,
 // exactly like a dropped file.
 let samples = [], sampleFilter = "all";
@@ -420,11 +420,10 @@ function renderSamples() {
   const grid = $("#sampleGrid");
   const shown = samples.filter((x) => sampleFilter === "all" || x.dataset === sampleFilter);
   grid.replaceChildren(...shown.map((x) => {
-    const pct = Math.round(x.luna_mode1.p_generated * 100);
     const b = el("button", { class: "sample", type: "button", "data-file": x.file,
-      title: x.dataset_label + " · " + x.generator + " · " + x.id + " · GPT-6 Luna generated " + pct + "%" },
+      title: x.dataset_label + " · " + x.generator },
       el("img", { src: "/samples/" + x.file, alt: x.generator + " image from " + x.dataset_label, loading: "lazy" }),
-      el("span", { class: "cap" }, el("b", {}, x.generator), el("span", {}, x.dataset_label + " · Luna " + pct + "%")));
+      el("span", { class: "cap" }, el("b", {}, x.generator), el("span", {}, x.dataset_label)));
     b.onclick = () => loadSample(x, b);
     return b;
   }));
@@ -436,8 +435,7 @@ async function loadSample(x, btn) {
     const blob = await r.blob();
     document.querySelectorAll(".sample.active").forEach((n) => n.classList.remove("active"));
     btn.classList.add("active");
-    $("#sampleNote").replaceChildren("Loaded ", el("b", {}, x.file), " · " + x.dataset_label + " · " + x.generator
-      + " · ground truth: generated · GPT-6 Luna Mode 1: generated " + Math.round(x.luna_mode1.p_generated * 100) + "%");
+    $("#sampleNote").replaceChildren(el("b", {}, x.dataset_label), " · " + x.generator + " · ground truth: " + x.truth);
     load(new File([blob], x.file, { type: "image/jpeg" }));
   } catch (e) {
     $("#sampleNote").textContent = String(e.message);
