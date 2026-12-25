@@ -13,6 +13,11 @@ use std::time::Duration;
 pub const DEFAULT_BASE_URL: &str = "https://openrouter.ai/api/alpha";
 pub const DEFAULT_MODEL: &str = "~typesafe/jev-latest";
 
+/// OpenAI's own Decisions API (`POST /v1/decisions`), authenticated with `OPENAI_API_KEY`.
+pub const OPENAI_BASE_URL: &str = "https://api.openai.com/v1";
+/// The only model OpenAI's Decisions API serves.
+pub const OPENAI_MODEL: &str = "gpt-6-luna";
+
 /// Max chars of an error body kept in a `JevError`.
 const SNIPPET_CHARS: usize = 2000;
 
@@ -78,6 +83,25 @@ pub struct Decision {
     pub raw: Value,
 }
 
+/// Which Decisions API a client talks to. Both live at `<base_url>/decisions`, but the request
+/// and response shapes differ (see `openai_request` / `normalize_openai_response`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Provider {
+    /// OpenRouter's Decisions API: `state` + `questions` map, answers keyed by question name.
+    OpenRouter,
+    /// OpenAI's direct Decisions API: `input` + `questions` array, answers as an array.
+    OpenAi,
+}
+
+/// Model ids that route to OpenAI's direct Decisions API. `openai/gpt-6-luna-decisions` is
+/// deliberately absent: that is OpenRouter's name for the model and keeps going to OpenRouter.
+pub fn is_openai_direct_model(model: &str) -> bool {
+    matches!(
+        model.trim(),
+        "gpt-6-luna" | "openai/gpt-6-luna" | "openai-direct/gpt-6-luna"
+    )
+}
+
 #[derive(Clone)]
 pub struct JevClient {
     http: reqwest::Client,
@@ -85,6 +109,7 @@ pub struct JevClient {
     api_key: String,
     pub model: String,
     max_attempts: u32,
+    provider: Provider,
 }
 
 impl std::fmt::Debug for JevClient {
@@ -117,7 +142,21 @@ impl JevClient {
             api_key: api_key.into(),
             model: model.into(),
             max_attempts: 5,
+            provider: Provider::OpenRouter,
         }
+    }
+
+    /// Client for OpenAI's direct Decisions API. Whatever alias was requested, the model sent is
+    /// `gpt-6-luna`.
+    pub fn new_openai(base_url: impl Into<String>, api_key: impl Into<String>) -> Self {
+        Self {
+            provider: Provider::OpenAi,
+            ..Self::new(base_url, api_key, OPENAI_MODEL)
+        }
+    }
+
+    pub fn provider(&self) -> Provider {
+        self.provider
     }
 
     pub fn with_max_attempts(mut self, n: u32) -> Self {
@@ -128,10 +167,14 @@ impl JevClient {
     /// One Decisions request. Retries only when the request can't have been
     /// billed: connect failures, 408, 429 and 5xx.
     pub async fn decide(&self, state: Value, questions: Value) -> Result<Decision, JevError> {
-        let body = serde_json::to_vec(
-            &json!({ "model": self.model, "state": state, "questions": questions }),
-        )
-        .map_err(|e| JevError::Shape(format!("request serialization: {e}")))?;
+        let request = match self.provider {
+            Provider::OpenRouter => {
+                json!({ "model": self.model, "state": state, "questions": questions })
+            }
+            Provider::OpenAi => openai_request(&self.model, &state, &questions),
+        };
+        let body = serde_json::to_vec(&request)
+            .map_err(|e| JevError::Shape(format!("request serialization: {e}")))?;
         let body = Bytes::from(body);
         let url = format!("{}/decisions", self.base_url.trim_end_matches('/'));
         let mut attempt = 0;
@@ -166,7 +209,10 @@ impl JevClient {
                             .text()
                             .await
                             .map_err(|e| JevError::Transient(self.snippet(&e.to_string())))?;
-                        return parse_decision_with(&text, &self.api_key);
+                        return match self.provider {
+                            Provider::OpenRouter => parse_decision_with(&text, &self.api_key),
+                            Provider::OpenAi => parse_openai_decision_with(&text, &self.api_key),
+                        };
                     }
                     let text = resp.text().await.unwrap_or_default();
                     match status {
@@ -212,7 +258,7 @@ impl JevClient {
 }
 
 impl JevClient {
-    /// Bounded error text with `sk-or-…` keys and this client's own key redacted.
+    /// Bounded error text with API keys (`sk-…`) and this client's own key redacted.
     fn snippet(&self, body: &str) -> String {
         snippet(body, &self.api_key)
     }
@@ -269,12 +315,21 @@ fn error_text(body: &str) -> String {
 /// Redact first (so a key straddling the cut can't leak a prefix), then truncate.
 fn bound(text: &str, api_key: &str) -> String {
     static KEY_RE: OnceLock<Regex> = OnceLock::new();
-    let key_re = KEY_RE.get_or_init(|| Regex::new(r"sk-or-[A-Za-z0-9_-]+").expect("static regex"));
+    let key_re = KEY_RE
+        .get_or_init(|| Regex::new(r"sk-(?:or-|proj-)?[A-Za-z0-9_-]{8,}").expect("static regex"));
     let mut text = text.to_owned();
     if api_key.chars().count() >= MIN_REDACTED_KEY_CHARS {
         text = text.replace(api_key, "<redacted>");
     }
-    let text = key_re.replace_all(&text, "sk-or-<redacted>");
+    let text = key_re.replace_all(&text, |c: &regex::Captures| {
+        // Keep the provider prefix so the marker still says which kind of key was removed.
+        let k = &c[0];
+        if k.starts_with("sk-or-") {
+            "sk-or-<redacted>".to_string()
+        } else {
+            "<redacted>".to_string()
+        }
+    });
     match text.char_indices().nth(SNIPPET_CHARS) {
         Some((cut, _)) => format!("{}…(+{} bytes)", &text[..cut], text.len() - cut),
         None => text.into_owned(),
@@ -319,6 +374,182 @@ fn parse_decision_with(text: &str, api_key: &str) -> Result<Decision, JevError> 
         .get("usage")
         .and_then(|u| Usage::deserialize(u).ok())
         .unwrap_or_default();
+    let model = raw
+        .get("model")
+        .and_then(Value::as_str)
+        .unwrap_or("<unknown>")
+        .to_string();
+    Ok(Decision {
+        model,
+        answers,
+        usage,
+        raw,
+    })
+}
+
+/// Translate an OpenRouter-shaped request (`state` list, `questions` map) into OpenAI's
+/// `/v1/decisions` body.
+///
+/// - `state` items become one user message: strings become `input_text`, image parts
+///   (`{"type": "image_url", "image_url": {"url": …}}`) become `input_image`.
+/// - Each named question becomes an array entry with that `name`. A `choice` question's
+///   `criteria` map (option -> description, insertion order kept) becomes `choices`
+///   (`value` + `description`).
+/// - `box` questions are Jev-only and have no OpenAI equivalent, so they are dropped.
+pub fn openai_request(model: &str, state: &Value, questions: &Value) -> Value {
+    let mut content = Vec::new();
+    match state {
+        Value::Array(items) => {
+            for item in items {
+                if let Some(text) = item.as_str() {
+                    content.push(json!({ "type": "input_text", "text": text }));
+                } else if let Some(url) = item.pointer("/image_url/url").and_then(Value::as_str) {
+                    content.push(json!({ "type": "input_image", "image_url": url }));
+                } else if let Some(url) = item.get("image_url").and_then(Value::as_str) {
+                    content.push(json!({ "type": "input_image", "image_url": url }));
+                }
+            }
+        }
+        Value::String(text) => content.push(json!({ "type": "input_text", "text": text })),
+        _ => {}
+    }
+    let mut qs = Vec::new();
+    if let Some(map) = questions.as_object() {
+        for (name, q) in map {
+            if q.get("type").and_then(Value::as_str) != Some("choice") {
+                continue;
+            }
+            let choices: Vec<Value> = q
+                .get("criteria")
+                .and_then(Value::as_object)
+                .map(|c| {
+                    c.iter()
+                        .map(|(value, desc)| match desc.as_str() {
+                            Some(d) if !d.trim().is_empty() => {
+                                json!({ "value": value, "description": d })
+                            }
+                            _ => json!({ "value": value }),
+                        })
+                        .collect()
+                })
+                .unwrap_or_default();
+            qs.push(json!({
+                "type": "choice",
+                "name": name,
+                "instructions": q.get("instructions").cloned().unwrap_or(Value::Null),
+                "choices": choices,
+            }));
+        }
+    }
+    json!({
+        "model": model,
+        "input": [{ "role": "user", "content": content }],
+        "questions": qs,
+    })
+}
+
+/// USD for one OpenAI Decisions call, from its `usage` token breakdown. `gpt-6-luna` bills input
+/// only (output is free): per 1M tokens, uncached input $0.10, cached reads $0.01, 30-minute cache
+/// writes $0.125, 12-hour cache writes $0.25; all doubled above 272K input tokens.
+pub fn openai_cost(usage: &Value) -> Option<f64> {
+    let input = usage.get("input_tokens")?.as_u64()?;
+    let details = usage.get("input_tokens_details");
+    let get = |v: Option<&Value>, k: &str| v.and_then(|d| d.get(k)).and_then(Value::as_u64);
+    let cached = get(details, "cached_tokens").unwrap_or(0);
+    let writes = get(details, "cache_write_tokens").unwrap_or(0);
+    let ttl = details.and_then(|d| d.get("cache_write_tokens_details"));
+    let (w30, w12) = match (get(ttl, "ttl_30m_tokens"), get(ttl, "ttl_12h_tokens")) {
+        (None, None) => (writes, 0),
+        (a, b) => (a.unwrap_or(0), b.unwrap_or(0)),
+    };
+    let plain = input
+        .saturating_sub(cached)
+        .saturating_sub(w30)
+        .saturating_sub(w12);
+    let mult = if input > 272_000 { 2.0 } else { 1.0 };
+    let usd = plain as f64 * 0.10 + cached as f64 * 0.01 + w30 as f64 * 0.125 + w12 as f64 * 0.25;
+    Some(usd * mult / 1_000_000.0)
+}
+
+/// Parse an OpenAI `/v1/decisions` 2xx body into the same `Decision` the OpenRouter parser
+/// returns, so the detector, eval and reports don't care which provider answered.
+pub fn parse_openai_decision(text: &str) -> Result<Decision, JevError> {
+    parse_openai_decision_with(text, "")
+}
+
+fn parse_openai_decision_with(text: &str, api_key: &str) -> Result<Decision, JevError> {
+    let raw: Value = serde_json::from_str(text)
+        .map_err(|e| JevError::Shape(format!("{e}: {}", snippet(text, api_key))))?;
+    let Some(list) = raw.get("answers").and_then(Value::as_array) else {
+        return Err(JevError::Unparsed {
+            msg: "missing or non-array `answers`".into(),
+            raw,
+        });
+    };
+    let mut answers = BTreeMap::new();
+    for (i, a) in list.iter().enumerate() {
+        // Unnamed answers (single-question requests may echo `name: null`) are the verdict.
+        let name = a
+            .get("name")
+            .and_then(Value::as_str)
+            .map(str::to_owned)
+            .unwrap_or_else(|| {
+                if i == 0 && list.len() == 1 {
+                    crate::detector::VERDICT_Q.to_string()
+                } else {
+                    format!("answer_{i}")
+                }
+            });
+        let answer = if a.get("type").and_then(Value::as_str) == Some("choice") {
+            let choice = match a.get("choice") {
+                Some(Value::String(s)) => s.clone(),
+                Some(Value::Bool(b)) => b.to_string(),
+                _ => String::new(),
+            };
+            let mut probabilities = BTreeMap::new();
+            match a.get("probabilities") {
+                Some(Value::Array(ps)) => {
+                    for p in ps {
+                        let value = match p.get("value") {
+                            Some(Value::String(s)) => Some(s.clone()),
+                            Some(Value::Bool(b)) => Some(b.to_string()),
+                            _ => None,
+                        };
+                        if let (Some(v), Some(prob)) =
+                            (value, p.get("probability").and_then(Value::as_f64))
+                        {
+                            probabilities.insert(v, prob);
+                        }
+                    }
+                }
+                Some(Value::Object(m)) => {
+                    for (k, v) in m {
+                        if let Some(prob) = v.as_f64() {
+                            probabilities.insert(k.clone(), prob);
+                        }
+                    }
+                }
+                _ => {}
+            }
+            if choice.is_empty() {
+                Answer::Other
+            } else {
+                Answer::Choice {
+                    choice,
+                    confidence: a.get("confidence").and_then(Value::as_f64),
+                    probabilities,
+                }
+            }
+        } else {
+            Answer::Other
+        };
+        answers.insert(name, answer);
+    }
+    let usage_raw = raw.get("usage").cloned().unwrap_or(Value::Null);
+    let usage = Usage {
+        input_tokens: usage_raw.get("input_tokens").and_then(Value::as_u64),
+        cost: openai_cost(&usage_raw),
+    };
     let model = raw
         .get("model")
         .and_then(Value::as_str)

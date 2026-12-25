@@ -123,6 +123,7 @@ fn settings_debug_redacts_api_key() {
         api_key: "sk-secret".into(),
         model: "m".into(),
         base_url: "u".into(),
+        provider: gen_detect::jev::Provider::OpenRouter,
     };
     let dbg = format!("{s:?}");
     assert!(!dbg.contains("sk-secret"), "{dbg}");

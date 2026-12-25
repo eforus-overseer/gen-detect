@@ -16,6 +16,11 @@ and F1 answer "is this image AI-generated?". We report P/R/F1, never accuracy.
 OpenAI `openai/gpt-6-luna-decisions` was requested but **not scored**: the API returns
 `403 Policy Violation: this user has been blocked for a previous policy violation` for this account.
 
+The same model is reachable directly as `gpt-6-luna` on OpenAI's own Decisions API
+(`POST https://api.openai.com/v1/decisions`, `OPENAI_API_KEY`; `--model gpt-6-luna`,
+`openai/gpt-6-luna` or `openai-direct/gpt-6-luna`). It has not been run on the benchmark sets
+above yet, so no benchmark numbers for it are reported here.
+
 ## TL;DR
 
 1. **Gemini Decision 1 has the best F1 on 5 of 7 datasets**, and it gets there without giving up

@@ -32,7 +32,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-def load_dotenv_keys(keys=("OPENROUTER_API_KEY", "JEV_MODEL"), path=Path(".env")) -> None:
+def load_dotenv_keys(keys=("OPENROUTER_API_KEY", "JEV_MODEL", "OPENAI_API_KEY"), path=Path(".env")) -> None:
     """Load selected keys from .env into os.environ so child `detect` processes inherit them,
     regardless of their cwd (the Rust binary's dotenvy is cwd-dependent; this is not)."""
     if not path.exists():
@@ -49,8 +49,8 @@ def load_dotenv_keys(keys=("OPENROUTER_API_KEY", "JEV_MODEL"), path=Path(".env")
 def require_openrouter_key() -> None:
     """Fail fast with a clear message rather than erroring on every image."""
     load_dotenv_keys()
-    if not os.environ.get("OPENROUTER_API_KEY"):
-        sys.exit("OPENROUTER_API_KEY is not set in .env or the environment — add it before "
+    if not os.environ.get("OPENROUTER_API_KEY") and not os.environ.get("OPENAI_API_KEY"):
+        sys.exit("Neither OPENROUTER_API_KEY nor OPENAI_API_KEY is set in .env or the environment — add one before "
                  "running (every scored image calls the Jev API). Nothing else will succeed.")
 
 

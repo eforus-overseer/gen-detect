@@ -6,7 +6,7 @@ use gen_detect::detector::Detector;
 use gen_detect::eval::{self, EvalArgs};
 use gen_detect::fetch::{self, FetchParams};
 use gen_detect::image_prep;
-use gen_detect::jev::JevClient;
+use gen_detect::jev::{self, JevClient};
 use gen_detect::provenance::{self, ProvenanceRules};
 use gen_detect::report;
 use gen_detect::server;
@@ -227,12 +227,27 @@ async fn main() -> Result<()> {
                     s if s.starts_with("google/gemini-decision-1") => "Gemini Decision 1",
                     s if s.starts_with("liquid/") => "Liquid D1 Ultra",
                     s if s.starts_with("microsoft/") => "Microsoft Decision 1.1",
+                    s if jev::is_openai_direct_model(s) => "OpenAI GPT-6 Luna (direct)",
                     s => s.split('/').next_back().unwrap_or(s),
                 };
                 models.push(server::ModelChoice {
                     label: label.into(),
                     supports_box: false,
                     detector: Arc::new(build_detector(&cli.config_dir, Some(spec.to_string()))?),
+                });
+            }
+            if Settings::openai_key_present()
+                && !compare_model
+                    .split(',')
+                    .any(|s| jev::is_openai_direct_model(s.trim()))
+            {
+                models.push(server::ModelChoice {
+                    label: "OpenAI GPT-6 Luna (direct)".into(),
+                    supports_box: false,
+                    detector: Arc::new(build_detector(
+                        &cli.config_dir,
+                        Some(jev::OPENAI_MODEL.to_string()),
+                    )?),
                 });
             }
             let provenance = Arc::new(load_provenance(&cli.config_dir)?);
@@ -249,11 +264,12 @@ fn load_provenance(config_dir: &Path) -> Result<ProvenanceRules> {
 }
 
 fn build_detector(config_dir: &Path, model_override: Option<String>) -> Result<Detector> {
-    let settings = Settings::from_env()?;
+    let settings = Settings::from_env_for(model_override)?;
     let modes = ModesFile::load(&config_dir.join("modes.toml"))?;
-    let model = model_override.unwrap_or(settings.model);
-    Ok(Detector::new(
-        JevClient::new(settings.base_url, settings.api_key, model),
-        modes,
-    ))
+    let client = if settings.provider == jev::Provider::OpenAi {
+        JevClient::new_openai(settings.base_url, settings.api_key)
+    } else {
+        JevClient::new(settings.base_url, settings.api_key, settings.model)
+    };
+    Ok(Detector::new(client, modes))
 }

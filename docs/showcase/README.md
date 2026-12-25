@@ -82,6 +82,9 @@ Through the `detect --mode 2` CLI, which scores all 15 options including `real` 
 | TypeSafe Jev (`jev-1.16`) | midjourney 32%, real 24%, flux 14% | real 25%, flux 18%, midjourney 16%, grok 15% |
 | Gemini Decision 1 | flux 41.7%, midjourney 16.0%, real 11.3% | real 46.9%, flux 14.8%, midjourney 11.1% |
 | Perplexity Decider | real 59.6%, flux 11.8%, midjourney 7.2% | real 51.9%, flux 13.8%, google 6.8% |
+| OpenAI GPT-6 Luna (direct, `gpt-6-luna`) | real 31%, stable_diffusion 24%, flux 16%, midjourney 11%, openai 10% | real 92%, stable_diffusion 3% |
+
+In Mode 1, GPT-6 Luna calls both images **authentic**: generated 28% / authentic 72% for the jungle-stream image, and generated 1% / authentic 99% for the coastal image.
 
 The top pick changes with the model and the probability is spread thin: attribution is much harder
 than real-vs-generated detection, especially for a generator outside the option set.

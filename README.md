@@ -47,6 +47,7 @@ Drop, pick or paste an image (PNG, JPEG, WebP or AVIF), choose one of the 7 mode
 | Gemini Decision 1 | `google/gemini-decision-1` | — |
 | Liquid D1 Ultra | `liquid/d1-ultra` | — |
 | Microsoft Decision 1.1 | `microsoft/microsoft-decision-1.1` | — |
+| OpenAI GPT-6 Luna (direct, only when `OPENAI_API_KEY` is set) | `gpt-6-luna` on OpenAI directly | — |
 
 ![Live UI classification — a chocolate-lab image flagged generated, red box on the most telling region](docs/showcase/img/ui-live-classification.png)
 
@@ -146,7 +147,7 @@ F1 by dataset (best per row in bold; full precision/recall/confusion tables in [
 | Defactify (MS COCO real + 5 generators) | 7,522 | 0.891 | 0.594 | 0.612 | **0.941** | 0.848 | 0.926 |
 <!-- END mode1-f1 -->
 
-**Gemini Decision 1** has the best F1 on 5 of 7 sets with high recall *and* high precision. **Jev** keeps the lead on face swaps and CIFAKE, where every model is weak. **Perplexity, Clef and Liquid** are high-precision / low-recall, best when a false alarm is costly. **Microsoft** sits in the middle. OpenAI's `gpt-6-luna-decisions` is not scored: the account is blocked (HTTP 403) by OpenAI.
+**Gemini Decision 1** has the best F1 on 5 of 7 sets with high recall *and* high precision. **Jev** keeps the lead on face swaps and CIFAKE, where every model is weak. **Perplexity, Clef and Liquid** are high-precision / low-recall, best when a false alarm is costly. **Microsoft** sits in the middle. OpenAI's `gpt-6-luna` is supported directly through OpenAI's own Decisions API (see [Setup](#setup)), but it is not scored in these tables yet.
 
 **Which generator made it? (Mode 2)** Attribution is much harder than detection: no model goes above 0.43 macro-F1. The production question offers 15 generator families, but each dataset contains only 4 to 10, so we score three ways:
 - **open:** all 15 offered.
@@ -223,6 +224,7 @@ cargo build --release           # without AVIF support: cargo build --release --
 | env key | required | purpose |
 |---|---|---|
 | `OPENROUTER_API_KEY` | ✅ | reaches every decision model via OpenRouter's Decisions API |
+| `OPENAI_API_KEY` | — | runs `gpt-6-luna` directly on OpenAI's Decisions API (`--model gpt-6-luna`) |
 | `JEV_MODEL` | — | defaults to `~typesafe/jev-latest` |
 | `HF_TOKEN` | — | for gated HF datasets / higher rate limits |
 | `KAGGLE_TOKEN` | — | for Kaggle datasets |
@@ -236,6 +238,10 @@ cargo run --release -- serve
 # One-shot CLI
 cargo run --release -- detect photo.jpg --mode 1
 cargo run --release -- detect photo.jpg --mode 2 --model perplexity/pplx-decider-v1.2 --no-box
+
+# OpenAI GPT-6 Luna directly, with OPENAI_API_KEY instead of OpenRouter (no Box)
+cargo run --release -- detect photo.jpg --mode 1 --model gpt-6-luna --no-box
+cargo run --release -- eval --dataset defactify --mode 2 --model openai/gpt-6-luna --no-box
 
 # Offline: how often file metadata names the generator on a fetched dataset (no API calls)
 cargo run --release -- inspect-meta --dataset openfake

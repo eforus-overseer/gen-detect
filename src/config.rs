@@ -123,6 +123,8 @@ pub struct Settings {
     pub api_key: String,
     pub model: String,
     pub base_url: String,
+    /// Which Decisions API `base_url` belongs to.
+    pub provider: crate::jev::Provider,
 }
 
 impl std::fmt::Debug for Settings {
@@ -131,11 +133,47 @@ impl std::fmt::Debug for Settings {
             .field("api_key", &"<redacted>")
             .field("model", &self.model)
             .field("base_url", &self.base_url)
+            .field("provider", &self.provider)
             .finish()
     }
 }
 
 impl Settings {
+    /// Settings for `model` (a `--model` override, else `JEV_MODEL`, else the Jev default).
+    /// Direct OpenAI ids (`gpt-6-luna`, `openai/gpt-6-luna`, `openai-direct/gpt-6-luna`) use
+    /// `OPENAI_API_KEY` and OpenAI's own Decisions API; everything else uses OpenRouter.
+    pub fn from_env_for(model_override: Option<String>) -> Result<Self> {
+        let env_or = |k: &str, d: &str| {
+            std::env::var(k)
+                .ok()
+                .map(|v| v.trim().to_string())
+                .filter(|v| !v.is_empty())
+                .unwrap_or_else(|| d.to_string())
+        };
+        let model =
+            model_override.unwrap_or_else(|| env_or("JEV_MODEL", crate::jev::DEFAULT_MODEL));
+        if crate::jev::is_openai_direct_model(&model) {
+            let api_key = std::env::var("OPENAI_API_KEY")
+                .ok()
+                .filter(|k| !k.trim().is_empty())
+                .context("OPENAI_API_KEY is not set (needed for gpt-6-luna on OpenAI's direct Decisions API)")?;
+            return Ok(Settings {
+                api_key: api_key.trim().to_string(),
+                model: crate::jev::OPENAI_MODEL.to_string(),
+                base_url: env_or("OPENAI_BASE_URL", crate::jev::OPENAI_BASE_URL),
+                provider: crate::jev::Provider::OpenAi,
+            });
+        }
+        let mut s = Self::from_env()?;
+        s.model = model;
+        Ok(s)
+    }
+
+    /// True when `OPENAI_API_KEY` is set (non-empty).
+    pub fn openai_key_present() -> bool {
+        std::env::var("OPENAI_API_KEY").is_ok_and(|k| !k.trim().is_empty())
+    }
+
     pub fn from_env() -> Result<Self> {
         let api_key = std::env::var("OPENROUTER_API_KEY")
             .ok()
@@ -152,6 +190,7 @@ impl Settings {
             api_key: api_key.trim().to_string(),
             model: env_or("JEV_MODEL", crate::jev::DEFAULT_MODEL),
             base_url: env_or("OPENROUTER_BASE_URL", crate::jev::DEFAULT_BASE_URL),
+            provider: crate::jev::Provider::OpenRouter,
         })
     }
 }
