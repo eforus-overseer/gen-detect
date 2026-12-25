@@ -88,7 +88,7 @@ pub fn build(run_dir: &Path, modes: &ModesFile) -> Result<Report> {
         latency_p95_ms: percentile(&latencies, 95.0),
         // Denominator is ok_lines to match the accuracy metric; Error rows may also have incurred cost.
         cost_per_1k_usd: (!ok_lines.is_empty())
-            .then(|| total_cost_usd / ok_lines.len() as f64 * 1000.0),
+            .then_some(total_cost_usd / ok_lines.len() as f64 * 1000.0),
         total_cost_usd,
         models: models.into_iter().collect(),
         run,

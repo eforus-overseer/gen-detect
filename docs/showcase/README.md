@@ -46,6 +46,16 @@ Before any model call, the UI reads the uploaded file's own metadata (C2PA, AIGC
 EXIF, PNG text). If it names a generator, the metadata answers and no model is called. If it
 doesn't, the pixels are classified as usual.
 
+**Metadata present: a real ChatGPT image with its C2PA manifest.** A
+[ChatGPT image of a cat on a skateboard](https://github.com/contentauth/example-assets/blob/main/images/ChatGPT_Image.png)
+from the Content Authenticity Initiative's example assets (MIT) still carries its original C2PA
+manifest: claim generator **ChatGPT**, software agent **GPT-4o**, signer **OpenAI**. With **Check file
+metadata first** on, the UI answers **Openai** in Mode 2 in 5 ms at $0.000000, with no model call.
+The signature is intact, but OpenAI's signer is not on the bundled trust list and its signing
+certificate has expired, so the card says **signed, signer not verified**.
+
+![Mode 2 answered from a ChatGPT image's C2PA manifest](img/ui-chatgpt-c2pa-metadata.png)
+
 These two images were posted on X as "Muse Image 2" generations
 ([post](https://x.com/chrisonss/status/2136104641221755345) and the
 [earlier post it quotes](https://x.com/chrisonss/status/2135716125165957139)). Neither JPEG carries
@@ -55,6 +65,26 @@ and flags both **generated** in Mode 1.
 | jungle-stream image → generated · 78.0% | coastal image → generated · 80.0% |
 |---|---|
 | ![](img/ui-muse-image2-jungle-mode1.png) | ![](img/ui-muse-image2-coast-mode1.png) |
+
+**Mode 2 on the same two images (open-set attribution).** Muse Image 2 is not one of the 15 Mode 2
+options, so the models can only name the closest family they know. In the UI, Mode 2 runs only after
+Mode 1 says *generated*, with `real` removed. TypeSafe Jev picks **Midjourney** for both: 39.0% for the
+jungle-stream image (then Flux 22.0%) and 25.0% for the coastal image (then Grok 22.0%, Flux 19.0%).
+
+| jungle-stream image → Midjourney · 39.0% | coastal image → Midjourney · 25.0% |
+|---|---|
+| ![](img/ui-muse-image2-jungle-mode2.png) | ![](img/ui-muse-image2-coast-mode2.png) |
+
+Through the `detect --mode 2` CLI, which scores all 15 options including `real` and is not gated on Mode 1:
+
+| model | jungle-stream image | coastal image |
+|---|---|---|
+| TypeSafe Jev (`jev-1.16`) | midjourney 32%, real 24%, flux 14% | real 25%, flux 18%, midjourney 16%, grok 15% |
+| Gemini Decision 1 | flux 41.7%, midjourney 16.0%, real 11.3% | real 46.9%, flux 14.8%, midjourney 11.1% |
+| Perplexity Decider | real 59.6%, flux 11.8%, midjourney 7.2% | real 51.9%, flux 13.8%, google 6.8% |
+
+The top pick changes with the model and the probability is spread thin: attribution is much harder
+than real-vs-generated detection, especially for a generator outside the option set.
 
 ## Mode 2 follows Mode 1
 

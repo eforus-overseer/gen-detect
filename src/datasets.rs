@@ -207,7 +207,7 @@ pub fn bbox_from_mask(mask_bytes: &[u8]) -> Option<Rect> {
             y1 = y1.max(y + 1);
         }
     }
-    any.then(|| Rect {
+    any.then_some(Rect {
         left: x0 as f64 / w as f64,
         right: x1 as f64 / w as f64,
         top: y0 as f64 / h as f64,

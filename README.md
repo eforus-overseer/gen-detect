@@ -88,11 +88,31 @@ Only a **trusted** camera capture can make the metadata answer *authentic*. An u
 
 Captions, artist and creator names are never matched, because a photo of the aurora isn't Grok and "Flux Photography" isn't FLUX. A bare company name never counts on its own either, since a Pixel phone photo has `Make: Google`. If the metadata says "AI-made" but names no generator, Mode 2 still classifies the pixels and notes what the metadata said. Rules live in [`config/provenance.toml`](config/provenance.toml).
 
+**Metadata present: a real ChatGPT image with its C2PA manifest.** This [ChatGPT image of a cat on a skateboard](https://github.com/contentauth/example-assets/blob/main/images/ChatGPT_Image.png) from the Content Authenticity Initiative's [example assets](https://github.com/contentauth/example-assets) (MIT) still carries its original C2PA manifest: claim generator **ChatGPT**, software agent **GPT-4o**, signer **OpenAI**. With **Check file metadata first** on, the UI reads the manifest and answers **Openai** in Mode 2 in 5 ms at $0.000000, with no model call. The signature is intact, but OpenAI's signer is not on the bundled C2PA trust list and its signing certificate has expired, so the card says **signed, signer not verified**.
+
+![Mode 2 answered from the file's own C2PA manifest: a ChatGPT image of a cat on a skateboard, Openai, signed by OpenAI, signer not verified, no model call](docs/showcase/img/ui-chatgpt-c2pa-metadata.png)
+
 **Example: photorealistic images with no metadata.** Two images posted on X as "Muse Image 2" generations ([post](https://x.com/chrisonss/status/2136104641221755345) and the [earlier post it quotes](https://x.com/chrisonss/status/2135716125165957139)). Neither JPEG carries EXIF, XMP or C2PA data, so with **Check file metadata first** on, the metadata step finds nothing and TypeSafe Jev classifies the pixels. In Mode 1 it flags both **generated**: 78.0% for the jungle-stream image (confidence 56%, 3 regions flagged) and 80.0% for the coastal image (confidence 60%, 1 region flagged). Both files were resized to 1176×1568 before sending.
 
 | Jungle-stream image → generated 78.0% | Coastal image → generated 80.0% |
 |:---:|:---:|
 | ![Jev Mode 1 on the Muse Image 2 jungle-stream image: generated 78.0%, red boxes on the face, hands and hip](docs/showcase/img/ui-muse-image2-jungle-mode1.png) | ![Jev Mode 1 on the Muse Image 2 coastal image: generated 80.0%, red box on the raised hand and hair](docs/showcase/img/ui-muse-image2-coast-mode1.png) |
+
+**Mode 2 on the same two images (open-set attribution).** Muse Image 2 is not one of the 15 Mode 2 options, so the models can only name the closest family they know. In the UI, Mode 2 runs only after Mode 1 says *generated*, with `real` removed, so it has to name a generator. TypeSafe Jev picks **Midjourney** for both: 39.0% for the jungle-stream image (then Flux 22.0%) and 25.0% for the coastal image (then Grok 22.0%, Flux 19.0%). Neither is a confident attribution.
+
+| Jungle-stream image → Midjourney 39.0% | Coastal image → Midjourney 25.0% |
+|:---:|:---:|
+| ![Jev Mode 2 on the Muse Image 2 jungle-stream image: Midjourney 39.0%, Flux 22.0%](docs/showcase/img/ui-muse-image2-jungle-mode2.png) | ![Jev Mode 2 on the Muse Image 2 coastal image: Midjourney 25.0%, Grok 22.0%, Flux 19.0%](docs/showcase/img/ui-muse-image2-coast-mode2.png) |
+
+The same images through the `detect --mode 2` CLI, which scores all 15 options including `real` (unlike the UI, it is not gated on Mode 1):
+
+| model | jungle-stream image | coastal image |
+|---|---|---|
+| TypeSafe Jev (`jev-1.16`) | midjourney 32%, real 24%, flux 14% | real 25%, flux 18%, midjourney 16%, grok 15% |
+| Gemini Decision 1 | flux 41.7%, midjourney 16.0%, real 11.3% | real 46.9%, flux 14.8%, midjourney 11.1% |
+| Perplexity Decider | real 59.6%, flux 11.8%, midjourney 7.2% | real 51.9%, flux 13.8%, google 6.8% |
+
+The probability is spread thin and the top pick changes with the model, which fits the benchmark finding that attribution is much harder than real-vs-generated detection, especially for a generator outside the option set.
 
 This step is **UI only**. Evals and the benchmark numbers below stay pixel-only. An offline check (`gen-detect inspect-meta --dataset openfake`, no API calls) shows how much it would cover:
 
