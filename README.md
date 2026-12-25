@@ -7,6 +7,10 @@ web UI that sends the same images to decision models through OpenRouter's Decisi
 seven datasets. The web UI dropdown offers all six, plus Google's newest **Gemini Decision 2** (released
 2026-12-15, in the UI but not benchmarked yet).
 
+> **Project page:** [eforus-overseer.github.io/gen-detect](https://eforus-overseer.github.io/gen-detect/) with the benchmark results, ROC curves, UI showcase and the [50-sample gallery](https://eforus-overseer.github.io/gen-detect/#demo).  
+> **Interactive demo:** run [`cargo run --release -- serve`](#use) locally, then click any of the 50 samples or drop your own image and classify it with any model ([demo setup on the project page](https://eforus-overseer.github.io/gen-detect/#local-demo)).
+
+
 ## What's a decision model?
 
 A decision model is a transformer LLM that is fine-tuned or post-trained to make decisions rather than

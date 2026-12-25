@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gen-detect: AI-generated image detection with decision models</title>
+<meta name="description" content="gen-detect benchmarks decision models on AI-generated image detection: Mode 1 detection, Mode 2 generator attribution, ROC curves, UI showcase and 50 sample images.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a78d6'/%3E%3Ccircle cx='14' cy='14' r='7' fill='none' stroke='white' stroke-width='3'/%3E%3Cpath d='M19 19l7 7' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("gen-detect-theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<style>
+  :root {
+    --bg: #fcfcfb; --surface: #ffffff; --surface2: #f4f3ef; --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
+    --line: #e1e0d9; --axis: #c3c2b7; --accent: #2a78d6; --accent-ink: #ffffff;
+    --jev: #2a78d6; --pplx: #eb6834; --clef: #1baf7a; --gemini: #7c5cd6; --liquid: #c9a227; --msft: #d6456f; --luna: #4b4a46;
+    --shadow: 0 1px 2px rgba(11,11,11,.04), 0 8px 24px rgba(11,11,11,.05);
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --bg: #1a1a19; --surface: #212120; --surface2: #262625; --ink: #f0efec; --ink2: #c3c2b7; --muted: #898781;
+    --line: #2c2c2a; --axis: #383835; --accent: #3987e5; --accent-ink: #0b0b0b;
+    --jev: #3987e5; --pplx: #d95926; --clef: #199e70; --gemini: #9275e6; --liquid: #bb9620; --msft: #e5608a; --luna: #b8b6ae;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  img { max-width: 100%; height: auto; display: block; }
+  code, pre, kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: .9em; }
+  code { background: var(--surface2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 12px; top: 12px; background: var(--surface); padding: 8px 12px; z-index: 50; }
+
+  header.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
+  .top .wrap { display: flex; align-items: center; gap: 18px; height: 60px; }
+  .brand { font-weight: 700; letter-spacing: -.01em; color: var(--ink); text-decoration: none; font-size: 17px; }
+  .brand span { color: var(--muted); font-weight: 500; }
+  nav.links { display: flex; gap: 18px; margin-left: auto; font-size: 14px; }
+  nav.links a { color: var(--ink2); text-decoration: none; }
+  nav.links a:hover { color: var(--ink); }
+  .theme { border: 1px solid var(--line); background: var(--surface); color: var(--ink2); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; }
+  .theme:hover { border-color: var(--axis); color: var(--ink); }
+
+  .hero { padding: 72px 0 40px; }
+  .eyebrow { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 14px; }
+  h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.05; letter-spacing: -.03em; margin: 0 0 18px; }
+  .lede { font-size: clamp(17px, 2vw, 20px); color: var(--ink2); max-width: 760px; margin: 0 0 28px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 10px; padding: 10px 16px; font-size: 15px; font-weight: 600; text-decoration: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  .btn:hover { border-color: var(--axis); }
+  .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 44px; }
+  .stat { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; background: var(--surface); }
+  .stat b { display: block; font-size: 28px; letter-spacing: -.02em; line-height: 1.2; }
+  .stat span { color: var(--ink2); font-size: 14px; }
+
+  section { padding: 56px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: clamp(26px, 3.4vw, 34px); letter-spacing: -.02em; margin: 0 0 10px; line-height: 1.15; }
+  h3 { font-size: 19px; margin: 36px 0 10px; letter-spacing: -.01em; }
+  .sub { color: var(--ink2); max-width: 780px; margin: 0 0 24px; }
+  .muted { color: var(--muted); }
+
+  figure { margin: 0; }
+  figure.chart { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px; box-shadow: var(--shadow); }
+  figure.chart + figure.chart { margin-top: 20px; }
+  figcaption { color: var(--ink2); font-size: 14px; margin-top: 10px; padding: 0 4px; }
+  .chart img { border-radius: 8px; }
+  :root[data-theme="light"] img.dark, :root[data-theme="dark"] img.light { display: none; }
+
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); margin: 20px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 12px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child, td.l, th.l { text-align: left; }
+  thead th { color: var(--ink2); font-weight: 600; background: var(--surface2); }
+  tbody tr:last-child td { border-bottom: 0; }
+  td b { font-weight: 700; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+
+  .findings { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 24px; }
+  .finding { border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; background: var(--surface); }
+  .finding h4 { margin: 0 0 6px; font-size: 16px; }
+  .finding p { margin: 0; color: var(--ink2); font-size: 15px; }
+  .callout { border-left: 3px solid var(--luna); background: var(--surface2); border-radius: 0 12px 12px 0; padding: 14px 18px; margin: 20px 0; color: var(--ink2); }
+  .callout b { color: var(--ink); }
+
+  .shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .shots figure { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 10px; box-shadow: var(--shadow); }
+  .shots img { border-radius: 8px; }
+  .shots .wide { grid-column: 1 / -1; }
+  .shots h4 { margin: 12px 4px 2px; font-size: 15px; }
+  .shots figcaption { margin-top: 0; margin-bottom: 4px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+  .chip { border: 1px solid var(--line); background: var(--surface); color: var(--ink2); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 14px; }
+  .chip:hover { border-color: var(--axis); color: var(--ink); }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .tile { position: relative; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; padding: 0; background: var(--surface); text-align: left; font: inherit; color: inherit; transition: transform .12s ease, border-color .12s ease; }
+  .tile:hover, .tile:focus-visible { border-color: var(--accent); transform: translateY(-1px); outline: none; }
+  .tile img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: var(--surface2); }
+  .tile .cap { display: block; padding: 7px 10px 8px; font-size: 12.5px; line-height: 1.35; }
+  .tile .cap b { display: block; font-weight: 600; font-size: 13px; }
+  .tile .cap span { color: var(--muted); }
+  .gallery-note { color: var(--muted); font-size: 13px; margin-top: 14px; }
+
+  dialog.lightbox { border: 1px solid var(--line); border-radius: 18px; padding: 0; background: var(--surface); color: var(--ink); max-width: min(920px, calc(100vw - 32px)); width: 920px; box-shadow: 0 24px 64px rgba(0,0,0,.35); }
+  dialog.lightbox::backdrop { background: rgba(0,0,0,.6); }
+  .lb { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(240px, 1fr); }
+  .lb .pic { background: var(--surface2); display: flex; align-items: center; justify-content: center; }
+  .lb .pic img { max-height: 78vh; object-fit: contain; }
+  .lb .meta { padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+  .lb h3 { margin: 0; font-size: 22px; }
+  .lb dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 15px; }
+  .lb dt { color: var(--muted); }
+  .lb dd { margin: 0; font-weight: 600; }
+  .lb .nav { display: flex; gap: 8px; margin-top: auto; }
+  .lb button { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 9px; padding: 7px 12px; font: inherit; font-size: 14px; }
+  .lb button:hover { border-color: var(--axis); }
+  .lb .close { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; padding: 0; border-radius: 50%; font-size: 18px; line-height: 1; }
+  .lb .hint { color: var(--ink2); font-size: 14px; margin: 0; }
+
+  pre { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; overflow-x: auto; line-height: 1.55; margin: 16px 0; }
+  pre code { background: none; border: 0; padding: 0; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 20px; }
+  .step { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; background: var(--surface); }
+  .step b { display: block; margin-bottom: 4px; }
+  .step p { margin: 0; color: var(--ink2); font-size: 15px; }
+
+  footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--ink2); font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+
+  @media (max-width: 860px) {
+    nav.links a.hide-sm { display: none; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .findings, .shots, .steps { grid-template-columns: 1fr; }
+    .lb { grid-template-columns: 1fr; }
+    .lb .pic img { max-height: 55vh; }
+  }
+  @media (max-width: 520px) {
+    .wrap { padding: 0 16px; }
+    nav.links { gap: 12px; }
+    .hero { padding-top: 44px; }
+    .gallery { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top">gen<span>-</span>detect</a>
+    <nav class="links" aria-label="Page sections">
+      <a href="#results">Results</a>
+      <a href="#showcase" class="hide-sm">Showcase</a>
+      <a href="#demo">Samples</a>
+      <a href="#local-demo" class="hide-sm">Run locally</a>
+      <a href="https://github.com/eforus-overseer/gen-detect">GitHub</a>
+    </nav>
+    <button class="theme" id="themeToggle" type="button" aria-label="Switch color theme">Dark</button>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap" id="top">
+  <div class="hero">
+    <p class="eyebrow">Open-source benchmark · Rust</p>
+    <h1>AI-generated image detection with decision models</h1>
+    <p class="lede"><b>gen-detect</b> is a fast Rust detector and web UI that sends the same images to decision models and scores them head-to-head: TypeSafe Jev, Perplexity Decider, Cloudflare Clef, Google Gemini Decision 1, Liquid D1 Ultra, Microsoft Decision 1.1 and OpenAI GPT-6 Luna. Mode 1 asks <i>generated or authentic?</i>; Mode 2 asks <i>which generator made it?</i></p>
+    <div class="cta">
+      <a class="btn primary" href="#results">Benchmark results</a>
+      <a class="btn" href="#demo">50-sample gallery</a>
+      <a class="btn" href="#showcase">UI showcase</a>
+      <a class="btn" href="#local-demo">Interactive demo (local)</a>
+      <a class="btn" href="https://github.com/eforus-overseer/gen-detect">Source on GitHub</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>7</b><span>Mode 1 benchmark datasets</span></div>
+      <div class="stat"><b>7</b><span>decision models compared</span></div>
+      <div class="stat"><b>15</b><span>generator families in Mode 2</span></div>
+      <div class="stat"><b>50</b><span>AI-generated sample images</span></div>
+    </div>
+  </div>
+</div>
+
+<section id="results">
+  <div class="wrap">
+    <p class="eyebrow">Benchmark</p>
+    <h2>Mode 1: generated or authentic?</h2>
+    <p class="sub">All models are scored on identical images across 7 datasets. Metrics are precision, recall and F1 for the positive class <code>generated</code>. Best F1 per row in bold. GPT-6 Luna was run on the four Hugging Face sets only; N/A marks the three Kaggle sets, which were not run.</p>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th class="l">Dataset</th><th>n</th><th>Jev</th><th>Perplexity</th><th>Clef</th><th>Gemini</th><th>Liquid</th><th>Microsoft</th><th>GPT-6 Luna</th></tr></thead>
+        <tbody>
+          <tr><td class="l">GenImage + CommunityForensics</td><td>1,644</td><td>0.832</td><td>0.522</td><td>0.474</td><td><b>0.912</b></td><td>0.719</td><td>0.868</td><td>0.685</td></tr>
+          <tr><td class="l">Kaggle AI-vs-Human (stock photos)</td><td>4,000</td><td>0.852</td><td>0.569</td><td>0.607</td><td><b>0.979</b></td><td>0.910</td><td>0.857</td><td>N/A</td></tr>
+          <tr><td class="l">tristanzhang32 AI-vs-real (Kaggle)</td><td>1,000</td><td>0.912</td><td>0.822</td><td>0.873</td><td><b>0.951</b></td><td>0.941</td><td>0.840</td><td>N/A</td></tr>
+          <tr><td class="l">AI art vs real art (OmAlve)</td><td>868</td><td>0.812</td><td>0.849</td><td>0.856</td><td><b>0.862</b></td><td>0.849</td><td>0.795</td><td>0.848</td></tr>
+          <tr><td class="l">Face-swap deepfakes (Hemg)</td><td>1,000</td><td><b>0.441</b></td><td>0.016</td><td>0.004</td><td>0.431</td><td>0.047</td><td>0.069</td><td>0.008</td></tr>
+          <tr><td class="l">CIFAKE, 32x32 px (Kaggle)</td><td>1,000</td><td><b>0.615</b></td><td>0.028</td><td>0.020</td><td>0.447</td><td>0.024</td><td>0.043</td><td>N/A</td></tr>
+          <tr><td class="l">Defactify (MS COCO real + 5 generators)</td><td>7,522</td><td>0.891</td><td>0.594</td><td>0.612</td><td><b>0.941</b></td><td>0.848</td><td>0.926</td><td>0.751</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="chart">
+      <img class="light" src="charts/prf1-by-dataset-light.png" alt="Precision, recall and F1 by dataset for each model" loading="lazy" width="1760" height="1344">
+      <img class="dark" src="charts/prf1-by-dataset-dark.png" alt="Precision, recall and F1 by dataset for each model" loading="lazy" width="1760" height="1344">
+      <figcaption>Precision, recall and F1 by dataset.</figcaption>
+    </figure>
+    <figure class="chart">
+      <img class="light" src="charts/operating-points-light.png" alt="Operating points by dataset: recall against precision for each model" loading="lazy" width="1920" height="1056">
+      <img class="dark" src="charts/operating-points-dark.png" alt="Operating points by dataset: recall against precision for each model" loading="lazy" width="1920" height="1056">
+      <figcaption>Operating points by dataset.</figcaption>
+    </figure>
+
+    <div class="findings">
+      <div class="finding"><h4>Gemini leads on 5 of 7 sets</h4><p>Gemini Decision 1 has the best F1 on 5 of 7 datasets with high recall and high precision: F1 0.979 on Kaggle AI-vs-Human, 0.941 on Defactify and 0.912 on GenImage + CommunityForensics.</p></div>
+      <div class="finding"><h4>Jev leads where everyone is weak</h4><p>Jev keeps the lead on face swaps (F1 0.441) and CIFAKE (F1 0.615), the two sets where every model struggles.</p></div>
+      <div class="finding"><h4>Different operating points</h4><p>Perplexity, Clef and Liquid are high-precision / low-recall, best when a false alarm is costly. Microsoft sits in the middle. Jev and Gemini are the high-recall end.</p></div>
+      <div class="finding"><h4>GPT-6 Luna is conservative</h4><p>High precision (0.989 on GenImage + CommunityForensics, 0.996 on Defactify) but low recall (0.524 and 0.603). On AI art it reaches F1 0.848; on face swaps it flags almost nothing (recall 0.004).</p></div>
+    </div>
+
+    <h3>GPT-6 Luna ROC curves and thresholds</h3>
+    <p class="sub">At the default 0.5 verdict GPT-6 Luna looks weak on F1, but its saved per-image probabilities separate generated from real images well on three of the four sets; it is just conservative. The chart draws the full GPT-6 Luna ROC curve for each Hugging Face set (diamond = its default 0.5 verdict, ring = the threshold with the best F1). The other six models appear only as dots at their default 0.5 operating points, because only their confusion-matrix totals were saved, not per-image probabilities.</p>
+    <figure class="chart">
+      <img class="light" src="charts/luna-roc-light.png" alt="Mode 1 ROC curves for GPT-6 Luna on GenImage + CommunityForensics, AI art, face swaps and Defactify, with the other six models shown as dots at their default 0.5 operating points" loading="lazy" width="1760" height="1664">
+      <img class="dark" src="charts/luna-roc-dark.png" alt="Mode 1 ROC curves for GPT-6 Luna on GenImage + CommunityForensics, AI art, face swaps and Defactify, with the other six models shown as dots at their default 0.5 operating points" loading="lazy" width="1760" height="1664">
+      <figcaption>Mode 1 ROC curves: GPT-6 Luna across thresholds vs the other models at their default 0.5.</figcaption>
+    </figure>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th class="l">Dataset</th><th>AUROC</th><th>F1 at default 0.5</th><th>Best F1</th><th>Best-F1 threshold</th></tr></thead>
+        <tbody>
+          <tr><td class="l">GenImage + CommunityForensics</td><td>0.916</td><td>0.685</td><td>0.874</td><td>0.01</td></tr>
+          <tr><td class="l">AI art (OmAlve)</td><td>0.889</td><td>0.848</td><td>0.851</td><td>0.55</td></tr>
+          <tr><td class="l">Face swaps (Hemg)</td><td>0.567</td><td>0.008</td><td>0.405</td><td>0.01</td></tr>
+          <tr><td class="l">Defactify</td><td>0.953</td><td>0.751</td><td>0.924</td><td>0.01</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout"><b>Threshold calibration.</b> Lowering GPT-6 Luna's threshold from 0.5 to 0.01 lifts F1 from 0.751 to 0.924 on Defactify and from 0.685 to 0.874 on GenImage + CommunityForensics. AI art is already near its best around 0.5 (F1 0.848, vs 0.851 at 0.55). Face swaps stay close to chance at every threshold (AUROC 0.567; best non-trivial F1 0.405 at 0.01).</div>
+
+    <h3>Mode 2: which generator made it?</h3>
+    <p class="sub">Attribution is much harder than detection: no model goes above 0.43 macro-F1. The production question offers 15 generator families, but each dataset contains only 4 to 10, so results are scored three ways: <b>open</b> (all 15 offered), <b>open, re-picked</b> (the same answers re-picked among the dataset's classes, no new API calls) and <b>closed</b> (a re-run offering only the dataset's classes, oracle knowledge a real deployment doesn't have). GPT-6 Luna was not run in Mode 2.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th class="l">Dataset</th><th class="l">Condition</th><th>Jev</th><th>Perplexity</th><th>Clef</th><th>Gemini</th><th>Liquid</th><th>Microsoft</th></tr></thead>
+        <tbody>
+          <tr><td class="l">Tiny-GenImage</td><td class="l">open (15)</td><td>0.373</td><td>0.216</td><td>0.179</td><td><b>0.385</b></td><td>0.243</td><td>0.261</td></tr>
+          <tr><td class="l"></td><td class="l">open, re-picked</td><td>0.381</td><td>0.237</td><td>0.214</td><td><b>0.420</b></td><td>0.261</td><td>0.264</td></tr>
+          <tr><td class="l"></td><td class="l">closed (5)</td><td>0.390</td><td>0.251</td><td>0.224</td><td><b>0.394</b></td><td>0.282</td><td>0.361</td></tr>
+          <tr><td class="l">Community-Forensics</td><td class="l">open (15)</td><td>0.199</td><td>0.153</td><td>0.123</td><td><b>0.263</b></td><td>0.203</td><td>0.238</td></tr>
+          <tr><td class="l"></td><td class="l">open, re-picked</td><td>0.205</td><td>0.153</td><td>0.123</td><td><b>0.263</b></td><td>0.202</td><td>0.238</td></tr>
+          <tr><td class="l"></td><td class="l">closed (10)</td><td>0.196</td><td>0.148</td><td>0.120</td><td><b>0.268</b></td><td>0.207</td><td>0.252</td></tr>
+          <tr><td class="l">Defactify</td><td class="l">open (15)</td><td><b>0.389</b></td><td>0.268</td><td>0.220</td><td>0.344</td><td>0.220</td><td>0.181</td></tr>
+          <tr><td class="l"></td><td class="l">open, re-picked</td><td><b>0.397</b></td><td>0.260</td><td>0.221</td><td>0.343</td><td>0.220</td><td>0.209</td></tr>
+          <tr><td class="l"></td><td class="l">closed (4)</td><td>0.413</td><td>0.248</td><td>0.194</td><td><b>0.430</b></td><td>0.268</td><td>0.232</td></tr>
+          <tr><td class="l">OpenFake+ (14 of 15)</td><td class="l">open (15)</td><td>0.182</td><td>0.147</td><td>0.121</td><td><b>0.216</b></td><td>0.188</td><td>0.169</td></tr>
+          <tr><td class="l"></td><td class="l">open, re-picked</td><td>0.181</td><td>0.147</td><td>0.121</td><td><b>0.216</b></td><td>0.187</td><td>0.169</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub">On <b>OpenFake+</b>, a 2,013-image set covering 14 of the 15 families, macro-F1 is 0.12 to 0.22, with Gemini best. Asking again with the 15 options shuffled per image changes no ranking. Full tables, per-class scores and confusion matrices: <a href="RESULTS.md">docs/RESULTS.md</a>.</p>
+  </div>
+</section>
+
+<section id="showcase">
+  <div class="wrap">
+    <p class="eyebrow">Showcase</p>
+    <h2>The web UI in action</h2>
+    <p class="sub">Before any model call, the UI reads the uploaded file's own metadata. If that names the generator, the metadata answers and no model is called. If it doesn't, the pixels are classified as usual.</p>
+
+    <div class="shots">
+      <figure class="wide">
+        <img src="showcase/img/ui-chatgpt-c2pa-metadata.png" alt="Mode 2 answered from the file's own C2PA manifest: a ChatGPT image of a cat on a skateboard, Openai, signed by OpenAI, signer not verified, no model call" loading="lazy" width="2400" height="1440">
+        <h4>Metadata present: a ChatGPT image with its C2PA manifest</h4>
+        <figcaption>The manifest names claim generator ChatGPT, software GPT-4o and signer OpenAI. Mode 2 answers <b>Openai</b> in 5 ms at $0.000000, with no model call. The signer is not on the bundled C2PA trust list and its certificate has expired, so the card says <i>signed, signer not verified</i>.</figcaption>
+      </figure>
+    </div>
+
+    <h3>Photorealistic images with no metadata</h3>
+    <p class="sub">Two images posted on X as "Muse Image 2" generations. Neither JPEG carries EXIF, XMP or C2PA data, so TypeSafe Jev classifies the pixels. In Mode 1 it flags both <b>generated</b>: 78.0% for the jungle-stream image and 80.0% for the coastal image.</p>
+    <div class="shots">
+      <figure>
+        <img src="showcase/img/ui-muse-image2-jungle-mode1.png" alt="Jev Mode 1 on the Muse Image 2 jungle-stream image: generated 78.0%, red boxes on the face, hands and hip" loading="lazy" width="2400" height="1440">
+        <h4>Jungle-stream image, Mode 1</h4>
+        <figcaption>Generated 78.0% (confidence 56%, 3 regions flagged).</figcaption>
+      </figure>
+      <figure>
+        <img src="showcase/img/ui-muse-image2-coast-mode1.png" alt="Jev Mode 1 on the Muse Image 2 coastal image: generated 80.0%, red box on the raised hand and hair" loading="lazy" width="2400" height="1440">
+        <h4>Coastal image, Mode 1</h4>
+        <figcaption>Generated 80.0% (confidence 60%, 1 region flagged).</figcaption>
+      </figure>
+    </div>
+
+    <h3>Mode 2 on the same two images</h3>
+    <p class="sub">Muse Image 2 is not one of the 15 Mode 2 options, so the models can only name the closest family they know. TypeSafe Jev picks <b>Midjourney</b> for both: 39.0% for the jungle-stream image (then Flux 22.0%) and 25.0% for the coastal image (then Grok 22.0%, Flux 19.0%). Neither is a confident attribution.</p>
+    <div class="shots">
+      <figure>
+        <img src="showcase/img/ui-muse-image2-jungle-mode2.png" alt="Jev Mode 2 on the Muse Image 2 jungle-stream image: Midjourney 39.0%, Flux 22.0%" loading="lazy" width="2400" height="1440">
+        <h4>Jungle-stream image, Mode 2</h4>
+        <figcaption>Midjourney 39.0%, Flux 22.0%.</figcaption>
+      </figure>
+      <figure>
+        <img src="showcase/img/ui-muse-image2-coast-mode2.png" alt="Jev Mode 2 on the Muse Image 2 coastal image: Midjourney 25.0%, Grok 22.0%, Flux 19.0%" loading="lazy" width="2400" height="1440">
+        <h4>Coastal image, Mode 2</h4>
+        <figcaption>Midjourney 25.0%, Grok 22.0%, Flux 19.0%.</figcaption>
+      </figure>
+    </div>
+    <p class="sub" style="margin-top:20px">More screenshots: <a href="showcase/README.md">docs/showcase</a> on GitHub (<a href="https://github.com/eforus-overseer/gen-detect/blob/main/docs/showcase/README.md">showcase README</a>).</p>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="wrap">
+    <p class="eyebrow">Sample gallery</p>
+    <h2>50 AI-generated samples</h2>
+    <p class="sub">Benchmark images from four datasets: 20 from Defactify (SD 2.1, SDXL, SD 3, DALL-E 3, Midjourney), 13 from Community Forensics, 11 from Tiny-GenImage and 6 from AI art (OmAlve). Filter by dataset, then click any image to see its dataset, generator and ground truth. To classify them with any of the models, run the <a href="#local-demo">local interactive demo</a>.</p>
+    <div class="chips" id="chips" role="group" aria-label="Filter samples by dataset"></div>
+    <div class="gallery" id="gallery" aria-live="polite"><noscript>The gallery needs JavaScript. The images are listed in <a href="samples/samples.json">samples/samples.json</a>.</noscript></div>
+    <p class="gallery-note" id="galleryNote"></p>
+    <p class="gallery-note">Images are resized copies (at most 720 px, JPEG quality 82) of images from the Hugging Face datasets, which keep their own licenses (Tiny-GenImage and Community Forensics are CC BY-NC-SA 4.0). Sources: <a href="samples/ATTRIBUTION.md">samples/ATTRIBUTION.md</a>.</p>
+  </div>
+</section>
+
+<section id="local-demo">
+  <div class="wrap">
+    <p class="eyebrow">Interactive demo</p>
+    <h2>Run the interactive demo locally</h2>
+    <p class="sub">The classifier runs on your machine and calls the models with your own API key, so the live classification demo is one command away. It works with <code>OPENROUTER_API_KEY</code> (every model through OpenRouter) or <code>OPENAI_API_KEY</code> (GPT-6 Luna directly on OpenAI).</p>
+<pre><code>git clone https://github.com/eforus-overseer/gen-detect
+cd gen-detect
+cp .env.example .env            # add OPENROUTER_API_KEY and/or OPENAI_API_KEY
+cargo run --release -- serve</code></pre>
+    <div class="steps">
+      <div class="step"><b>1. Open the UI</b><p><code>serve</code> opens the browser automatically. Drop, pick or paste an image (PNG, JPEG, WebP or AVIF).</p></div>
+      <div class="step"><b>2. Pick a model and mode</b><p>Choose any of the 7 models in the dropdown and Mode 1 or Mode 2. Results are cached per model and mode.</p></div>
+      <div class="step"><b>3. Try the 50 samples</b><p>The same 50 samples appear under the drop area. Click one to load and classify it with the selected model, or use your own image.</p></div>
+    </div>
+    <figure class="chart" style="margin-top:24px">
+      <img src="showcase/img/ui-live-classification.png" alt="Live UI classification: a chocolate-lab image flagged generated, red box on the most telling region" loading="lazy" width="1200" height="863">
+      <figcaption>Live classification in the local UI. For Jev, a red box marks the most telling artifact region.</figcaption>
+    </figure>
+  </div>
+</section>
+</main>
+
+<dialog class="lightbox" id="lightbox" aria-labelledby="lbTitle">
+  <div class="lb" style="position:relative">
+    <button class="close" type="button" id="lbClose" aria-label="Close preview">&times;</button>
+    <div class="pic"><img id="lbImg" alt=""></div>
+    <div class="meta">
+      <h3 id="lbTitle"></h3>
+      <dl>
+        <dt>Dataset</dt><dd id="lbDataset"></dd>
+        <dt>Generator</dt><dd id="lbGenerator"></dd>
+        <dt>Ground truth</dt><dd id="lbTruth"></dd>
+        <dt>Size</dt><dd id="lbSize"></dd>
+      </dl>
+      <p class="hint">To classify this image with any model, open it in the <a href="#local-demo">local interactive demo</a>, where the same gallery sits under the drop area.</p>
+      <div class="nav">
+        <button type="button" id="lbPrev">&larr; Previous</button>
+        <button type="button" id="lbNext">Next &rarr;</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<footer>
+  <div class="wrap">
+    <span>gen-detect</span>
+    <a href="https://github.com/eforus-overseer/gen-detect">GitHub repository</a>
+    <a href="RESULTS.md">Full results</a>
+    <a href="https://github.com/eforus-overseer/gen-detect/blob/main/docs/showcase/README.md">Showcase</a>
+    <a href="#demo">50-sample gallery</a>
+    <a href="#local-demo">Local demo</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Theme toggle
+  var root = document.documentElement, toggle = document.getElementById("themeToggle");
+  function paint() { toggle.textContent = root.dataset.theme === "dark" ? "Light" : "Dark"; }
+  toggle.addEventListener("click", function () {
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("gen-detect-theme", root.dataset.theme); } catch (e) {}
+    paint();
+  });
+  paint();
+
+  // 50-sample gallery (samples/samples.json, copied from static/samples at deploy time)
+  var ORDER = [
+    ["defactify", "Defactify"],
+    ["community-forensics", "Community Forensics"],
+    ["tiny-genimage", "Tiny-GenImage"],
+    ["real-vs-ai-art", "AI art"]
+  ];
+  var samples = [], filter = "all", shown = [], current = -1;
+  var chips = document.getElementById("chips"), gallery = document.getElementById("gallery");
+  var note = document.getElementById("galleryNote");
+  var lb = document.getElementById("lightbox");
+
+  function renderChips() {
+    var counts = {};
+    samples.forEach(function (s) { counts[s.dataset] = (counts[s.dataset] || 0) + 1; });
+    var opts = [["all", "All (" + samples.length + ")"]].concat(ORDER.filter(function (o) { return counts[o[0]]; })
+      .map(function (o) { return [o[0], o[1] + " (" + counts[o[0]] + ")"]; }));
+    chips.replaceChildren.apply(chips, opts.map(function (o) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = o[1]; b.dataset.filter = o[0];
+      b.setAttribute("aria-pressed", String(o[0] === filter));
+      b.addEventListener("click", function () { filter = o[0]; renderChips(); renderGallery(); });
+      return b;
+    }));
+  }
+
+  function renderGallery() {
+    shown = samples.filter(function (s) { return filter === "all" || s.dataset === filter; });
+    gallery.replaceChildren.apply(gallery, shown.map(function (s, i) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "tile";
+      b.setAttribute("aria-label", s.generator + " image from " + s.dataset_label + ", ground truth " + s.truth);
+      var img = document.createElement("img");
+      img.src = "samples/" + s.file; img.loading = "lazy"; img.decoding = "async";
+      img.width = s.width; img.height = s.height;
+      img.alt = s.generator + " image from " + s.dataset_label;
+      var cap = document.createElement("span"); cap.className = "cap";
+      var g = document.createElement("b"); g.textContent = s.generator;
+      var d = document.createElement("span"); d.textContent = s.dataset_label;
+      cap.append(g, d); b.append(img, cap);
+      b.addEventListener("click", function () { openLightbox(i); });
+      return b;
+    }));
+    note.textContent = "Showing " + shown.length + " of " + samples.length + " samples.";
+  }
+
+  function fill(i) {
+    current = (i + shown.length) % shown.length;
+    var s = shown[current];
+    document.getElementById("lbImg").src = "samples/" + s.file;
+    document.getElementById("lbImg").alt = s.generator + " image from " + s.dataset_label;
+    document.getElementById("lbTitle").textContent = s.generator;
+    document.getElementById("lbDataset").textContent = s.dataset_label;
+    document.getElementById("lbGenerator").textContent = s.generator;
+    document.getElementById("lbTruth").textContent = s.truth;
+    document.getElementById("lbSize").textContent = s.width + " x " + s.height + " px";
+  }
+  function openLightbox(i) {
+    fill(i);
+    if (typeof lb.showModal === "function") lb.showModal(); else lb.setAttribute("open", "");
+  }
+  document.getElementById("lbClose").addEventListener("click", function () { lb.close(); });
+  document.getElementById("lbPrev").addEventListener("click", function () { fill(current - 1); });
+  document.getElementById("lbNext").addEventListener("click", function () { fill(current + 1); });
+  lb.addEventListener("click", function (e) { if (e.target === lb) lb.close(); });
+  lb.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft") fill(current - 1);
+    if (e.key === "ArrowRight") fill(current + 1);
+  });
+
+  fetch("samples/samples.json").then(function (r) {
+    if (!r.ok) throw new Error("samples.json " + r.status);
+    return r.json();
+  }).then(function (m) {
+    samples = m.samples || [];
+    renderChips(); renderGallery();
+  }).catch(function () {
+    note.textContent = "The sample list could not be loaded.";
+  });
+})();
+</script>
+</body>
+</html>
