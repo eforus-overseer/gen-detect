@@ -154,6 +154,29 @@ else every image was scored.
   whole-image generation.
 - **Kaggle AI-vs-Human / GenImage pool** — Jev well ahead of Perplexity and Clef on F1 (0.852 / 0.832 vs 0.52 to 0.61); Perplexity ahead on precision. Gemini beats Jev on both (F1 0.979 / 0.912).
 
+### GPT-6 Luna ROC curves and thresholds
+
+At the default 0.5 verdict GPT-6 Luna looks weak on F1, but its saved per-image probabilities separate generated from real images well on three of the four sets; it is just conservative. The chart draws the full GPT-6 Luna ROC curve for each Hugging Face set (diamond = its default 0.5 verdict, ring = the threshold with the best F1). The other six models appear only as dots at their default 0.5 operating points, because only their confusion-matrix totals were saved, not per-image probabilities.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="charts/luna-roc-dark.png">
+  <img alt="Mode 1 ROC curves for GPT-6 Luna on GenImage + CommunityForensics, AI art, face swaps and Defactify, with the other six models shown as dots at their default 0.5 operating points" src="charts/luna-roc-light.png">
+</picture>
+
+| dataset | AUROC | F1 at default 0.5 | best F1 | best-F1 threshold |
+|---|---:|---:|---:|---:|
+| GenImage + CommunityForensics | 0.916 | 0.685 | 0.874 | 0.01 |
+| AI art (OmAlve) | 0.889 | 0.848 | 0.851 | 0.55 |
+| Face swaps (Hemg) | 0.567 | 0.008 | 0.405 | 0.01 |
+| Defactify | 0.953 | 0.751 | 0.924 | 0.01 |
+
+- **Defactify** (AUROC 0.953): F1 rises from 0.751 at 0.5 to 0.924 at threshold 0.01.
+- **GenImage + CommunityForensics** (AUROC 0.916): F1 rises from 0.685 at 0.5 to 0.874 at threshold 0.01.
+- **AI art** (AUROC 0.889): already near its best around 0.5 (F1 0.848, vs 0.851 at 0.55).
+- **Face swaps** (AUROC 0.567): close to chance at every threshold; the best non-trivial F1 is 0.405 at 0.01.
+
+A threshold here means "generated" when P(generated) is at least that value. The default verdict calls an image generated only when P(generated) is above 0.5. Curve data: [`charts/results-roc-luna.json`](charts/results-roc-luna.json).
+
 Mode 2 (which generator) now has its own section below, covering all six models on every dataset with
 generator labels. An earlier 6-class spot check (Jev, n=24) is superseded by it.
 
@@ -1267,6 +1290,9 @@ scripts/run_models.sh google/gemini-decision-1 gemini     # also: liquid/d1-ultr
 
 # merge raw runs into docs/charts/results.json, redraw charts, refresh the tables
 python3 scripts/merge_results.py && python3 scripts/make_charts.py && python3 scripts/render_tables.py
+
+# GPT-6 Luna ROC data + charts (reads runs/*-luna/results.jsonl; make_charts.py draws luna-roc-*.png too)
+python3 scripts/export_roc_luna.py && python3 scripts/make_charts.py
 
 # Mode 2: fix stale manifest labels, then open (15 options) and closed (--options) runs per model
 python3 scripts/relabel_manifest.py community-forensics          # writes a timestamped .bak first

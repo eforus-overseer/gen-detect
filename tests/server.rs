@@ -328,3 +328,95 @@ async fn no_hit_sends_identical_model_request() {
         "metadata on/off must not change the model request"
     );
 }
+
+// ---- sample gallery (50 verified GPT-6 Luna Mode 1 true positives) ----
+
+async fn get_bytes(app: axum::Router, uri: &str) -> (StatusCode, axum::http::HeaderMap, Vec<u8>) {
+    let resp = app
+        .oneshot(Request::builder().uri(uri).body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    let status = resp.status();
+    let headers = resp.headers().clone();
+    let bytes = axum::body::to_bytes(resp.into_body(), usize::MAX)
+        .await
+        .unwrap();
+    (status, headers, bytes.to_vec())
+}
+
+#[tokio::test]
+async fn samples_manifest_lists_50_verified_true_positives() {
+    let (app, _s) = app().await;
+    let (status, headers, body) = get_bytes(app, "/api/samples").await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(headers["content-type"], "application/json");
+    let m: Value = serde_json::from_slice(&body).unwrap();
+    let samples = m["samples"].as_array().unwrap();
+    assert_eq!(samples.len(), 50);
+    assert_eq!(m["count"], 50);
+    let mut files = std::collections::HashSet::new();
+    for s in samples {
+        assert_eq!(s["truth"], "generated", "{s}");
+        assert_eq!(s["luna_mode1"]["verdict"], "generated", "{s}");
+        assert!(
+            s["luna_mode1"]["p_generated"].as_f64().unwrap() > 0.5,
+            "{s}"
+        );
+        for key in [
+            "file",
+            "id",
+            "dataset",
+            "dataset_label",
+            "stratum",
+            "generator",
+        ] {
+            assert!(s[key].as_str().is_some_and(|v| !v.is_empty()), "{key}: {s}");
+        }
+        assert!(files.insert(s["file"].as_str().unwrap().to_string()));
+    }
+    assert_eq!(gen_detect::samples::FILES.len(), 50);
+}
+
+#[tokio::test]
+async fn every_sample_image_is_served_as_jpeg() {
+    let (app, _s) = app().await;
+    let (_, _, body) = get_bytes(app.clone(), "/api/samples").await;
+    let m: Value = serde_json::from_slice(&body).unwrap();
+    for s in m["samples"].as_array().unwrap() {
+        let file = s["file"].as_str().unwrap();
+        let (status, headers, bytes) = get_bytes(app.clone(), &format!("/samples/{file}")).await;
+        assert_eq!(status, StatusCode::OK, "{file}");
+        assert_eq!(headers["content-type"], "image/jpeg", "{file}");
+        assert!(
+            bytes.starts_with(&[0xFF, 0xD8, 0xFF]),
+            "{file} is not a JPEG"
+        );
+        let img = image::load_from_memory(&bytes).unwrap();
+        assert_eq!(img.width(), s["width"].as_u64().unwrap() as u32, "{file}");
+        assert_eq!(img.height(), s["height"].as_u64().unwrap() as u32, "{file}");
+        assert!(img.width().max(img.height()) <= 720, "{file}");
+    }
+}
+
+#[tokio::test]
+async fn unknown_sample_is_404() {
+    let (app, _s) = app().await;
+    for uri in [
+        "/samples/nope.jpg",
+        "/samples/samples.json",
+        "/samples/../../Cargo.toml",
+    ] {
+        let (status, _, _) = get_bytes(app.clone(), uri).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{uri}");
+    }
+}
+
+#[tokio::test]
+async fn index_includes_sample_gallery() {
+    let (app, _s) = app().await;
+    let (status, _, body) = get_bytes(app, "/").await;
+    assert_eq!(status, StatusCode::OK);
+    let html = String::from_utf8(body).unwrap();
+    assert!(html.contains("id=\"samples\""));
+    assert!(html.contains("/api/samples"));
+}

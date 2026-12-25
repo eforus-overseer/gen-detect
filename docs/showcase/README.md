@@ -115,3 +115,11 @@ the most telling region.
 > These are synthetic (AI-generated) images, safe to include. The full local example set
 > (`docs/examples/`, which includes real photos) stays gitignored. Annotated with
 > `scripts/annotate_examples.py`; UI shots with Playwright via `cargo run -- serve`.
+
+## Sample gallery: 50 GPT-6 Luna true positives
+
+`cargo run -- serve` shows a scrollable gallery under the drop area with 50 AI-generated benchmark
+images that GPT-6 Luna correctly called generated in Mode 1 (20 Defactify, 11 Tiny-GenImage,
+13 Community Forensics, 6 AI art). Dataset filter chips narrow it, and clicking a thumbnail loads
+the image and classifies it with the selected model and mode. The images and their manifest are in
+[`static/samples/`](../../static/samples/).

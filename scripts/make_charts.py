@@ -10,6 +10,11 @@
                        shuffled option order (dot). The gap is the effect of option order.
 4. order-macro-f1    — Mode 2 macro-F1 per model: fixed order (ring) vs three shuffled orders (dots),
                        with the mean shuffled - fixed change and ✱ when its 95% CI excludes zero.
+5. luna-roc          — Mode 1 ROC curves (docs/charts/results-roc-luna.json, built by
+                       scripts/export_roc_luna.py): 2x2 panels, one per Hugging Face dataset, with the
+                       full GPT-6 Luna ROC curve, a diamond at its default 0.5 verdict, a ring at its
+                       best-F1 threshold, and the other six models as dots at their default 0.5
+                       operating points (only confusion-matrix totals were saved for them).
 
 Palette and marks follow the dataviz skill's reference instance (validated: categorical slot 1 blue
 for Jev, slot 2 orange for Perplexity; both modes pass every check, all-pairs). No number on every
@@ -31,6 +36,7 @@ from matplotlib.patches import FancyBboxPatch  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs/charts/results.json"
 PERM = ROOT / "docs/charts/results-perm.json"
+ROC = ROOT / "docs/charts/results-roc-luna.json"
 OUT = ROOT / "docs/charts"
 
 THEMES = {
@@ -253,17 +259,78 @@ def order_macro_f1(perm, mode):
     plt.close(fig)
 
 
+def luna_roc(roc, mode):
+    """2x2 ROC panels: GPT-6 Luna curve + default/best-F1 markers, other models' default points."""
+    t = THEMES[mode]
+    sets = roc["datasets"]
+    luna = t["series"][roc["model"]]
+    fig, axes = plt.subplots(2, 2, figsize=(11, 10.4), facecolor=t["surface"])
+    for ax, d in zip(axes.ravel(), sets):
+        style(ax, t)
+        ax.grid(axis="both", color=t["grid"], linewidth=0.8)
+        ax.plot([0, 1], [0, 1], color=t["axis"], linewidth=1.0, linestyle=(0, (3, 3)), zorder=1)
+        fpr = [p[0] for p in d["curve"]]
+        tpr = [p[1] for p in d["curve"]]
+        ax.step(fpr, tpr, where="post", color=luna, linewidth=2.2, zorder=3)
+        for o in d["other_models"]:
+            ax.scatter([o["fpr"]], [o["tpr"]], s=58, color=t["series"][o["model"]],
+                       edgecolors=t["surface"], linewidths=1.4, zorder=4)
+        dflt, best = d["default_0_5"], d["best_f1"]
+        ax.scatter([best["fpr"]], [best["tpr"]], s=150, facecolors="none", edgecolors=luna,
+                   linewidths=2.0, zorder=5)
+        ax.scatter([dflt["fpr"]], [dflt["tpr"]], s=95, marker="D", color=luna,
+                   edgecolors=t["surface"], linewidths=1.4, zorder=6)
+        ax.set_xlim(-0.02, 1.02)
+        ax.set_ylim(-0.02, 1.02)
+        ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0])
+        ax.set_xticklabels(["0", ".25", ".50", ".75", "1.0"])
+        ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
+        ax.set_yticklabels(["0", ".25", ".50", ".75", "1.0"])
+        ax.set_xlabel("false positive rate (real images called generated)", color=t["ink2"], fontsize=9)
+        ax.set_ylabel("true positive rate (generated images caught)", color=t["ink2"], fontsize=9)
+        ax.set_title(f"{d['short']}  (n={d['n']:,})", loc="left", color=t["ink"], fontsize=10.5,
+                     fontweight="bold", pad=8)
+        note = (f"GPT-6 Luna AUROC {d['auroc']:.3f}\n"
+                f"default 0.5: F1 {dflt['f1']:.3f}\n"
+                f"best F1 {best['f1']:.3f} at {best['threshold']:g}")
+        ax.text(0.97, 0.05, note, transform=ax.transAxes, ha="right", va="bottom", fontsize=9,
+                color=t["ink2"], linespacing=1.45,
+                bbox=dict(facecolor=t["surface"], edgecolor="none", alpha=0.85, pad=3))
+    models = [o["model"] for o in sets[0]["other_models"]]
+    handles = [plt.Line2D([0], [0], color=luna, linewidth=2.2),
+               plt.Line2D([0], [0], marker="D", linestyle="", markersize=8, color=luna,
+                          markeredgecolor=t["surface"]),
+               plt.Line2D([0], [0], marker="o", linestyle="", markersize=10, markerfacecolor="none",
+                          markeredgecolor=luna, markeredgewidth=1.8)]
+    labels = ["GPT-6 Luna ROC curve", "GPT-6 Luna default verdict (0.5)", "GPT-6 Luna best-F1 threshold"]
+    handles += [plt.Line2D([0], [0], marker="o", linestyle="", markersize=8, color=t["series"][m],
+                           markeredgecolor=t["surface"]) for m in models]
+    labels += [f"{m} (default 0.5)" for m in models]
+    fig.legend(handles, labels, loc="upper left", bbox_to_anchor=(0.01, 0.955), ncol=3, frameon=False,
+               fontsize=9.5, labelcolor=t["ink"], handletextpad=0.4, columnspacing=1.4)
+    fig.suptitle("Mode 1 ROC curves: GPT-6 Luna across thresholds vs the other models at their default 0.5",
+                 x=0.01, y=0.995, ha="left", color=t["ink"], fontsize=11.5, fontweight="bold")
+    fig.text(0.99, 0.012, "Dashed diagonal: chance. Other models: one point each, from saved confusion-matrix totals.",
+             ha="right", color=t["muted"], fontsize=8.5)
+    fig.tight_layout(rect=(0, 0.025, 1, 0.905))
+    fig.savefig(OUT / f"luna-roc-{mode}.png", dpi=160, facecolor=t["surface"])
+    plt.close(fig)
+
+
 def main():
     plt.rcParams["font.family"] = "sans-serif"
     plt.rcParams["font.sans-serif"] = FONT
     d = json.loads(DATA.read_text())
     perm = json.loads(PERM.read_text()) if PERM.exists() else None
+    roc = json.loads(ROC.read_text()) if ROC.exists() else None
     for mode in THEMES:
         prf1_by_dataset(d, mode)
         operating_points(d, mode)
         if perm:
             order_sensitivity(perm, mode)
             order_macro_f1(perm, mode)
+        if roc:
+            luna_roc(roc, mode)
     print("wrote", sorted(p.name for p in OUT.glob("*.png")))
 
 

@@ -152,6 +152,8 @@ pub fn router_with(state: AppState) -> Router {
         .route("/api/detect", post(detect))
         .route("/api/shutdown", post(shutdown))
         .route("/logos/{file}", get(logo))
+        .route("/api/samples", get(samples_manifest))
+        .route("/samples/{file}", get(sample))
         .layer(DefaultBodyLimit::max(MAX_UPLOAD))
         .with_state(Arc::new(state))
 }
@@ -220,6 +222,30 @@ async fn logo(axum::extract::Path(file): axum::extract::Path<String>) -> Respons
         bytes,
     )
         .into_response()
+}
+
+/// Manifest of the sample gallery (50 verified GPT-6 Luna true positives).
+async fn samples_manifest() -> Response {
+    (
+        [(axum::http::header::CONTENT_TYPE, "application/json")],
+        crate::samples::MANIFEST,
+    )
+        .into_response()
+}
+
+/// One gallery image. Only names listed in the embedded gallery are served.
+async fn sample(axum::extract::Path(file): axum::extract::Path<String>) -> Response {
+    match crate::samples::file(&file) {
+        Some(bytes) => (
+            [
+                (axum::http::header::CONTENT_TYPE, "image/jpeg"),
+                (axum::http::header::CACHE_CONTROL, "public, max-age=86400"),
+            ],
+            bytes,
+        )
+            .into_response(),
+        None => StatusCode::NOT_FOUND.into_response(),
+    }
 }
 
 async fn index() -> Html<&'static str> {
@@ -423,6 +449,9 @@ pub async fn serve(state: AppState, port: u16, open: bool) -> Result<()> {
         );
     }
     eprintln!("   routes: GET /  ·  POST /api/detect  ·  GET /api/health  ·  POST /api/shutdown");
+    eprintln!(
+        "   samples: GET /api/samples  ·  GET /samples/<file>  (50 GPT-6 Luna true positives)"
+    );
     eprintln!("   bound to 127.0.0.1 only · Exit button in the UI (or Ctrl-C) stops the server");
     eprintln!("─────────────────────────────────────────────");
     if open {

@@ -9,4 +9,5 @@ pub mod jev;
 pub mod metrics;
 pub mod provenance;
 pub mod report;
+pub mod samples;
 pub mod server;

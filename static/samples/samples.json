@@ -1,0 +1,906 @@
+{
+ "_note": "50 AI-generated benchmark images that gpt-6-luna (Mode 1, default 0.5 verdict) correctly called generated (true positives). Resized to at most 720 px on the long side, JPEG quality 82, metadata stripped. Served by `gen-detect serve` at /api/samples and /samples/<file>.",
+ "count": 50,
+ "samples": [
+  {
+   "file": "defactify-004-004301.jpg",
+   "id": "004-004301",
+   "dataset": "defactify",
+   "dataset_label": "Defactify",
+   "stratum": "1",
+   "generator": "SD 2.1",
+   "truth": "generated",
+   "width": 720,
+   "height": 720,
+   "original_width": 768,
+   "original_height": 768,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "defactify-006-003810.jpg",
+   "id": "006-003810",
+   "dataset": "defactify",
+   "dataset_label": "Defactify",
+   "stratum": "1",
+   "generator": "SD 2.1",
+   "truth": "generated",
+   "width": 720,
+   "height": 720,
+   "original_width": 768,
+   "original_height": 768,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "defactify-005-002271.jpg",
+   "id": "005-002271",
+   "dataset": "defactify",
+   "dataset_label": "Defactify",
+   "stratum": "1",
+   "generator": "SD 2.1",
+   "truth": "generated",
+   "width": 720,
+   "height": 720,
+   "original_width": 768,
+   "original_height": 768,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "defactify-000-000256.jpg",
+   "id": "000-000256",
+   "dataset": "defactify",
+   "dataset_label": "Defactify",
+   "stratum": "1",
+   "generator": "SD 2.1",
+   "truth": "generated",
+   "width": 720,
+   "height": 720,
+   "original_width": 768,
+   "original_height": 768,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "defactify-000-001313.jpg",
+   "id": "000-001313",
+   "dataset": "defactify",
+   "dataset_label": "Defactify",
+   "stratum": "2",
+   "generator": "SDXL",
+   "truth": "generated",
+   "width": 720,
+   "height": 720,
+   "original_width": 1024,
+   "original_height": 1024,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "defactify-006-002157.jpg",
+   "id": "006-002157",
+   "dataset": "defactify",
+   "dataset_label": "Defactify",
+   "stratum": "2",
+   "generator": "SDXL",
+   "truth": "generated",
+   "width": 720,
+   "height": 720,
+   "original_width": 1024,
+   "original_height": 1024,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "defactify-001-003778.jpg",
+   "id": "001-003778",
+   "dataset": "defactify",
+   "dataset_label": "Defactify",
+   "stratum": "2",
+   "generator": "SDXL",
+   "truth": "generated",
+   "width": 720,
+   "height": 720,
+   "original_width": 1024,
+   "original_height": 1024,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "defactify-000-003472.jpg",
+   "id": "000-003472",
+   "dataset": "defactify",
+   "dataset_label": "Defactify",
+   "stratum": "2",
+   "generator": "SDXL",
+   "truth": "generated",
+   "width": 720,
+   "height": 720,
+   "original_width": 1024,
+   "original_height": 1024,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "defactify-006-004787.jpg",
+   "id": "006-004787",
+   "dataset": "defactify",
+   "dataset_label": "Defactify",
+   "stratum": "3",
+   "generator": "SD 3",
+   "truth": "generated",
+   "width": 720,
+   "height": 720,
+   "original_width": 1024,
+   "original_height": 1024,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "defactify-006-002516.jpg",
+   "id": "006-002516",
+   "dataset": "defactify",
+   "dataset_label": "Defactify",
+   "stratum": "3",
+   "generator": "SD 3",
+   "truth": "generated",
+   "width": 720,
+   "height": 720,
+   "original_width": 1024,
+   "original_height": 1024,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "defactify-003-002188.jpg",
+   "id": "003-002188",
+   "dataset": "defactify",
+   "dataset_label": "Defactify",
+   "stratum": "3",
+   "generator": "SD 3",
+   "truth": "generated",
+   "width": 720,
+   "height": 720,
+   "original_width": 1024,
+   "original_height": 1024,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "defactify-005-000587.jpg",
+   "id": "005-000587",
+   "dataset": "defactify",
+   "dataset_label": "Defactify",
+   "stratum": "3",
+   "generator": "SD 3",
+   "truth": "generated",
+   "width": 720,
+   "height": 720,
+   "original_width": 1024,
+   "original_height": 1024,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "defactify-007-002323.jpg",
+   "id": "007-002323",
+   "dataset": "defactify",
+   "dataset_label": "Defactify",
+   "stratum": "4",
+   "generator": "DALL-E 3",
+   "truth": "generated",
+   "width": 270,
+   "height": 270,
+   "original_width": 270,
+   "original_height": 270,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "defactify-004-002765.jpg",
+   "id": "004-002765",
+   "dataset": "defactify",
+   "dataset_label": "Defactify",
+   "stratum": "4",
+   "generator": "DALL-E 3",
+   "truth": "generated",
+   "width": 270,
+   "height": 270,
+   "original_width": 270,
+   "original_height": 270,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "defactify-005-000053.jpg",
+   "id": "005-000053",
+   "dataset": "defactify",
+   "dataset_label": "Defactify",
+   "stratum": "4",
+   "generator": "DALL-E 3",
+   "truth": "generated",
+   "width": 270,
+   "height": 270,
+   "original_width": 270,
+   "original_height": 270,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "defactify-001-003010.jpg",
+   "id": "001-003010",
+   "dataset": "defactify",
+   "dataset_label": "Defactify",
+   "stratum": "4",
+   "generator": "DALL-E 3",
+   "truth": "generated",
+   "width": 270,
+   "height": 270,
+   "original_width": 270,
+   "original_height": 270,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "defactify-001-002073.jpg",
+   "id": "001-002073",
+   "dataset": "defactify",
+   "dataset_label": "Defactify",
+   "stratum": "5",
+   "generator": "Midjourney",
+   "truth": "generated",
+   "width": 436,
+   "height": 436,
+   "original_width": 436,
+   "original_height": 436,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "defactify-006-002390.jpg",
+   "id": "006-002390",
+   "dataset": "defactify",
+   "dataset_label": "Defactify",
+   "stratum": "5",
+   "generator": "Midjourney",
+   "truth": "generated",
+   "width": 436,
+   "height": 436,
+   "original_width": 436,
+   "original_height": 436,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "defactify-006-000372.jpg",
+   "id": "006-000372",
+   "dataset": "defactify",
+   "dataset_label": "Defactify",
+   "stratum": "5",
+   "generator": "Midjourney",
+   "truth": "generated",
+   "width": 436,
+   "height": 436,
+   "original_width": 436,
+   "original_height": 436,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "defactify-002-005263.jpg",
+   "id": "002-005263",
+   "dataset": "defactify",
+   "dataset_label": "Defactify",
+   "stratum": "5",
+   "generator": "Midjourney",
+   "truth": "generated",
+   "width": 436,
+   "height": 436,
+   "original_width": 436,
+   "original_height": 436,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "tiny-genimage-003-000483.jpg",
+   "id": "003-000483",
+   "dataset": "tiny-genimage",
+   "dataset_label": "Tiny-GenImage",
+   "stratum": "Midjourney",
+   "generator": "Midjourney",
+   "truth": "generated",
+   "width": 720,
+   "height": 720,
+   "original_width": 1024,
+   "original_height": 1024,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "tiny-genimage-000-000497.jpg",
+   "id": "000-000497",
+   "dataset": "tiny-genimage",
+   "dataset_label": "Tiny-GenImage",
+   "stratum": "Midjourney",
+   "generator": "Midjourney",
+   "truth": "generated",
+   "width": 720,
+   "height": 720,
+   "original_width": 1024,
+   "original_height": 1024,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "tiny-genimage-002-000727.jpg",
+   "id": "002-000727",
+   "dataset": "tiny-genimage",
+   "dataset_label": "Tiny-GenImage",
+   "stratum": "Wukong",
+   "generator": "Wukong",
+   "truth": "generated",
+   "width": 512,
+   "height": 512,
+   "original_width": 512,
+   "original_height": 512,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "tiny-genimage-003-000713.jpg",
+   "id": "003-000713",
+   "dataset": "tiny-genimage",
+   "dataset_label": "Tiny-GenImage",
+   "stratum": "Wukong",
+   "generator": "Wukong",
+   "truth": "generated",
+   "width": 512,
+   "height": 512,
+   "original_width": 512,
+   "original_height": 512,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "tiny-genimage-000-000849.jpg",
+   "id": "000-000849",
+   "dataset": "tiny-genimage",
+   "dataset_label": "Tiny-GenImage",
+   "stratum": "SD15",
+   "generator": "Stable Diffusion 1.5",
+   "truth": "generated",
+   "width": 512,
+   "height": 512,
+   "original_width": 512,
+   "original_height": 512,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "tiny-genimage-000-000121.jpg",
+   "id": "000-000121",
+   "dataset": "tiny-genimage",
+   "dataset_label": "Tiny-GenImage",
+   "stratum": "SD15",
+   "generator": "Stable Diffusion 1.5",
+   "truth": "generated",
+   "width": 512,
+   "height": 512,
+   "original_width": 512,
+   "original_height": 512,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "tiny-genimage-002-001279.jpg",
+   "id": "002-001279",
+   "dataset": "tiny-genimage",
+   "dataset_label": "Tiny-GenImage",
+   "stratum": "GLIDE",
+   "generator": "GLIDE",
+   "truth": "generated",
+   "width": 256,
+   "height": 256,
+   "original_width": 256,
+   "original_height": 256,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 0.85,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "tiny-genimage-003-001139.jpg",
+   "id": "003-001139",
+   "dataset": "tiny-genimage",
+   "dataset_label": "Tiny-GenImage",
+   "stratum": "GLIDE",
+   "generator": "GLIDE",
+   "truth": "generated",
+   "width": 256,
+   "height": 256,
+   "original_width": 256,
+   "original_height": 256,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "tiny-genimage-002-000277.jpg",
+   "id": "002-000277",
+   "dataset": "tiny-genimage",
+   "dataset_label": "Tiny-GenImage",
+   "stratum": "VQDM",
+   "generator": "VQDM",
+   "truth": "generated",
+   "width": 256,
+   "height": 256,
+   "original_width": 256,
+   "original_height": 256,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 0.98,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "tiny-genimage-001-000087.jpg",
+   "id": "001-000087",
+   "dataset": "tiny-genimage",
+   "dataset_label": "Tiny-GenImage",
+   "stratum": "BigGAN",
+   "generator": "BigGAN",
+   "truth": "generated",
+   "width": 128,
+   "height": 128,
+   "original_width": 128,
+   "original_height": 128,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 0.92,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "tiny-genimage-000-000533.jpg",
+   "id": "000-000533",
+   "dataset": "tiny-genimage",
+   "dataset_label": "Tiny-GenImage",
+   "stratum": "ADM",
+   "generator": "ADM",
+   "truth": "generated",
+   "width": 256,
+   "height": 256,
+   "original_width": 256,
+   "original_height": 256,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 0.61,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "community-forensics-044-000094.jpg",
+   "id": "044-000094",
+   "dataset": "community-forensics",
+   "dataset_label": "Community Forensics",
+   "stratum": "1|DFGAN",
+   "generator": "DF-GAN",
+   "truth": "generated",
+   "width": 256,
+   "height": 256,
+   "original_width": 256,
+   "original_height": 256,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 0.99,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "community-forensics-018-000056.jpg",
+   "id": "018-000056",
+   "dataset": "community-forensics",
+   "dataset_label": "Community Forensics",
+   "stratum": "1|Dalle3",
+   "generator": "DALL-E 3",
+   "truth": "generated",
+   "width": 720,
+   "height": 720,
+   "original_width": 1024,
+   "original_height": 1024,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "community-forensics-001-000031.jpg",
+   "id": "001-000031",
+   "dataset": "community-forensics",
+   "dataset_label": "Community Forensics",
+   "stratum": "1|DeciDiffusionV2",
+   "generator": "DeciDiffusion v2",
+   "truth": "generated",
+   "width": 512,
+   "height": 512,
+   "original_width": 512,
+   "original_height": 512,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "community-forensics-021-000081.jpg",
+   "id": "021-000081",
+   "dataset": "community-forensics",
+   "dataset_label": "Community Forensics",
+   "stratum": "1|FLUX-dev",
+   "generator": "FLUX.1 dev",
+   "truth": "generated",
+   "width": 512,
+   "height": 512,
+   "original_width": 512,
+   "original_height": 512,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "community-forensics-048-000120.jpg",
+   "id": "048-000120",
+   "dataset": "community-forensics",
+   "dataset_label": "Community Forensics",
+   "stratum": "1|Firefly_Image2",
+   "generator": "Firefly Image 2",
+   "truth": "generated",
+   "width": 720,
+   "height": 720,
+   "original_width": 2048,
+   "original_height": 2048,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "community-forensics-007-000028.jpg",
+   "id": "007-000028",
+   "dataset": "community-forensics",
+   "dataset_label": "Community Forensics",
+   "stratum": "1|IdeogramV1",
+   "generator": "Ideogram v1",
+   "truth": "generated",
+   "width": 720,
+   "height": 720,
+   "original_width": 1024,
+   "original_height": 1024,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 0.99,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "community-forensics-017-000051.jpg",
+   "id": "017-000051",
+   "dataset": "community-forensics",
+   "dataset_label": "Community Forensics",
+   "stratum": "1|IdeogramV2",
+   "generator": "Ideogram v2",
+   "truth": "generated",
+   "width": 720,
+   "height": 720,
+   "original_width": 1024,
+   "original_height": 1024,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 0.99,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "community-forensics-000-000100.jpg",
+   "id": "000-000100",
+   "dataset": "community-forensics",
+   "dataset_label": "Community Forensics",
+   "stratum": "1|Imagen3",
+   "generator": "Imagen 3",
+   "truth": "generated",
+   "width": 720,
+   "height": 720,
+   "original_width": 1024,
+   "original_height": 1024,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 0.98,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "community-forensics-048-000025.jpg",
+   "id": "048-000025",
+   "dataset": "community-forensics",
+   "dataset_label": "Community Forensics",
+   "stratum": "1|LCM_lora_sdxl",
+   "generator": "LCM-LoRA SDXL",
+   "truth": "generated",
+   "width": 720,
+   "height": 720,
+   "original_width": 1024,
+   "original_height": 1024,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "community-forensics-045-000018.jpg",
+   "id": "045-000018",
+   "dataset": "community-forensics",
+   "dataset_label": "Community Forensics",
+   "stratum": "1|MidjourneyV5_2",
+   "generator": "Midjourney v5.2",
+   "truth": "generated",
+   "width": 720,
+   "height": 720,
+   "original_width": 1024,
+   "original_height": 1024,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "community-forensics-035-000063.jpg",
+   "id": "035-000063",
+   "dataset": "community-forensics",
+   "dataset_label": "Community Forensics",
+   "stratum": "1|kandinsky_2_2",
+   "generator": "Kandinsky 2.2",
+   "truth": "generated",
+   "width": 720,
+   "height": 720,
+   "original_width": 768,
+   "original_height": 768,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "community-forensics-024-000047.jpg",
+   "id": "024-000047",
+   "dataset": "community-forensics",
+   "dataset_label": "Community Forensics",
+   "stratum": "1|kvikontent_midjourney_v6",
+   "generator": "kvikontent MJ v6",
+   "truth": "generated",
+   "width": 512,
+   "height": 512,
+   "original_width": 512,
+   "original_height": 512,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 0.96,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "community-forensics-027-000008.jpg",
+   "id": "027-000008",
+   "dataset": "community-forensics",
+   "dataset_label": "Community Forensics",
+   "stratum": "1|stable_cascade",
+   "generator": "Stable Cascade",
+   "truth": "generated",
+   "width": 720,
+   "height": 720,
+   "original_width": 1024,
+   "original_height": 1024,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "real-vs-ai-art-001-000414.jpg",
+   "id": "001-000414",
+   "dataset": "real-vs-ai-art",
+   "dataset_label": "AI art (OmAlve)",
+   "stratum": "AI_Art",
+   "generator": "AI art",
+   "truth": "generated",
+   "width": 720,
+   "height": 720,
+   "original_width": 1024,
+   "original_height": 1024,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "real-vs-ai-art-001-000310.jpg",
+   "id": "001-000310",
+   "dataset": "real-vs-ai-art",
+   "dataset_label": "AI art (OmAlve)",
+   "stratum": "AI_Art",
+   "generator": "AI art",
+   "truth": "generated",
+   "width": 720,
+   "height": 360,
+   "original_width": 3919,
+   "original_height": 1960,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "real-vs-ai-art-000-000051.jpg",
+   "id": "000-000051",
+   "dataset": "real-vs-ai-art",
+   "dataset_label": "AI art (OmAlve)",
+   "stratum": "AI_Art",
+   "generator": "AI art",
+   "truth": "generated",
+   "width": 720,
+   "height": 404,
+   "original_width": 1456,
+   "original_height": 816,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "real-vs-ai-art-001-000421.jpg",
+   "id": "001-000421",
+   "dataset": "real-vs-ai-art",
+   "dataset_label": "AI art (OmAlve)",
+   "stratum": "AI_Art",
+   "generator": "AI art",
+   "truth": "generated",
+   "width": 720,
+   "height": 480,
+   "original_width": 1200,
+   "original_height": 800,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "real-vs-ai-art-001-000238.jpg",
+   "id": "001-000238",
+   "dataset": "real-vs-ai-art",
+   "dataset_label": "AI art (OmAlve)",
+   "stratum": "AI_Art",
+   "generator": "AI art",
+   "truth": "generated",
+   "width": 720,
+   "height": 432,
+   "original_width": 800,
+   "original_height": 480,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  },
+  {
+   "file": "real-vs-ai-art-001-000218.jpg",
+   "id": "001-000218",
+   "dataset": "real-vs-ai-art",
+   "dataset_label": "AI art (OmAlve)",
+   "stratum": "AI_Art",
+   "generator": "AI art",
+   "truth": "generated",
+   "width": 720,
+   "height": 405,
+   "original_width": 1400,
+   "original_height": 788,
+   "luna_mode1": {
+    "model": "gpt-6-luna",
+    "p_generated": 1.0,
+    "verdict": "generated"
+   }
+  }
+ ]
+}

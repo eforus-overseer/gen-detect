@@ -38,6 +38,8 @@ models' OpenRouter descriptions.</sub>
 
 Drop, pick or paste an image (PNG, JPEG, WebP or AVIF), choose one of the 7 models and a mode, and get an instant verdict with probability bars. For Jev you also get an artifact-region overlay.
 
+**Sample gallery: 50 GPT-6 Luna true positives.** Under the drop area, `serve` shows a scrollable gallery of 50 AI-generated benchmark images that GPT-6 Luna correctly called generated in Mode 1: 20 from Defactify (SD 2.1, SDXL, SD 3, DALL-E 3, Midjourney), 11 from Tiny-GenImage, 13 from Community Forensics and 6 from AI art (OmAlve). Filter chips narrow the gallery by dataset. Clicking a thumbnail loads that image and classifies it with the selected model and mode, like a dropped file, and a note under the gallery shows its dataset, generator and GPT-6 Luna score. The images are in [`static/samples/`](static/samples/) with [`samples.json`](static/samples/samples.json) (id, dataset, stratum, generator, truth, GPT-6 Luna Mode 1 score), embedded in the binary and served at `GET /api/samples` and `GET /samples/<file>`. They are resized copies (at most 720 px, JPEG quality 82) of images from the Hugging Face datasets, which keep their own licenses (Tiny-GenImage and Community Forensics are CC BY-NC-SA 4.0); see [`static/samples/ATTRIBUTION.md`](static/samples/ATTRIBUTION.md).
+
 | Dropdown label | OpenRouter model | Box |
 |---|---|:---:|
 | TypeSafe Jev (default) | `~typesafe/jev-latest` | ✅ |
@@ -148,6 +150,27 @@ F1 by dataset (best per row in bold; full precision/recall/confusion tables in [
 <!-- END mode1-f1 -->
 
 **Gemini Decision 1** has the best F1 on 5 of 7 sets with high recall *and* high precision. **Jev** keeps the lead on face swaps and CIFAKE, where every model is weak. **Perplexity, Clef and Liquid** are high-precision / low-recall, best when a false alarm is costly. **Microsoft** sits in the middle. **OpenAI GPT-6 Luna** (`gpt-6-luna`, run directly on OpenAI's Decisions API, see [Setup](#setup)) is scored on the four Hugging Face sets only; N/A marks the three Kaggle sets, which were not run. It is a high-precision / low-recall model: precision 0.989 on GenImage + CommunityForensics and 0.996 on Defactify, but recall 0.524 and 0.603 there. On AI art it reaches F1 0.848, close to the best models, and on face swaps it flags almost nothing (recall 0.004).
+
+**GPT-6 Luna ROC curves and thresholds.** At the default 0.5 verdict GPT-6 Luna looks weak on F1, but its saved per-image probabilities separate generated from real images well on three of the four sets; it is just conservative. The chart draws the full GPT-6 Luna ROC curve for each Hugging Face set (diamond = its default 0.5 verdict, ring = the threshold with the best F1). The other six models appear only as dots at their default 0.5 operating points, because only their confusion-matrix totals were saved, not per-image probabilities.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/charts/luna-roc-dark.png">
+  <img alt="Mode 1 ROC curves for GPT-6 Luna on GenImage + CommunityForensics, AI art, face swaps and Defactify, with the other six models shown as dots at their default 0.5 operating points" src="docs/charts/luna-roc-light.png">
+</picture>
+
+| dataset | AUROC | F1 at default 0.5 | best F1 | best-F1 threshold |
+|---|---:|---:|---:|---:|
+| GenImage + CommunityForensics | 0.916 | 0.685 | 0.874 | 0.01 |
+| AI art (OmAlve) | 0.889 | 0.848 | 0.851 | 0.55 |
+| Face swaps (Hemg) | 0.567 | 0.008 | 0.405 | 0.01 |
+| Defactify | 0.953 | 0.751 | 0.924 | 0.01 |
+
+- **Defactify** (AUROC 0.953): F1 rises from 0.751 at 0.5 to 0.924 at threshold 0.01.
+- **GenImage + CommunityForensics** (AUROC 0.916): F1 rises from 0.685 at 0.5 to 0.874 at threshold 0.01.
+- **AI art** (AUROC 0.889): already near its best around 0.5 (F1 0.848, vs 0.851 at 0.55).
+- **Face swaps** (AUROC 0.567): close to chance at every threshold; the best non-trivial F1 is 0.405 at 0.01.
+
+A threshold here means "generated" when P(generated) is at least that value. The default verdict calls an image generated only when P(generated) is above 0.5. Curve data: [`docs/charts/results-roc-luna.json`](docs/charts/results-roc-luna.json).
 
 **Which generator made it? (Mode 2)** Attribution is much harder than detection: no model goes above 0.43 macro-F1. The production question offers 15 generator families, but each dataset contains only 4 to 10, so we score three ways:
 - **open:** all 15 offered.

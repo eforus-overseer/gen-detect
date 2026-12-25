@@ -59,6 +59,24 @@
   .meta-card ul { margin:6px 0 0; padding-left:16px; word-break:break-word; }
   .meta-card li { margin:2px 0; font-family:ui-monospace, monospace; font-size:11px; }
   .badge.signed { border-color:var(--auth); color:var(--auth); }
+  #samples { max-width:1240px; margin:0 auto; padding:0 24px 28px; }
+  .samples-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; margin-bottom:10px; }
+  .samples-head h2 { font-size:14px; margin:0; font-weight:600; }
+  .samples-head .muted { font-size:12px; }
+  #sampleFilters { display:flex; flex-wrap:wrap; gap:6px; margin-left:auto; }
+  #sampleFilters button { background:transparent; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:3px 10px; font:inherit; font-size:12px; cursor:pointer; }
+  #sampleFilters button.active { border-color:var(--accent); color:var(--text); background:rgba(122,162,255,.08); }
+  #sampleGrid { display:grid; grid-auto-flow:column; grid-auto-columns:150px; grid-template-rows:repeat(2, auto); gap:10px; overflow-x:auto; padding:2px 2px 10px; scroll-snap-type:x proximity; }
+  .sample { scroll-snap-align:start; background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:0; overflow:hidden; cursor:pointer; color:var(--text); font:inherit; text-align:left; }
+  .sample:hover { border-color:var(--accent); }
+  .sample.active { border-color:var(--gen); box-shadow:0 0 0 1px var(--gen); }
+  .sample:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  .sample img { display:block; width:100%; aspect-ratio:1/1; object-fit:cover; background:#000; }
+  .sample .cap { display:block; padding:5px 7px 6px; font-size:11px; line-height:1.35; }
+  .sample .cap b { display:block; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sample .cap span { display:block; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #sampleNote { font-size:12px; color:var(--muted); margin-top:4px; min-height:18px; }
+  #sampleNote b { color:var(--text); font-weight:600; }
 </style>
 </head>
 <body>
@@ -90,6 +108,15 @@
     <div id="result"><p class="muted">No image yet.</p></div>
   </aside>
 </main>
+<section id="samples" hidden aria-label="Sample images">
+  <div class="samples-head">
+    <h2>Sample images</h2>
+    <span class="muted">50 AI-generated benchmark images that GPT-6 Luna correctly called generated (Mode 1 true positives). Click one to load and classify it.</span>
+    <div id="sampleFilters" role="group" aria-label="Filter samples by dataset"></div>
+  </div>
+  <div id="sampleGrid"></div>
+  <div id="sampleNote"></div>
+</section>
 <script>
 const $ = (s) => document.querySelector(s);
 let mode = "1", file = null, model = "", metaFirst = true;
@@ -385,6 +412,59 @@ function drawBoxes(j, pct) {
     boxesEl.append(d);
   });
 }
+// Sample gallery: 50 verified GPT-6 Luna Mode 1 true positives (static/samples/samples.json).
+// Clicking a thumbnail loads that image and classifies it with the selected model and mode,
+// exactly like a dropped file.
+let samples = [], sampleFilter = "all";
+function renderSamples() {
+  const grid = $("#sampleGrid");
+  const shown = samples.filter((x) => sampleFilter === "all" || x.dataset === sampleFilter);
+  grid.replaceChildren(...shown.map((x) => {
+    const pct = Math.round(x.luna_mode1.p_generated * 100);
+    const b = el("button", { class: "sample", type: "button", "data-file": x.file,
+      title: x.dataset_label + " · " + x.generator + " · " + x.id + " · GPT-6 Luna generated " + pct + "%" },
+      el("img", { src: "/samples/" + x.file, alt: x.generator + " image from " + x.dataset_label, loading: "lazy" }),
+      el("span", { class: "cap" }, el("b", {}, x.generator), el("span", {}, x.dataset_label + " · Luna " + pct + "%")));
+    b.onclick = () => loadSample(x, b);
+    return b;
+  }));
+}
+async function loadSample(x, btn) {
+  try {
+    const r = await fetch("/samples/" + x.file);
+    if (!r.ok) throw new Error("could not load sample " + x.file);
+    const blob = await r.blob();
+    document.querySelectorAll(".sample.active").forEach((n) => n.classList.remove("active"));
+    btn.classList.add("active");
+    $("#sampleNote").replaceChildren("Loaded ", el("b", {}, x.file), " · " + x.dataset_label + " · " + x.generator
+      + " · ground truth: generated · GPT-6 Luna Mode 1: generated " + Math.round(x.luna_mode1.p_generated * 100) + "%");
+    load(new File([blob], x.file, { type: "image/jpeg" }));
+  } catch (e) {
+    $("#sampleNote").textContent = String(e.message);
+  }
+}
+fetch("/api/samples").then((r) => r.json()).then((m) => {
+  samples = m.samples || [];
+  if (!samples.length) return;
+  const counts = {};
+  samples.forEach((x) => { counts[x.dataset] = (counts[x.dataset] || 0) + 1; });
+  const labels = {};
+  samples.forEach((x) => { labels[x.dataset] = x.dataset_label; });
+  const opts = [["all", "All (" + samples.length + ")"]].concat(
+    Object.keys(counts).map((k) => [k, labels[k] + " (" + counts[k] + ")"]));
+  const box = $("#sampleFilters");
+  box.replaceChildren(...opts.map(([k, label]) => {
+    const b = el("button", { type: "button", "data-filter": k, class: k === "all" ? "active" : "" }, label);
+    b.onclick = () => {
+      sampleFilter = k;
+      box.querySelectorAll("button").forEach((n) => n.classList.toggle("active", n === b));
+      renderSamples();
+    };
+    return b;
+  }));
+  renderSamples();
+  $("#samples").hidden = false;
+}).catch(() => { /* no gallery: leave it hidden */ });
 </script>
 </body>
 </html>
