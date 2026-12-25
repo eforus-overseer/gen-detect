@@ -136,18 +136,18 @@ Across **7 datasets**, all six models scored on identical images. Metrics are pr
 F1 by dataset (best per row in bold; full precision/recall/confusion tables in [docs/RESULTS.md](docs/RESULTS.md)):
 
 <!-- BEGIN mode1-f1 -->
-| dataset | n | Jev F1 | Perplexity F1 | Clef F1 | Gemini F1 | Liquid F1 | Microsoft F1 |
-|---|---|---|---|---|---|---|---|
-| GenImage + CommunityForensics | 1,644 | 0.832 | 0.522 | 0.474 | **0.912** | 0.719 | 0.868 |
-| Kaggle AI-vs-Human (stock photos) | 4,000 | 0.852 | 0.569 | 0.607 | **0.979** | 0.910 | 0.857 |
-| tristanzhang32 AI-vs-real (Kaggle) | 1,000 | 0.912 | 0.822 | 0.873 | **0.951** | 0.941 | 0.840 |
-| AI art vs real art (OmAlve) | 868 | 0.812 | 0.849 | 0.856 | **0.862** | 0.849 | 0.795 |
-| Face-swap deepfakes (Hemg) | 1,000 | **0.441** | 0.016 | 0.004 | 0.431 | 0.047 | 0.069 |
-| CIFAKE, 32x32 px (Kaggle) | 1,000 | **0.615** | 0.028 | 0.020 | 0.447 | 0.024 | 0.043 |
-| Defactify (MS COCO real + 5 generators) | 7,522 | 0.891 | 0.594 | 0.612 | **0.941** | 0.848 | 0.926 |
+| dataset | n | Jev F1 | Perplexity F1 | Clef F1 | Gemini F1 | Liquid F1 | Microsoft F1 | GPT-6 Luna F1 |
+|---|---|---|---|---|---|---|---|---|
+| GenImage + CommunityForensics | 1,644 | 0.832 | 0.522 | 0.474 | **0.912** | 0.719 | 0.868 | 0.685 |
+| Kaggle AI-vs-Human (stock photos) | 4,000 | 0.852 | 0.569 | 0.607 | **0.979** | 0.910 | 0.857 | N/A |
+| tristanzhang32 AI-vs-real (Kaggle) | 1,000 | 0.912 | 0.822 | 0.873 | **0.951** | 0.941 | 0.840 | N/A |
+| AI art vs real art (OmAlve) | 868 | 0.812 | 0.849 | 0.856 | **0.862** | 0.849 | 0.795 | 0.848 |
+| Face-swap deepfakes (Hemg) | 1,000 | **0.441** | 0.016 | 0.004 | 0.431 | 0.047 | 0.069 | 0.008 |
+| CIFAKE, 32x32 px (Kaggle) | 1,000 | **0.615** | 0.028 | 0.020 | 0.447 | 0.024 | 0.043 | N/A |
+| Defactify (MS COCO real + 5 generators) | 7,522 | 0.891 | 0.594 | 0.612 | **0.941** | 0.848 | 0.926 | 0.751 |
 <!-- END mode1-f1 -->
 
-**Gemini Decision 1** has the best F1 on 5 of 7 sets with high recall *and* high precision. **Jev** keeps the lead on face swaps and CIFAKE, where every model is weak. **Perplexity, Clef and Liquid** are high-precision / low-recall, best when a false alarm is costly. **Microsoft** sits in the middle. OpenAI's `gpt-6-luna` is supported directly through OpenAI's own Decisions API (see [Setup](#setup)), but it is not scored in these tables yet.
+**Gemini Decision 1** has the best F1 on 5 of 7 sets with high recall *and* high precision. **Jev** keeps the lead on face swaps and CIFAKE, where every model is weak. **Perplexity, Clef and Liquid** are high-precision / low-recall, best when a false alarm is costly. **Microsoft** sits in the middle. **OpenAI GPT-6 Luna** (`gpt-6-luna`, run directly on OpenAI's Decisions API, see [Setup](#setup)) is scored on the four Hugging Face sets only; N/A marks the three Kaggle sets, which were not run. It is a high-precision / low-recall model: precision 0.989 on GenImage + CommunityForensics and 0.996 on Defactify, but recall 0.524 and 0.603 there. On AI art it reaches F1 0.848, close to the best models, and on face swaps it flags almost nothing (recall 0.004).
 
 **Which generator made it? (Mode 2)** Attribution is much harder than detection: no model goes above 0.43 macro-F1. The production question offers 15 generator families, but each dataset contains only 4 to 10, so we score three ways:
 - **open:** all 15 offered.

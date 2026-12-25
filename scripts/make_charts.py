@@ -37,11 +37,13 @@ THEMES = {
     "light": {"surface": "#fcfcfb", "ink": "#0b0b0b", "ink2": "#52514e", "muted": "#898781",
               "grid": "#e1e0d9", "axis": "#c3c2b7",
               "series": {"TypeSafe Jev": "#2a78d6", "Perplexity Decider": "#eb6834", "Cloudflare Clef": "#1baf7a",
-                          "Gemini Decision 1": "#7c5cd6", "Liquid D1 Ultra": "#c9a227", "Microsoft Decision 1.1": "#d6456f"}},
+                          "Gemini Decision 1": "#7c5cd6", "Liquid D1 Ultra": "#c9a227", "Microsoft Decision 1.1": "#d6456f",
+                          "GPT-6 Luna": "#4b4a46"}},
     "dark": {"surface": "#1a1a19", "ink": "#f0efec", "ink2": "#c3c2b7", "muted": "#898781",
              "grid": "#2c2c2a", "axis": "#383835",
              "series": {"TypeSafe Jev": "#3987e5", "Perplexity Decider": "#d95926", "Cloudflare Clef": "#199e70",
-                          "Gemini Decision 1": "#9275e6", "Liquid D1 Ultra": "#bb9620", "Microsoft Decision 1.1": "#e5608a"}},
+                          "Gemini Decision 1": "#9275e6", "Liquid D1 Ultra": "#bb9620", "Microsoft Decision 1.1": "#e5608a",
+                          "GPT-6 Luna": "#b8b6ae"}},
 }
 # results-perm.json keys models by short name
 FULL = {"Jev": "TypeSafe Jev", "Perplexity": "Perplexity Decider", "Clef": "Cloudflare Clef",
@@ -81,6 +83,8 @@ def prf1_by_dataset(d, mode):
         style(ax, t)
         for i, s in enumerate(sets[::-1]):
             for j, m in enumerate(models):
+                if s[m].get("not_run"):
+                    continue  # dataset not run for this model (shown as N/A in the tables)
                 y = i + ((len(models) - 1) / 2 - j) * (bar_h + gap)
                 rounded_hbar(ax, y, s[m][key], bar_h, t["series"][m], t["surface"])
         ax.set_xlim(0, 1.0)
@@ -120,6 +124,8 @@ def operating_points(d, mode):
             keep = p <= 1.0
             ax.plot(r[keep], p[keep], color=t["grid"], linewidth=1.0, zorder=1)
         for m in models:
+            if s[m].get("not_run"):
+                continue
             ax.scatter([s[m]["recall"]], [s[m]["precision"]], s=62, color=t["series"][m],
                        edgecolors=t["surface"], linewidths=1.6, zorder=3)
         ax.set_xlim(-0.03, 1.03)

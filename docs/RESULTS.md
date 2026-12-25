@@ -18,8 +18,21 @@ OpenAI `openai/gpt-6-luna-decisions` was requested but **not scored**: the API r
 
 The same model is reachable directly as `gpt-6-luna` on OpenAI's own Decisions API
 (`POST https://api.openai.com/v1/decisions`, `OPENAI_API_KEY`; `--model gpt-6-luna`,
-`openai/gpt-6-luna` or `openai-direct/gpt-6-luna`). It has not been run on the benchmark sets
-above yet, so no benchmark numbers for it are reported here.
+`openai/gpt-6-luna` or `openai-direct/gpt-6-luna`). In December 2026 it was run in Mode 1 on the four
+Hugging Face sets (GenImage + CommunityForensics, AI art, face swaps, Defactify), on the same images
+as the other models. The three Kaggle sets were not run for it and are marked N/A. Mode 2 was not run.
+
+GPT-6 Luna is high-precision / low-recall, close to Perplexity and Clef: precision 0.989 on
+GenImage + CF and 0.996 on Defactify, with recall 0.524 and 0.603 (F1 0.685 and 0.751). On AI art it
+reaches F1 0.848, near the best models. On face swaps it called only 3 of 1,000 images generated
+(recall 0.004, F1 0.008). Every image got a verdict (0 errors). Median latency per image was 222 ms
+(GenImage + CF), 284 ms (AI art), 205 ms (face swaps) and 220 ms (Defactify). Cost per 1,000 images
+was $0.066, $0.125, $0.028 and $0.068; the whole Mode 1 run cost $0.755.
+
+Reproduce: `python3 scripts/luna_mode1.py --datasets defactify --target 7522 --out runs/defactify-luna`
+(also `tiny-genimage,community-forensics` target 5000, `deepfake-faces` and `real-vs-ai-art` target
+1000). It scores the same balanced sample as `scripts/binary_eval.py` and keeps each detect response
+(probabilities, latency, cost) in `results.jsonl`.
 
 ## TL;DR
 
@@ -51,15 +64,15 @@ above yet, so no benchmark numbers for it are reported here.
 same targets. Best F1 per row in bold.
 
 <!-- BEGIN mode1-f1 -->
-| dataset | n | Jev F1 | Perplexity F1 | Clef F1 | Gemini F1 | Liquid F1 | Microsoft F1 |
-|---|---|---|---|---|---|---|---|
-| GenImage + CommunityForensics | 1,644 | 0.832 | 0.522 | 0.474 | **0.912** | 0.719 | 0.868 |
-| Kaggle AI-vs-Human (stock photos) | 4,000 | 0.852 | 0.569 | 0.607 | **0.979** | 0.910 | 0.857 |
-| tristanzhang32 AI-vs-real (Kaggle) | 1,000 | 0.912 | 0.822 | 0.873 | **0.951** | 0.941 | 0.840 |
-| AI art vs real art (OmAlve) | 868 | 0.812 | 0.849 | 0.856 | **0.862** | 0.849 | 0.795 |
-| Face-swap deepfakes (Hemg) | 1,000 | **0.441** | 0.016 | 0.004 | 0.431 | 0.047 | 0.069 |
-| CIFAKE, 32x32 px (Kaggle) | 1,000 | **0.615** | 0.028 | 0.020 | 0.447 | 0.024 | 0.043 |
-| Defactify (MS COCO real + 5 generators) | 7,522 | 0.891 | 0.594 | 0.612 | **0.941** | 0.848 | 0.926 |
+| dataset | n | Jev F1 | Perplexity F1 | Clef F1 | Gemini F1 | Liquid F1 | Microsoft F1 | GPT-6 Luna F1 |
+|---|---|---|---|---|---|---|---|---|
+| GenImage + CommunityForensics | 1,644 | 0.832 | 0.522 | 0.474 | **0.912** | 0.719 | 0.868 | 0.685 |
+| Kaggle AI-vs-Human (stock photos) | 4,000 | 0.852 | 0.569 | 0.607 | **0.979** | 0.910 | 0.857 | N/A |
+| tristanzhang32 AI-vs-real (Kaggle) | 1,000 | 0.912 | 0.822 | 0.873 | **0.951** | 0.941 | 0.840 | N/A |
+| AI art vs real art (OmAlve) | 868 | 0.812 | 0.849 | 0.856 | **0.862** | 0.849 | 0.795 | 0.848 |
+| Face-swap deepfakes (Hemg) | 1,000 | **0.441** | 0.016 | 0.004 | 0.431 | 0.047 | 0.069 | 0.008 |
+| CIFAKE, 32x32 px (Kaggle) | 1,000 | **0.615** | 0.028 | 0.020 | 0.447 | 0.024 | 0.043 | N/A |
+| Defactify (MS COCO real + 5 generators) | 7,522 | 0.891 | 0.594 | 0.612 | **0.941** | 0.848 | 0.926 | 0.751 |
 <!-- END mode1-f1 -->
 
 ![Precision, recall and F1 by dataset](charts/prf1-by-dataset-light.png)
@@ -69,7 +82,7 @@ same targets. Best F1 per row in bold.
 ### Full table
 
 † = a few images never got a verdict (HTTP error after retries) and are excluded, so n is slightly
-below the nominal size: Gemini GenImage + CF 1,643 and Kaggle 3,998; Liquid AI art 866. Everywhere
+below the nominal size: Gemini GenImage + CF 1,643 and Kaggle 3,998; Liquid AI art 866. N/A = not run for that model (GPT-6 Luna on the three Kaggle sets). Everywhere
 else every image was scored.
 
 <!-- BEGIN mode1-full -->
@@ -81,42 +94,49 @@ else every image was scored.
 |  | Gemini Decision 1 † | 0.972 | 0.859 | 0.912 | 705 | 20 | 116 | 802 |
 |  | Liquid D1 Ultra | 0.987 | 0.566 | 0.719 | 465 | 6 | 357 | 816 |
 |  | Microsoft Decision 1.1 | 0.886 | 0.850 | 0.868 | 699 | 90 | 123 | 732 |
+|  | GPT-6 Luna | 0.989 | 0.524 | 0.685 | 431 | 5 | 391 | 817 |
 | Kaggle AI-vs-Human | TypeSafe Jev | 0.758 | 0.973 | 0.852 | 1,945 | 622 | 55 | 1,378 |
 |  | Perplexity Decider | 0.978 | 0.401 | 0.569 | 802 | 18 | 1,198 | 1,982 |
 |  | Cloudflare Clef | 0.975 | 0.440 | 0.607 | 997 | 26 | 1,267 | 2,230 |
 |  | Gemini Decision 1 † | 0.965 | 0.994 | 0.979 | 1,986 | 73 | 12 | 1,927 |
 |  | Liquid D1 Ultra | 0.974 | 0.854 | 0.910 | 1,708 | 46 | 292 | 1,954 |
 |  | Microsoft Decision 1.1 | 0.826 | 0.890 | 0.857 | 1,780 | 374 | 220 | 1,626 |
+|  | GPT-6 Luna | N/A | N/A | N/A | N/A | N/A | N/A | N/A |
 | tristanzhang32 | TypeSafe Jev | 0.857 | 0.974 | 0.912 | 487 | 81 | 13 | 419 |
 |  | Perplexity Decider | 0.967 | 0.714 | 0.822 | 357 | 12 | 143 | 488 |
 |  | Cloudflare Clef | 0.957 | 0.802 | 0.873 | 401 | 18 | 99 | 482 |
 |  | Gemini Decision 1 | 0.943 | 0.960 | 0.951 | 480 | 29 | 20 | 471 |
 |  | Liquid D1 Ultra | 0.955 | 0.928 | 0.941 | 464 | 22 | 36 | 478 |
 |  | Microsoft Decision 1.1 | 0.763 | 0.934 | 0.840 | 467 | 145 | 33 | 355 |
+|  | GPT-6 Luna | N/A | N/A | N/A | N/A | N/A | N/A | N/A |
 | AI art (OmAlve) | TypeSafe Jev | 0.715 | 0.940 | 0.812 | 408 | 163 | 26 | 271 |
 |  | Perplexity Decider | 0.893 | 0.809 | 0.849 | 351 | 42 | 83 | 392 |
 |  | Cloudflare Clef | 0.862 | 0.850 | 0.856 | 368 | 59 | 65 | 375 |
 |  | Gemini Decision 1 | 0.815 | 0.915 | 0.862 | 397 | 90 | 37 | 344 |
 |  | Liquid D1 Ultra † | 0.821 | 0.880 | 0.849 | 380 | 83 | 52 | 351 |
 |  | Microsoft Decision 1.1 | 0.713 | 0.899 | 0.795 | 390 | 157 | 44 | 277 |
+|  | GPT-6 Luna | 0.841 | 0.855 | 0.848 | 371 | 70 | 63 | 364 |
 | Face swaps (Hemg) | TypeSafe Jev | 0.647 | 0.334 | 0.441 | 167 | 91 | 333 | 409 |
 |  | Perplexity Decider | 1.000 | 0.008 | 0.016 | 4 | 0 | 496 | 500 |
 |  | Cloudflare Clef | 1.000 | 0.002 | 0.004 | 1 | 0 | 499 | 500 |
 |  | Gemini Decision 1 | 0.959 | 0.278 | 0.431 | 139 | 6 | 361 | 494 |
 |  | Liquid D1 Ultra | 1.000 | 0.024 | 0.047 | 12 | 0 | 488 | 500 |
 |  | Microsoft Decision 1.1 | 0.947 | 0.036 | 0.069 | 18 | 1 | 482 | 499 |
+|  | GPT-6 Luna | 0.667 | 0.004 | 0.008 | 2 | 1 | 498 | 499 |
 | CIFAKE 32x32 | TypeSafe Jev | 0.564 | 0.676 | 0.615 | 338 | 261 | 162 | 239 |
 |  | Perplexity Decider | 0.875 | 0.014 | 0.028 | 7 | 1 | 493 | 499 |
 |  | Cloudflare Clef | 0.556 | 0.010 | 0.020 | 5 | 4 | 495 | 496 |
 |  | Gemini Decision 1 | 0.595 | 0.358 | 0.447 | 179 | 122 | 321 | 378 |
 |  | Liquid D1 Ultra | 0.857 | 0.012 | 0.024 | 6 | 1 | 494 | 499 |
 |  | Microsoft Decision 1.1 | 0.917 | 0.022 | 0.043 | 11 | 1 | 489 | 499 |
+|  | GPT-6 Luna | N/A | N/A | N/A | N/A | N/A | N/A | N/A |
 | Defactify | TypeSafe Jev | 0.926 | 0.858 | 0.891 | 3,227 | 257 | 534 | 3,504 |
 |  | Perplexity Decider | 0.968 | 0.429 | 0.594 | 1,612 | 54 | 2,149 | 3,707 |
 |  | Cloudflare Clef | 0.996 | 0.442 | 0.612 | 1,661 | 7 | 2,099 | 3,752 |
 |  | Gemini Decision 1 | 0.973 | 0.911 | 0.941 | 3,426 | 94 | 335 | 3,667 |
 |  | Liquid D1 Ultra | 0.993 | 0.740 | 0.848 | 2,783 | 20 | 978 | 3,741 |
 |  | Microsoft Decision 1.1 | 0.982 | 0.877 | 0.926 | 3,299 | 62 | 462 | 3,699 |
+|  | GPT-6 Luna | 0.996 | 0.603 | 0.751 | 2,268 | 8 | 1,493 | 3,753 |
 <!-- END mode1-full -->
 
 ### Findings per dataset

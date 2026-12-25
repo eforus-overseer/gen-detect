@@ -6,7 +6,8 @@
   "Cloudflare Clef",
   "Gemini Decision 1",
   "Liquid D1 Ultra",
-  "Microsoft Decision 1.1"
+  "Microsoft Decision 1.1",
+  "GPT-6 Luna"
  ],
  "datasets": [
   {
@@ -67,6 +68,15 @@
     "fp": 90,
     "fn": 123,
     "tn": 732
+   },
+   "GPT-6 Luna": {
+    "precision": 0.989,
+    "recall": 0.524,
+    "f1": 0.685,
+    "tp": 431,
+    "fp": 5,
+    "fn": 391,
+    "tn": 817
    }
   },
   {
@@ -128,6 +138,10 @@
     "fp": 374,
     "fn": 220,
     "tn": 1626
+   },
+   "GPT-6 Luna": {
+    "not_run": true,
+    "_note": "Kaggle dataset, not run"
    }
   },
   {
@@ -187,6 +201,10 @@
     "fp": 145,
     "fn": 33,
     "tn": 355
+   },
+   "GPT-6 Luna": {
+    "not_run": true,
+    "_note": "Kaggle dataset, not run"
    }
   },
   {
@@ -248,6 +266,15 @@
     "fp": 157,
     "fn": 44,
     "tn": 277
+   },
+   "GPT-6 Luna": {
+    "precision": 0.841,
+    "recall": 0.855,
+    "f1": 0.848,
+    "tp": 371,
+    "fp": 70,
+    "fn": 63,
+    "tn": 364
    }
   },
   {
@@ -306,6 +333,15 @@
     "tp": 18,
     "fp": 1,
     "fn": 482,
+    "tn": 499
+   },
+   "GPT-6 Luna": {
+    "precision": 0.667,
+    "recall": 0.004,
+    "f1": 0.008,
+    "tp": 2,
+    "fp": 1,
+    "fn": 498,
     "tn": 499
    }
   },
@@ -366,6 +402,10 @@
     "fp": 1,
     "fn": 489,
     "tn": 499
+   },
+   "GPT-6 Luna": {
+    "not_run": true,
+    "_note": "Kaggle dataset, not run"
    }
   },
   {
@@ -425,6 +465,15 @@
     "fp": 62,
     "fn": 462,
     "tn": 3699
+   },
+   "GPT-6 Luna": {
+    "precision": 0.996,
+    "recall": 0.603,
+    "f1": 0.751,
+    "tp": 2268,
+    "fp": 8,
+    "fn": 1493,
+    "tn": 3753
    }
   }
  ]
