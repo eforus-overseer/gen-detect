@@ -88,7 +88,11 @@ Only a **trusted** camera capture can make the metadata answer *authentic*. An u
 
 Captions, artist and creator names are never matched, because a photo of the aurora isn't Grok and "Flux Photography" isn't FLUX. A bare company name never counts on its own either, since a Pixel phone photo has `Make: Google`. If the metadata says "AI-made" but names no generator, Mode 2 still classifies the pixels and notes what the metadata said. Rules live in [`config/provenance.toml`](config/provenance.toml).
 
-![Mode 2 answered from a C2PA manifest signed with a test certificate: openai, "signed, signer not verified", no model call](docs/showcase/img/ui-metadata-c2pa.png)
+**Example: photorealistic images with no metadata.** Two images posted on X as "Muse Image 2" generations ([post](https://x.com/chrisonss/status/2136104641221755345) and the [earlier post it quotes](https://x.com/chrisonss/status/2135716125165957139)). Neither JPEG carries EXIF, XMP or C2PA data, so with **Check file metadata first** on, the metadata step finds nothing and TypeSafe Jev classifies the pixels. In Mode 1 it flags both **generated**: 78.0% for the jungle-stream image (confidence 56%, 3 regions flagged) and 80.0% for the coastal image (confidence 60%, 1 region flagged). Both files were resized to 1176×1568 before sending.
+
+| Jungle-stream image → generated 78.0% | Coastal image → generated 80.0% |
+|:---:|:---:|
+| ![Jev Mode 1 on the Muse Image 2 jungle-stream image: generated 78.0%, red boxes on the face, hands and hip](docs/showcase/img/ui-muse-image2-jungle-mode1.png) | ![Jev Mode 1 on the Muse Image 2 coastal image: generated 80.0%, red box on the raised hand and hair](docs/showcase/img/ui-muse-image2-coast-mode1.png) |
 
 This step is **UI only**. Evals and the benchmark numbers below stay pixel-only. An offline check (`gen-detect inspect-meta --dataset openfake`, no API calls) shows how much it would cover:
 

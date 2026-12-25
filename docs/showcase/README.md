@@ -40,15 +40,21 @@ specific, not more accurate.
 
 ![Mode 2 with family logos](img/ui-logos-mode2.png)
 
-## File metadata first: C2PA answers Mode 2
+## File metadata first: when the file has no metadata, the pixels decide
 
-When the uploaded file's metadata names a generator, the UI answers from it and makes no model
-call. The card shows the trust level and the fields that said so. The trust levels are
-**trusted C2PA** (the signer is on the C2PA trust list), **signed, signer not verified**, and
-**unsigned**. This is a synthetic test fixture signed with c2patool's public test certificate
-(`tests/fixtures/provenance/c2pa-signed-dalle.png`), so it shows "signed, signer not verified".
+Before any model call, the UI reads the uploaded file's own metadata (C2PA, AIGC label, XMP/IPTC,
+EXIF, PNG text). If it names a generator, the metadata answers and no model is called. If it
+doesn't, the pixels are classified as usual.
 
-![Mode 2 answered from file metadata](img/ui-metadata-c2pa.png)
+These two images were posted on X as "Muse Image 2" generations
+([post](https://x.com/chrisonss/status/2136104641221755345) and the
+[earlier post it quotes](https://x.com/chrisonss/status/2135716125165957139)). Neither JPEG carries
+EXIF, XMP or C2PA data, so with **Check file metadata first** on, TypeSafe Jev classifies the pixels
+and flags both **generated** in Mode 1.
+
+| jungle-stream image → generated · 78.0% | coastal image → generated · 80.0% |
+|---|---|
+| ![](img/ui-muse-image2-jungle-mode1.png) | ![](img/ui-muse-image2-coast-mode1.png) |
 
 ## Mode 2 follows Mode 1
 
