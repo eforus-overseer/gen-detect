@@ -318,8 +318,11 @@ async fn detect(
     .map_err(|e| ApiError(StatusCode::UNPROCESSABLE_ENTITY, e.to_string()))?;
     let (sw, sh, pass) = (prepared.width, prepared.height, prepared.passthrough);
     let choice = st.pick(model_id.as_deref())?;
+    // Mode 3 always asks the model: metadata saying "AI-generated" or "camera capture" does not
+    // say whether a face was swapped or modified.
     if let Some(verdict) = prov
         .as_ref()
+        .filter(|_| mode != Mode::FaceMod)
         .and_then(|p| metadata_verdict(p, mode, &exclude))
     {
         let p = prov.expect("checked above");
@@ -354,7 +357,12 @@ async fn detect(
     }
     let (detection, _raw) = choice
         .detector
-        .detect_opts(&prepared, mode, &exclude, choice.supports_box)
+        .detect_opts(
+            &prepared,
+            mode,
+            &exclude,
+            choice.supports_box && mode != Mode::FaceMod,
+        )
         .await
         .map_err(|e| {
             eprintln!(
@@ -373,7 +381,8 @@ async fn detect(
     // above (that came from the eval-identical request). Only when the verdict is "generated" and
     // the model supports Box. Primary box from the verdict call is included as a candidate.
     let mut boxes = Vec::new();
-    if choice.supports_box && !detection.is_negative {
+    // Mode 3 shows no artifact boxes: the box questions hunt AI-generation artifacts.
+    if choice.supports_box && mode != Mode::FaceMod && !detection.is_negative {
         let mut cand: Vec<(String, Rect, Option<f64>)> = Vec::new();
         if let Some(b) = detection.artifact_box {
             cand.push(("overall".into(), b, detection.box_confidence));
@@ -427,6 +436,7 @@ fn metadata_verdict(p: &Provenance, mode: Mode, exclude: &[String]) -> Option<St
         (Mode::Generator, Verdict::Authentic, _) => "real".to_string(),
         (Mode::Generator, Verdict::Generated, Some(c)) => c.clone(),
         (Mode::Generator, Verdict::Generated, None) => return None,
+        (Mode::FaceMod, _, _) => return None,
     };
     (!exclude.contains(&v)).then_some(v)
 }

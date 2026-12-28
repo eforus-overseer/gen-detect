@@ -138,6 +138,7 @@ impl Labeler {
         let rules = match mode {
             Mode::Binary => &self.mode1,
             Mode::Generator => &self.mode2,
+            Mode::FaceMod => return None,
         };
         rules.iter().find(|r| r.matches(f)).map(|r| r.class.clone())
     }
