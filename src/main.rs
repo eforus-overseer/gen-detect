@@ -17,7 +17,7 @@ use std::sync::Arc;
 #[command(
     name = "gen-detect",
     version,
-    about = "AI-generated image detection with decision models (Jev, Perplexity Decider, Cloudflare Clef, Gemini Decision 1 and 2, Liquid D1 Ultra, Microsoft Decision 1.1)"
+    about = "AI-generated image detection with decision models (Jev, Perplexity Decider, Cloudflare Clef, Gemini Decision 2, Liquid D1 Ultra, Microsoft Decision 1.1)"
 )]
 struct Cli {
     /// Directory holding modes.toml and datasets.toml
@@ -120,7 +120,7 @@ enum Cmd {
         /// Comma-separated extra models for the dropdown (default: every non-Jev model we support)
         #[arg(
             long,
-            default_value = "perplexity/pplx-decider-v1.2,cloudflare/clef,google/gemini-decision-2,google/gemini-decision-1,liquid/d1-ultra,microsoft/microsoft-decision-1.1"
+            default_value = "perplexity/pplx-decider-v1.2,cloudflare/clef,google/gemini-decision-2,liquid/d1-ultra,microsoft/microsoft-decision-1.1"
         )]
         compare_model: String,
     },

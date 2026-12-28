@@ -1,0 +1,80 @@
+{
+  "run": "df40-google_gemini-decision-2-forensic-binary-direct-full",
+  "dataset": "df40",
+  "model": "google/gemini-decision-2",
+  "method": "forensic",
+  "states": "binary",
+  "prompt_set": "direct",
+  "scale": null,
+  "pilot": null,
+  "seed": 7,
+  "prompt": {
+    "caption": "Image under review:",
+    "instructions": "Is this a deepfake image, meaning at least one person's face was swapped, replaced, or altered by deepfake or AI face manipulation? Or is it a real, unaltered photograph of real people? Answer deepfake even if most of the picture looks like a normal photo.",
+    "states": {
+      "real": "A real, unaltered photograph: every face is the person's own face as captured by the camera.",
+      "deepfake": "A deepfake: at least one face was swapped, replaced, or altered by deepfake or AI face manipulation."
+    }
+  },
+  "n": 1000,
+  "errors": 0,
+  "argmax": {
+    "precision": 0.6283,
+    "recall": 0.578,
+    "f1": 0.6021,
+    "accuracy": 0.618,
+    "fpr": 0.342,
+    "tp": 289,
+    "fp": 171,
+    "fn": 211,
+    "tn": 329,
+    "n": 1000
+  },
+  "auroc": 0.6684,
+  "at_0_5": {
+    "precision": 0.6283,
+    "recall": 0.578,
+    "f1": 0.6021,
+    "accuracy": 0.618,
+    "fpr": 0.342,
+    "tp": 289,
+    "fp": 171,
+    "fn": 211,
+    "tn": 329,
+    "n": 1000,
+    "threshold": 0.5
+  },
+  "best_f1": {
+    "precision": 0.5,
+    "recall": 1.0,
+    "f1": 0.6667,
+    "accuracy": 0.5,
+    "fpr": 1.0,
+    "tp": 500,
+    "fp": 500,
+    "fn": 0,
+    "tn": 0,
+    "n": 1000,
+    "threshold": 0.11539545923520915
+  },
+  "best_f1_fpr_le_0_10": {
+    "precision": 0.7706,
+    "recall": 0.336,
+    "f1": 0.468,
+    "accuracy": 0.618,
+    "fpr": 0.1,
+    "tp": 168,
+    "fp": 50,
+    "fn": 332,
+    "tn": 450,
+    "n": 1000,
+    "threshold": 0.6889166125673647
+  },
+  "choice_counts": {
+    "deepfake": 460,
+    "real": 540
+  },
+  "latency_ms_median": 615,
+  "cost_usd": 0.1261,
+  "input_tokens_mean": 1261.0
+}

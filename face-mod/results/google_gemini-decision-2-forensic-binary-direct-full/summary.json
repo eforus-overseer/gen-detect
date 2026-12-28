@@ -1,0 +1,93 @@
+{
+  "run": "google_gemini-decision-2-forensic-binary-direct-full",
+  "dataset": "hemg",
+  "model": "google/gemini-decision-2",
+  "method": "forensic",
+  "states": "binary",
+  "prompt_set": "direct",
+  "scale": null,
+  "pilot": null,
+  "seed": 7,
+  "prompt": {
+    "caption": "Image under review:",
+    "instructions": "Is this a deepfake image, meaning at least one person's face was swapped, replaced, or altered by deepfake or AI face manipulation? Or is it a real, unaltered photograph of real people? Answer deepfake even if most of the picture looks like a normal photo.",
+    "states": {
+      "real": "A real, unaltered photograph: every face is the person's own face as captured by the camera.",
+      "deepfake": "A deepfake: at least one face was swapped, replaced, or altered by deepfake or AI face manipulation."
+    }
+  },
+  "n": 1000,
+  "errors": 0,
+  "argmax": {
+    "precision": 0.9,
+    "recall": 0.216,
+    "f1": 0.3484,
+    "accuracy": 0.596,
+    "fpr": 0.024,
+    "tp": 108,
+    "fp": 12,
+    "fn": 392,
+    "tn": 488,
+    "n": 1000
+  },
+  "auroc": 0.7315,
+  "at_0_5": {
+    "precision": 0.9,
+    "recall": 0.216,
+    "f1": 0.3484,
+    "accuracy": 0.596,
+    "fpr": 0.024,
+    "tp": 108,
+    "fp": 12,
+    "fn": 392,
+    "tn": 488,
+    "n": 1000,
+    "threshold": 0.5
+  },
+  "best_f1": {
+    "precision": 0.5679,
+    "recall": 0.886,
+    "f1": 0.6922,
+    "accuracy": 0.606,
+    "fpr": 0.674,
+    "tp": 443,
+    "fp": 337,
+    "fn": 57,
+    "tn": 163,
+    "n": 1000,
+    "threshold": 0.17542409393030775
+  },
+  "best_f1_fpr_le_0_10": {
+    "precision": 0.8188,
+    "recall": 0.452,
+    "f1": 0.5825,
+    "accuracy": 0.676,
+    "fpr": 0.1,
+    "tp": 226,
+    "fp": 50,
+    "fn": 274,
+    "tn": 450,
+    "n": 1000,
+    "threshold": 0.3247379327678707
+  },
+  "choice_counts": {
+    "real": 880,
+    "deepfake": 120
+  },
+  "latency_ms_median": 611,
+  "cost_usd": 0.1261,
+  "input_tokens_mean": 1261.0,
+  "luna_baseline_same_images": {
+    "precision": 0.6667,
+    "recall": 0.004,
+    "f1": 0.008,
+    "accuracy": 0.501,
+    "fpr": 0.002,
+    "tp": 2,
+    "fp": 1,
+    "fn": 498,
+    "tn": 499,
+    "n": 1000,
+    "auroc": 0.5666
+  }
+}

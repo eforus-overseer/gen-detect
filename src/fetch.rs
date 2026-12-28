@@ -44,6 +44,8 @@ impl ManifestRow {
         match mode {
             Mode::Binary => self.mode1.clone(),
             Mode::Generator => self.mode2.clone(),
+            // Face-modification datasets are scored by face-mod/detect_face_mod.py, not `eval`.
+            Mode::FaceMod => None,
         }
     }
 }

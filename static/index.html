@@ -29,6 +29,7 @@
   .obox .num { position:absolute; top:-2px; left:-2px; background:var(--box); color:#fff; font-size:10px; line-height:1; padding:3px 5px; border-radius:3px 0 3px 0; }
   aside { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; align-self:start; }
   .modes { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:18px; }
+  .modes button.wide { grid-column:1 / -1; }
   .model-pick { display:flex; flex-direction:column; gap:4px; margin-bottom:12px; font-size:12px; color:var(--muted); }
   .model-pick select { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 8px; font:inherit; font-size:13px; cursor:pointer; }
   .model-pick select:focus { outline:none; border-color:var(--accent); }
@@ -104,6 +105,7 @@
     <div class="modes">
       <button data-mode="1" class="active"><b>Mode 1</b>generated / authentic</button>
       <button data-mode="2"><b>Mode 2</b>which generator</button>
+      <button data-mode="3" class="wide" title="Was a face swapped, replaced, or altered by deepfake or AI face manipulation?"><b>Mode 3</b>face swap / mod</button>
     </div>
     <div id="result"><p class="muted">No image yet.</p></div>
   </aside>
@@ -276,8 +278,9 @@ async function classify(m, exclude = []) {
 async function run() {
   $("#boxes").replaceChildren();
   show(el("p", { class: "muted" }, "Classifying..."));
-  if (mode === "1") {
-    const r = await classify("1");
+  // Mode 1 and Mode 3 (face swap / mod) are standalone questions: one call each, no Mode 1 gating.
+  if (mode === "1" || mode === "3") {
+    const r = await classify(mode);
     if (r) render(r.j, r.rtt);
     return;
   }

@@ -160,6 +160,7 @@
     <a class="brand" href="#top">gen<span>-</span>detect</a>
     <nav class="links" aria-label="Page sections">
       <a href="#results">Results</a>
+      <a href="#face-mod" class="hide-sm">Face mod</a>
       <a href="#showcase" class="hide-sm">Showcase</a>
       <a href="#demo">Samples</a>
       <a href="#local-demo" class="hide-sm">Run locally</a>
@@ -274,6 +275,65 @@
   </div>
 </section>
 
+<section id="face-mod">
+  <div class="wrap">
+    <p class="eyebrow">Face modification</p>
+    <h2>Face-Modification Detection</h2>
+    <p class="sub">Mode 1 asks whether the image as a whole was made or altered by an AI image generator, so face-swap deepfakes were its weakest case: most of the frame (background, body, clothes) is a real photograph. <b>Mode 3: face swap / mod</b> asks a face-specific question instead: <i>was at least one person's face swapped, replaced, or altered by deepfake or AI face manipulation?</i> It is available in the local web UI next to Mode 1 and Mode 2, and from the command line with <code>detect --mode 3</code> (aliases <code>face_mod</code> and <code>face-mod</code>). It answers <code>real</code> or <code>deepfake</code> with probabilities, always from the pixels (file metadata cannot tell whether a face was swapped).</p>
+<pre><code>cargo run --release -- detect photo.jpg --mode 3 --model google/gemini-decision-2 --no-box
+cargo run --release -- serve      # then pick "Mode 3 · face swap / mod" in the UI</code></pre>
+
+    <h3>7 models × 6 face-manipulation datasets</h3>
+    <p class="sub">Balanced benchmarks, <code>n = 5,500</code> images, 0 API errors. Every model except GPT-6 Luna uses the single-image Direct binary Face-Mod prompt (the same prompt Mode 3 sends). GPT-6 Luna (ens.*) is the 50/50 rank-average ensemble of its <code>forensic</code> and <code>two_view</code> runs. Values in parentheses in the chart are the change versus the Mode 1 baseline. Best per column in bold.</p>
+
+    <figure class="chart">
+      <img src="charts/face-mod-matrix-all-models.png" alt="Heatmap of Face-Mod AUROC and F1 at FPR of 10% or less for 7 decision models across 6 face-manipulation datasets; Gemini Decision 2 leads both macro means" loading="lazy" width="1125" height="960">
+      <figcaption>Face-Mod AUROC (top) and F1 at FPR ≤ 10% (bottom) for all 7 decision models. Green border marks the best model in each column.</figcaption>
+    </figure>
+
+    <h3>Ranking quality: Face-Mod AUROC</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th class="l">Model</th><th>Hemg</th><th>ThinothW</th><th>FF++ cropped</th><th>WildDeepfake</th><th>DF40</th><th>FFHQ-FaceFusion</th><th>Macro mean</th></tr></thead>
+        <tbody>
+          <tr><td class="l"><span class="dot" style="background:var(--gemini)"></span>Gemini Decision 2</td><td><b>0.732</b></td><td><b>0.762</b></td><td>0.640</td><td><b>0.722</b></td><td>0.668</td><td><b>0.757</b></td><td><b>0.714</b></td></tr>
+          <tr><td class="l"><span class="dot" style="background:var(--msft)"></span>Microsoft Decision 1.1</td><td>0.720</td><td>0.716</td><td><b>0.686</b></td><td>0.712</td><td><b>0.724</b></td><td>0.571</td><td>0.688</td></tr>
+          <tr><td class="l"><span class="dot" style="background:var(--liquid)"></span>Liquid D1 Ultra</td><td>0.597</td><td>0.741</td><td>0.651</td><td>0.721</td><td>0.595</td><td>0.717</td><td>0.670</td></tr>
+          <tr><td class="l"><span class="dot" style="background:var(--luna)"></span>GPT-6 Luna (ens.*)</td><td>0.727</td><td>0.696</td><td>0.606</td><td>0.678</td><td>0.570</td><td>0.707</td><td>0.664</td></tr>
+          <tr><td class="l"><span class="dot" style="background:var(--clef)"></span>Cloudflare Clef</td><td>0.588</td><td>0.678</td><td>0.649</td><td>0.653</td><td>0.699</td><td>0.673</td><td>0.657</td></tr>
+          <tr><td class="l"><span class="dot" style="background:var(--jev)"></span>TypeSafe Jev 1.14</td><td>0.566</td><td>0.701</td><td>0.651</td><td>0.609</td><td>0.688</td><td>0.670</td><td>0.647</td></tr>
+          <tr><td class="l"><span class="dot" style="background:var(--pplx)"></span>Perplexity Decider v1.2</td><td>0.606</td><td>0.640</td><td>0.635</td><td>0.582</td><td>0.687</td><td>0.679</td><td>0.638</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Low-false-positive operating point: Face-Mod F1 at FPR ≤ 10%</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th class="l">Model</th><th>Hemg</th><th>ThinothW</th><th>FF++ cropped</th><th>WildDeepfake</th><th>DF40</th><th>FFHQ-FaceFusion</th><th>Macro mean</th></tr></thead>
+        <tbody>
+          <tr><td class="l"><span class="dot" style="background:var(--gemini)"></span>Gemini Decision 2</td><td><b>0.583</b></td><td><b>0.640</b></td><td>0.413</td><td><b>0.511</b></td><td>0.468</td><td>0.455</td><td><b>0.511</b></td></tr>
+          <tr><td class="l"><span class="dot" style="background:var(--msft)"></span>Microsoft Decision 1.1</td><td>0.512</td><td>0.511</td><td><b>0.477</b></td><td>0.418</td><td><b>0.581</b></td><td>0.173</td><td>0.445</td></tr>
+          <tr><td class="l"><span class="dot" style="background:var(--luna)"></span>GPT-6 Luna (ens.*)</td><td>0.544</td><td>0.507</td><td>0.368</td><td>0.403</td><td>0.339</td><td>0.451</td><td>0.435</td></tr>
+          <tr><td class="l"><span class="dot" style="background:var(--liquid)"></span>Liquid D1 Ultra</td><td>0.308</td><td>0.513</td><td>0.395</td><td>0.472</td><td>0.272</td><td><b>0.481</b></td><td>0.407</td></tr>
+          <tr><td class="l"><span class="dot" style="background:var(--jev)"></span>TypeSafe Jev 1.14</td><td>0.297</td><td>0.419</td><td>0.372</td><td>0.398</td><td>0.475</td><td>0.310</td><td>0.379</td></tr>
+          <tr><td class="l"><span class="dot" style="background:var(--clef)"></span>Cloudflare Clef</td><td>0.240</td><td>0.421</td><td>0.385</td><td>0.331</td><td>0.463</td><td>0.431</td><td>0.379</td></tr>
+          <tr><td class="l"><span class="dot" style="background:var(--pplx)"></span>Perplexity Decider v1.2</td><td>0.329</td><td>0.353</td><td>0.348</td><td>0.279</td><td>0.375</td><td>0.397</td><td>0.347</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub">*GPT-6 Luna is very conservative at the default 0.5 threshold, so its ensemble is evaluated at median rank 0.5.</p>
+
+    <div class="findings">
+      <div class="finding"><h4>Gemini Decision 2 leads overall</h4><p>Best macro-mean AUROC (0.714) and F1 at FPR ≤ 10% (0.511), and #1 on 4 of 6 datasets by AUROC: Hemg, ThinothW, WildDeepfake and FFHQ-FaceFusion.</p></div>
+      <div class="finding"><h4>Microsoft Decision 1.1 is #2</h4><p>0.688 macro AUROC, with the largest average AUROC gain from the Face-Mod prompt (+0.046). #1 on DF40 (0.724) and FF++ (0.686), but weak on 1024 px FFHQ-FaceFusion (0.571).</p></div>
+      <div class="finding"><h4>Every model improves</h4><p>Switching from the whole-image Mode 1 prompt to the Face-Mod prompt raises macro-mean AUROC (+0.013 to +0.046) and F1 at FPR ≤ 10% for all 7 models.</p></div>
+      <div class="finding"><h4>Reenactment is the blind spot</h4><p>Single-frame face reenactment and lip-sync keep the real identity and skin. Cloudflare Clef (0.659 AUROC) and Perplexity Decider v1.2 (0.619) are the strongest there on DF40.</p></div>
+    </div>
+    <p class="sub" style="margin-top:20px">Full error analysis, per-method breakdowns and TP/FP/FN/TN contact sheets: <a href="https://github.com/eforus-overseer/gen-detect/blob/main/face-mod/ERROR_ANALYSIS.md">face-mod/ERROR_ANALYSIS.md</a>. Prompts and methodology: <a href="https://github.com/eforus-overseer/gen-detect/blob/main/face-mod/README.md">face-mod/README.md</a>.</p>
+  </div>
+</section>
+
 <section id="showcase">
   <div class="wrap">
     <p class="eyebrow">Showcase</p>
@@ -344,7 +404,7 @@ cp .env.example .env            # add OPENROUTER_API_KEY and/or OPENAI_API_KEY
 cargo run --release -- serve</code></pre>
     <div class="steps">
       <div class="step"><b>1. Open the UI</b><p><code>serve</code> opens the browser automatically. Drop, pick or paste an image (PNG, JPEG, WebP or AVIF).</p></div>
-      <div class="step"><b>2. Pick a model and mode</b><p>Choose any of the 7 models in the dropdown and Mode 1 or Mode 2. Results are cached per model and mode.</p></div>
+      <div class="step"><b>2. Pick a model and mode</b><p>Choose a model in the dropdown and Mode 1, Mode 2, or Mode 3 (face swap / mod). Results are cached per model and mode.</p></div>
       <div class="step"><b>3. Try the 50 samples</b><p>The same 50 samples appear under the drop area. Click one to load and classify it with the selected model, or use your own image.</p></div>
     </div>
     <figure class="chart" style="margin-top:24px">

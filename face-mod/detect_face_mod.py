@@ -56,6 +56,11 @@ MIN_SIDE = 280  # Decisions API floor used by src/image_prep.rs
 WORST_CASE_PER_CALL = {
     "gpt-6-luna": 0.0002,
     "google/gemini-decision-1": 0.001,
+    "google/gemini-decision-2": 0.0005,
+    "perplexity/pplx-decider-v1.2": 0.0001,
+    "cloudflare/clef": 0.0002,
+    "liquid/d1-ultra": 0.0001,
+    "microsoft/microsoft-decision-1.1": 0.0001,
     "~typesafe/jev-latest": 0.0005,
     "typesafe/jev": 0.0005,
 }
@@ -167,6 +172,19 @@ def _encode(img: Image.Image) -> tuple[str, str]:
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     return "image/png", base64.b64encode(buf.getvalue()).decode()
+
+
+def _views_as_jpeg(views: list[tuple[str, str]], quality: int = 92) -> list[tuple[str, str]]:
+    out: list[tuple[str, str]] = []
+    for mime, b64 in views:
+        if mime == "image/jpeg":
+            out.append((mime, b64))
+            continue
+        im = Image.open(io.BytesIO(base64.b64decode(b64))).convert("RGB")
+        buf = io.BytesIO()
+        im.save(buf, format="JPEG", quality=quality)
+        out.append(("image/jpeg", base64.b64encode(buf.getvalue()).decode()))
+    return out
 
 
 def _load(path: str) -> Image.Image:
@@ -345,11 +363,15 @@ def parse_answer(raw: dict) -> tuple[str | None, dict, str | None]:
 
 
 def call(model: str, prompt: dict, views: list[tuple[str, str]], timeout: float = 120) -> dict:
+    # Providers such as Cloudflare Clef reject PNGs over ~4 MB (matching src/image_prep.rs).
+    if "clef" in model and any(m == "image/png" and len(b) * 3 // 4 > 3_500_000 for m, b in views):
+        views = _views_as_jpeg(views)
     url, body, key = build_request(model, prompt, views)
     provider = provider_for(model)
     if not key:
         return {"error": "missing API key"}
     data = json.dumps(body).encode()
+    retried_jpeg = False
     last = "unknown"
     for attempt in range(4):
         t0 = time.time()
@@ -370,6 +392,12 @@ def call(model: str, prompt: dict, views: list[tuple[str, str]], timeout: float 
         except urllib.error.HTTPError as e:
             text = e.read().decode(errors="replace")[:300].replace(key, "<redacted>")
             last = "HTTP " + str(e.code) + ": " + text
+            if e.code in (400, 413, 422) and not retried_jpeg and any(m == "image/png" for m, _ in views):
+                retried_jpeg = True
+                views = _views_as_jpeg(views)
+                _, body, _ = build_request(model, prompt, views)
+                data = json.dumps(body).encode()
+                continue
             if e.code in (408, 429, 500, 502, 503, 504):
                 time.sleep(1.5 * (attempt + 1))
                 continue

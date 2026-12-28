@@ -420,3 +420,77 @@ async fn index_includes_sample_gallery() {
     assert!(html.contains("id=\"samples\""));
     assert!(html.contains("/api/samples"));
 }
+
+// ---- Mode 3: face swap / face modification ----
+
+async fn face_app() -> (axum::Router, MockServer) {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "model": "typesafe/jev-1.14-20261001",
+            "answers": {"verdict": {"type": "choice", "choice": "deepfake", "confidence": 0.75,
+                                    "probabilities": {"deepfake": 0.75, "real": 0.25}}},
+            "usage": {"input_tokens": 5, "cost": 0.0001}})))
+        .mount(&server)
+        .await;
+    let modes = ModesFile::load(Path::new("config/modes.toml")).unwrap();
+    let det = Detector::new(
+        JevClient::new(server.uri(), "k", "~typesafe/jev-latest"),
+        modes,
+    );
+    (router(Arc::new(det)), server)
+}
+
+#[tokio::test]
+async fn face_mod_mode_returns_deepfake_verdict_without_boxes() {
+    for alias in ["3", "face_mod", "face-mod"] {
+        let (app, s) = face_app().await;
+        let (status, j) = call(app, alias, Some(&png())).await;
+        assert_eq!(status, StatusCode::OK, "{alias}: {j}");
+        assert_eq!(j["mode"], "face_mod");
+        assert_eq!(j["verdict"], "deepfake");
+        assert_eq!(j["is_negative"], false);
+        assert_eq!(j["show_box"], false);
+        assert!(j.get("boxes").is_none(), "{j}");
+        assert_eq!(j["probabilities"]["deepfake"], 0.75);
+        assert_eq!(j["source"], "model");
+        // One verdict call only: no separate multi-box overlay request.
+        let reqs = s.received_requests().await.unwrap();
+        assert_eq!(reqs.len(), 1);
+        let body: Value = serde_json::from_slice(&reqs[0].body).unwrap();
+        assert!(body["questions"].get("artifact").is_none(), "{body}");
+        assert!(body["questions"]["verdict"]["instructions"]
+            .as_str()
+            .unwrap()
+            .contains("deepfake"));
+    }
+}
+
+#[tokio::test]
+async fn face_mod_ignores_metadata_and_asks_the_model() {
+    // An AI-made metadata hit answers Mode 1/2, but says nothing about a swapped face.
+    let (app, s) = face_app().await;
+    let (status, j) = call_with(app, &[("mode", "3")], &fixture("exif-ideogram.png")).await;
+    assert_eq!(status, StatusCode::OK, "{j}");
+    assert!(model_calls(&s).await >= 1);
+    assert_eq!(j["source"], "model");
+    assert_eq!(j["verdict"], "deepfake");
+}
+
+#[tokio::test]
+async fn index_offers_face_mod_mode() {
+    let (app, _s) = app().await;
+    let resp = app
+        .oneshot(Request::builder().uri("/").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    let html = String::from_utf8(
+        axum::body::to_bytes(resp.into_body(), usize::MAX)
+            .await
+            .unwrap()
+            .to_vec(),
+    )
+    .unwrap();
+    assert!(html.contains("data-mode=\"3\""));
+    assert!(html.contains("face swap / mod"));
+}

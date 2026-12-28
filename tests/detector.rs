@@ -273,3 +273,76 @@ fn build_questions_ordered_sends_options_in_the_given_order() {
     assert_eq!(keys, order);
     assert!(q.get("artifact").is_none());
 }
+
+#[test]
+fn face_mod_questions_use_direct_prompt_and_real_deepfake_states() {
+    let m = modes();
+    let q = build_questions(m.get(Mode::FaceMod), &m.box_instructions, &[], false);
+    assert_eq!(q["verdict"]["type"], "choice");
+    assert!(q["verdict"]["instructions"]
+        .as_str()
+        .unwrap()
+        .starts_with("Is this a deepfake image, meaning at least one person's face was swapped"));
+    let crit = q["verdict"]["criteria"].as_object().unwrap();
+    let names: Vec<_> = crit.keys().map(String::as_str).collect();
+    assert_eq!(names, ["real", "deepfake"]);
+    assert!(q.get("artifact").is_none());
+}
+
+#[test]
+fn face_mod_real_is_negative_and_deepfake_is_not() {
+    let m = modes();
+    let real = interpret(
+        &decision("real"),
+        Mode::FaceMod,
+        m.get(Mode::FaceMod),
+        &Rect::full(),
+        0,
+    )
+    .unwrap();
+    assert!(real.is_negative);
+    assert!(!real.show_box);
+    assert_eq!(real.mode, Mode::FaceMod);
+    let fake = interpret(
+        &decision("deepfake"),
+        Mode::FaceMod,
+        m.get(Mode::FaceMod),
+        &Rect::full(),
+        0,
+    )
+    .unwrap();
+    assert!(!fake.is_negative);
+    assert_eq!(serde_json::to_value(&fake).unwrap()["mode"], "face_mod");
+}
+
+#[tokio::test]
+async fn face_mod_detect_sends_face_mod_prompt_without_box() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "model": "google/gemini-decision-2",
+            "answers": {"verdict": {"type": "choice", "choice": "deepfake", "confidence": 0.8,
+                                    "probabilities": {"deepfake": 0.8, "real": 0.2}}},
+            "usage": {"input_tokens": 5, "cost": 0.0001}})))
+        .mount(&server)
+        .await;
+    let det = Detector::new(
+        JevClient::new(server.uri(), "k", "google/gemini-decision-2"),
+        modes(),
+    );
+    let img = prepare(&png(320, 320)).unwrap();
+    let (d, _) = det
+        .detect_opts(&img, Mode::FaceMod, &[], false)
+        .await
+        .unwrap();
+    assert_eq!(d.verdict, "deepfake");
+    assert!(!d.is_negative);
+    let reqs = server.received_requests().await.unwrap();
+    assert_eq!(reqs.len(), 1);
+    let body: serde_json::Value = serde_json::from_slice(&reqs[0].body).unwrap();
+    let qs = &body["questions"];
+    assert!(qs.get("artifact").is_none(), "{qs}");
+    assert!(qs["verdict"]["criteria"].get("deepfake").is_some(), "{qs}");
+    assert!(qs["verdict"]["criteria"].get("generated").is_none(), "{qs}");
+    assert_eq!(body["state"][0], "Image under review:");
+}

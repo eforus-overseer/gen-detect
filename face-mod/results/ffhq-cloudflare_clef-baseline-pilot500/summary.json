@@ -1,0 +1,80 @@
+{
+  "run": "ffhq-cloudflare_clef-baseline-pilot500",
+  "dataset": "ffhq",
+  "model": "cloudflare/clef",
+  "method": "baseline",
+  "states": null,
+  "prompt_set": null,
+  "scale": null,
+  "pilot": 500,
+  "seed": 7,
+  "prompt": {
+    "caption": "Image under review:",
+    "instructions": "Was the image under review created or altered by an AI image generator, or is it authentic?",
+    "states": {
+      "generated": "Fully or partly produced by an AI image generator (diffusion model, GAN, Midjourney, DALL-E, Stable Diffusion, or similar), including images where a region was AI-inpainted or AI-edited.",
+      "authentic": "Not produced or altered by an AI image generator: a camera photograph or other human-made image, even if resized, cropped, compressed, or conventionally edited."
+    }
+  },
+  "n": 500,
+  "errors": 0,
+  "argmax": {
+    "precision": 0.8571,
+    "recall": 0.096,
+    "f1": 0.1727,
+    "accuracy": 0.54,
+    "fpr": 0.016,
+    "tp": 24,
+    "fp": 4,
+    "fn": 226,
+    "tn": 246,
+    "n": 500
+  },
+  "auroc": 0.6521,
+  "at_0_5": {
+    "precision": 0.8571,
+    "recall": 0.096,
+    "f1": 0.1727,
+    "accuracy": 0.54,
+    "fpr": 0.016,
+    "tp": 24,
+    "fp": 4,
+    "fn": 226,
+    "tn": 246,
+    "n": 500,
+    "threshold": 0.5
+  },
+  "best_f1": {
+    "precision": 0.5468,
+    "recall": 0.912,
+    "f1": 0.6837,
+    "accuracy": 0.578,
+    "fpr": 0.756,
+    "tp": 228,
+    "fp": 189,
+    "fn": 22,
+    "tn": 61,
+    "n": 500,
+    "threshold": 0.048
+  },
+  "best_f1_fpr_le_0_10": {
+    "precision": 0.7059,
+    "recall": 0.24,
+    "f1": 0.3582,
+    "accuracy": 0.57,
+    "fpr": 0.1,
+    "tp": 60,
+    "fp": 25,
+    "fn": 190,
+    "tn": 225,
+    "n": 500,
+    "threshold": 0.2674
+  },
+  "choice_counts": {
+    "authentic": 472,
+    "generated": 28
+  },
+  "latency_ms_median": 618,
+  "cost_usd": 0.135993,
+  "input_tokens_mean": 1247.0
+}

@@ -13,6 +13,10 @@ pub enum Mode {
     /// Mode 2: generator attribution
     #[value(name = "2", alias = "generator")]
     Generator,
+    /// Mode 3: face swap / face modification (deepfake) vs a real, unaltered photograph
+    #[value(name = "3", alias = "face_mod", alias = "face-mod")]
+    #[serde(rename = "face_mod")]
+    FaceMod,
 }
 
 impl Mode {
@@ -20,6 +24,7 @@ impl Mode {
         match s {
             "1" | "binary" => Some(Mode::Binary),
             "2" | "generator" => Some(Mode::Generator),
+            "3" | "face_mod" | "face-mod" | "facemod" => Some(Mode::FaceMod),
             _ => None,
         }
     }
@@ -28,6 +33,7 @@ impl Mode {
         match self {
             Mode::Binary => 1,
             Mode::Generator => 2,
+            Mode::FaceMod => 3,
         }
     }
 }
@@ -62,6 +68,10 @@ pub struct ModesFile {
     pub box_instructions: String,
     pub mode1: ModeConfig,
     pub mode2: ModeConfig,
+    /// Mode 3 (face swap / face modification). Optional so older modes.toml files still load;
+    /// when absent, the built-in verified Face-Mod prompt is used.
+    #[serde(default)]
+    pub mode3: Option<ModeConfig>,
 }
 
 impl ModesFile {
@@ -80,7 +90,11 @@ impl ModesFile {
             bail!("box_instructions is empty");
         }
         let name_re = Regex::new(r"^[a-z0-9_]+$").expect("static regex");
-        for (label, mode) in [("mode1", &m.mode1), ("mode2", &m.mode2)] {
+        let mut to_check = vec![("mode1", &m.mode1), ("mode2", &m.mode2)];
+        if let Some(m3) = &m.mode3 {
+            to_check.push(("mode3", m3));
+        }
+        for (label, mode) in to_check {
             if mode.instructions.trim().is_empty() {
                 bail!("{label}.instructions is empty");
             }
@@ -113,9 +127,30 @@ impl ModesFile {
         match mode {
             Mode::Binary => &self.mode1,
             Mode::Generator => &self.mode2,
+            Mode::FaceMod => self.mode3.as_ref().unwrap_or(&DEFAULT_FACE_MOD),
         }
     }
 }
+
+/// Built-in Mode 3 prompt: the verified Direct binary Face-Mod prompt from
+/// `face-mod/detect_face_mod.py` (`DIRECT_INSTRUCTIONS` / `DIRECT_STATES["binary"]`).
+pub static DEFAULT_FACE_MOD: std::sync::LazyLock<ModeConfig> = std::sync::LazyLock::new(|| {
+    ModeConfig {
+        title: "Face swap / modification".into(),
+        instructions: "Is this a deepfake image, meaning at least one person's face was swapped, replaced, or altered by deepfake or AI face manipulation? Or is it a real, unaltered photograph of real people? Answer deepfake even if most of the picture looks like a normal photo.".into(),
+        negative: "real".into(),
+        options: vec![
+            ModeOption {
+                name: "real".into(),
+                description: "A real, unaltered photograph: every face is the person's own face as captured by the camera.".into(),
+            },
+            ModeOption {
+                name: "deepfake".into(),
+                description: "A deepfake: at least one face was swapped, replaced, or altered by deepfake or AI face manipulation.".into(),
+            },
+        ],
+    }
+});
 
 /// Runtime settings from the environment (`.env` is loaded by main).
 #[derive(Clone)]

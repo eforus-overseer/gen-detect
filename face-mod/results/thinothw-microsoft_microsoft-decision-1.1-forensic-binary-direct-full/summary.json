@@ -1,0 +1,80 @@
+{
+  "run": "thinothw-microsoft_microsoft-decision-1.1-forensic-binary-direct-full",
+  "dataset": "thinothw",
+  "model": "microsoft/microsoft-decision-1.1",
+  "method": "forensic",
+  "states": "binary",
+  "prompt_set": "direct",
+  "scale": null,
+  "pilot": null,
+  "seed": 7,
+  "prompt": {
+    "caption": "Image under review:",
+    "instructions": "Is this a deepfake image, meaning at least one person's face was swapped, replaced, or altered by deepfake or AI face manipulation? Or is it a real, unaltered photograph of real people? Answer deepfake even if most of the picture looks like a normal photo.",
+    "states": {
+      "real": "A real, unaltered photograph: every face is the person's own face as captured by the camera.",
+      "deepfake": "A deepfake: at least one face was swapped, replaced, or altered by deepfake or AI face manipulation."
+    }
+  },
+  "n": 1000,
+  "errors": 0,
+  "argmax": {
+    "precision": 0.8812,
+    "recall": 0.282,
+    "f1": 0.4273,
+    "accuracy": 0.622,
+    "fpr": 0.038,
+    "tp": 141,
+    "fp": 19,
+    "fn": 359,
+    "tn": 481,
+    "n": 1000
+  },
+  "auroc": 0.7158,
+  "at_0_5": {
+    "precision": 0.8812,
+    "recall": 0.282,
+    "f1": 0.4273,
+    "accuracy": 0.622,
+    "fpr": 0.038,
+    "tp": 141,
+    "fp": 19,
+    "fn": 359,
+    "tn": 481,
+    "n": 1000,
+    "threshold": 0.5
+  },
+  "best_f1": {
+    "precision": 0.5679,
+    "recall": 0.878,
+    "f1": 0.6897,
+    "accuracy": 0.605,
+    "fpr": 0.668,
+    "tp": 439,
+    "fp": 334,
+    "fn": 61,
+    "tn": 166,
+    "n": 1000,
+    "threshold": 0.22292374474894808
+  },
+  "best_f1_fpr_le_0_10": {
+    "precision": 0.7908,
+    "recall": 0.378,
+    "f1": 0.5115,
+    "accuracy": 0.639,
+    "fpr": 0.1,
+    "tp": 189,
+    "fp": 50,
+    "fn": 311,
+    "tn": 450,
+    "n": 1000,
+    "threshold": 0.4204815332834646
+  },
+  "choice_counts": {
+    "real": 840,
+    "deepfake": 160
+  },
+  "latency_ms_median": 270,
+  "cost_usd": 0.016632,
+  "input_tokens_mean": 396.0
+}
