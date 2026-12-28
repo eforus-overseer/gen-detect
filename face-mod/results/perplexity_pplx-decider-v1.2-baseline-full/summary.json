@@ -1,0 +1,93 @@
+{
+  "run": "perplexity_pplx-decider-v1.2-baseline-full",
+  "dataset": "hemg",
+  "model": "perplexity/pplx-decider-v1.2",
+  "method": "baseline",
+  "states": null,
+  "prompt_set": null,
+  "scale": null,
+  "pilot": null,
+  "seed": 7,
+  "prompt": {
+    "caption": "Image under review:",
+    "instructions": "Was the image under review created or altered by an AI image generator, or is it authentic?",
+    "states": {
+      "generated": "Fully or partly produced by an AI image generator (diffusion model, GAN, Midjourney, DALL-E, Stable Diffusion, or similar), including images where a region was AI-inpainted or AI-edited.",
+      "authentic": "Not produced or altered by an AI image generator: a camera photograph or other human-made image, even if resized, cropped, compressed, or conventionally edited."
+    }
+  },
+  "n": 1000,
+  "errors": 0,
+  "argmax": {
+    "precision": 1.0,
+    "recall": 0.012,
+    "f1": 0.0237,
+    "accuracy": 0.506,
+    "fpr": 0.0,
+    "tp": 6,
+    "fp": 0,
+    "fn": 494,
+    "tn": 500,
+    "n": 1000
+  },
+  "auroc": 0.6535,
+  "at_0_5": {
+    "precision": 1.0,
+    "recall": 0.012,
+    "f1": 0.0237,
+    "accuracy": 0.506,
+    "fpr": 0.0,
+    "tp": 6,
+    "fp": 0,
+    "fn": 494,
+    "tn": 500,
+    "n": 1000,
+    "threshold": 0.5
+  },
+  "best_f1": {
+    "precision": 0.5138,
+    "recall": 0.968,
+    "f1": 0.6713,
+    "accuracy": 0.526,
+    "fpr": 0.916,
+    "tp": 484,
+    "fp": 458,
+    "fn": 16,
+    "tn": 42,
+    "n": 1000,
+    "threshold": 0.08240885845123752
+  },
+  "best_f1_fpr_le_0_10": {
+    "precision": 0.7475,
+    "recall": 0.296,
+    "f1": 0.4241,
+    "accuracy": 0.598,
+    "fpr": 0.1,
+    "tp": 148,
+    "fp": 50,
+    "fn": 352,
+    "tn": 450,
+    "n": 1000,
+    "threshold": 0.21605789031027972
+  },
+  "choice_counts": {
+    "authentic": 994,
+    "generated": 6
+  },
+  "latency_ms_median": 280,
+  "cost_usd": 0.00524,
+  "input_tokens_mean": 262.0,
+  "luna_baseline_same_images": {
+    "precision": 0.6667,
+    "recall": 0.004,
+    "f1": 0.008,
+    "accuracy": 0.501,
+    "fpr": 0.002,
+    "tp": 2,
+    "fp": 1,
+    "fn": 498,
+    "tn": 499,
+    "n": 1000,
+    "auroc": 0.5666
+  }
+}

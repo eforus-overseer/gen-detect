@@ -1,0 +1,80 @@
+{
+  "run": "ffhq-cloudflare_clef-forensic-binary-direct-pilot500",
+  "dataset": "ffhq",
+  "model": "cloudflare/clef",
+  "method": "forensic",
+  "states": "binary",
+  "prompt_set": "direct",
+  "scale": null,
+  "pilot": 500,
+  "seed": 7,
+  "prompt": {
+    "caption": "Image under review:",
+    "instructions": "Is this a deepfake image, meaning at least one person's face was swapped, replaced, or altered by deepfake or AI face manipulation? Or is it a real, unaltered photograph of real people? Answer deepfake even if most of the picture looks like a normal photo.",
+    "states": {
+      "real": "A real, unaltered photograph: every face is the person's own face as captured by the camera.",
+      "deepfake": "A deepfake: at least one face was swapped, replaced, or altered by deepfake or AI face manipulation."
+    }
+  },
+  "n": 500,
+  "errors": 0,
+  "argmax": {
+    "precision": 0.8462,
+    "recall": 0.088,
+    "f1": 0.1594,
+    "accuracy": 0.536,
+    "fpr": 0.016,
+    "tp": 22,
+    "fp": 4,
+    "fn": 228,
+    "tn": 246,
+    "n": 500
+  },
+  "auroc": 0.6728,
+  "at_0_5": {
+    "precision": 0.8519,
+    "recall": 0.092,
+    "f1": 0.1661,
+    "accuracy": 0.538,
+    "fpr": 0.016,
+    "tp": 23,
+    "fp": 4,
+    "fn": 227,
+    "tn": 246,
+    "n": 500,
+    "threshold": 0.5
+  },
+  "best_f1": {
+    "precision": 0.5608,
+    "recall": 0.904,
+    "f1": 0.6922,
+    "accuracy": 0.598,
+    "fpr": 0.708,
+    "tp": 226,
+    "fp": 177,
+    "fn": 24,
+    "tn": 73,
+    "n": 500,
+    "threshold": 0.0505
+  },
+  "best_f1_fpr_le_0_10": {
+    "precision": 0.7653,
+    "recall": 0.3,
+    "f1": 0.431,
+    "accuracy": 0.604,
+    "fpr": 0.092,
+    "tp": 75,
+    "fp": 23,
+    "fn": 175,
+    "tn": 227,
+    "n": 500,
+    "threshold": 0.1737
+  },
+  "choice_counts": {
+    "real": 474,
+    "deepfake": 26
+  },
+  "latency_ms_median": 578,
+  "cost_usd": 0.138041,
+  "input_tokens_mean": 1252.0
+}

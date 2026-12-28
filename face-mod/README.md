@@ -4,7 +4,74 @@ In the main `gen-detect` Mode 1 benchmarks, **Face-swap deepfakes (Hemg)** was b
 
 The root cause is **task mismatch**: Mode 1 asks whether the *image as a whole* was created or altered by an AI image generator. In a face-swap deepfake, 85–95% of the frame (background, clothes, body, hair, camera noise) is a real photograph—only the face region was swapped or manipulated.
 
-This directory provides a standalone, specialized face-modification evaluation harness (`detect_face_mod.py`) and cross-dataset error-analysis suite (`analyze_errors.py`) benchmarked across **6 face-manipulation datasets** (`n = 5,500` images total) and **3 decision models**: **Gemini Decision 1**, **GPT-6 Luna**, and **TypeSafe Jev**.
+This directory provides a standalone, specialized face-modification evaluation harness (`detect_face_mod.py`) and cross-dataset error-analysis suite (`analyze_errors.py`) benchmarked across **6 face-manipulation datasets** (`n = 5,500` balanced images total, **0 API errors**) and **all 7 active decision models**:
+
+| Model | Provider / Endpoint | Model ID | Median Latency (224–260 px) | Cost / 1k calls |
+|---|---|---|---:|---:|
+| **Gemini Decision 2** | OpenRouter Decisions | `google/gemini-decision-2` (`…-20261215`) | ~620 ms | ~$0.126 |
+| **Microsoft Decision 1.1** | OpenRouter Decisions | `microsoft/microsoft-decision-1.1` (`…-20261117`) | ~270 ms | ~$0.017 |
+| **Liquid D1 Ultra** | OpenRouter Decisions | `liquid/d1-ultra` (`…-20261015`) | ~225 ms | ~$0.011 |
+| **Cloudflare Clef** | OpenRouter Decisions | `cloudflare/clef` | ~250 ms | ~$0.068 |
+| **TypeSafe Jev 1.14** | OpenRouter Decisions | `~typesafe/jev-latest` | ~130 ms | ~$0.014 |
+| **Perplexity Decider v1.2** | OpenRouter Decisions | `perplexity/pplx-decider-v1.2` (`…-20261016`) | ~220 ms | ~$0.0055 |
+| **GPT-6 Luna** | OpenAI Decisions | `gpt-6-luna` | ~195 ms | ~$0.049–0.087 |
+
+*Prior Gemini Decision 1 runs are retained in `results/` for reference and superseded by Gemini Decision 2 in all active tables.*
+
+---
+
+## Cross-Model × Cross-Dataset Matrices
+
+![Face-Modification Detection Across All 7 Decision Models](error-analysis/matrix_all_models.png)
+
+### 1. Ranking Quality — Face-Mod AUROC (Δ vs Mode 1 Baseline)
+
+| Model | Hemg (n=1,000) | ThinothW (n=1,000) | FF++ Cropped (n=1,000) | WildDeepfake (n=1,000) | DF40 18-meth. (n=1,000) | FFHQ-FaceFusion (n=500) | **Macro Mean** |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Gemini Decision 2** | **0.732** (-0.037) | **0.762** (+0.015) | 0.640 (+0.019) | **0.722** (+0.017) | 0.668 (+0.038) | **0.757** (+0.068) | **0.714** (+0.020) |
+| **Microsoft Decision 1.1** | 0.720 (-0.005) | 0.716 (+0.065) | **0.686** (+0.032) | 0.712 (+0.036) | **0.724** (+0.110) | 0.571 (+0.037) | **0.688** (+0.046) |
+| **Liquid D1 Ultra** | 0.597 (-0.074) | 0.741 (+0.030) | 0.651 (+0.003) | 0.721 (+0.071) | 0.595 (+0.000) | 0.717 (+0.061) | **0.670** (+0.015) |
+| **GPT-6 Luna (ens.*)** | 0.727 (+0.161) | 0.696 (-0.029) | 0.606 (+0.019) | 0.678 (+0.096) | 0.570 (-0.144) | 0.707 (+0.093) | **0.664** (+0.033) |
+| **Cloudflare Clef** | 0.588 (-0.093) | 0.678 (+0.053) | 0.649 (+0.026) | 0.653 (+0.045) | 0.699 (+0.091) | 0.673 (+0.021) | **0.657** (+0.024) |
+| **TypeSafe Jev 1.14** | 0.566 (-0.067) | 0.701 (+0.037) | 0.651 (-0.004) | 0.609 (+0.025) | 0.688 (+0.023) | 0.670 (+0.086) | **0.647** (+0.017) |
+| **Perplexity Decider v1.2** | 0.606 (-0.048) | 0.640 (+0.006) | 0.635 (+0.029) | 0.582 (+0.035) | 0.687 (+0.033) | 0.679 (+0.025) | **0.638** (+0.013) |
+
+### 2. Low-False-Positive Operating Point — Face-Mod F1 @ FPR ≤ 10% (Δ vs Baseline)
+
+| Model | Hemg | ThinothW | FF++ Cropped | WildDeepfake | DF40 | FFHQ-FaceFusion | **Macro Mean** |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Gemini Decision 2** | **0.583** (-0.018) | **0.640** (+0.061) | 0.413 (+0.042) | **0.511** (+0.047) | 0.468 (+0.057) | 0.455 (+0.042) | **0.511** (+0.039) |
+| **Microsoft Decision 1.1** | 0.512 (-0.018) | 0.511 (+0.078) | **0.477** (+0.037) | 0.418 (+0.030) | **0.581** (+0.132) | 0.173 (-0.005) | **0.445** (+0.042) |
+| **GPT-6 Luna (ens.*)** | 0.544 (+0.342) | 0.507 (-0.008) | 0.368 (+0.066) | 0.403 (+0.231) | 0.339 (-0.140) | 0.451 (+0.127) | **0.435** (+0.103) |
+| **Liquid D1 Ultra** | 0.308 (-0.139) | 0.513 (+0.033) | 0.395 (-0.008) | 0.472 (+0.118) | 0.272 (-0.100) | **0.481** (+0.178) | **0.407** (+0.014) |
+| **TypeSafe Jev 1.14** | 0.297 (-0.069) | 0.419 (+0.025) | 0.372 (+0.012) | 0.398 (-0.013) | 0.475 (+0.002) | 0.310 (+0.119) | **0.379** (+0.013) |
+| **Cloudflare Clef** | 0.240 (-0.200) | 0.421 (+0.067) | 0.385 (+0.056) | 0.331 (+0.088) | 0.463 (+0.107) | 0.431 (+0.073) | **0.379** (+0.032) |
+| **Perplexity Decider v1.2** | 0.329 (-0.095) | 0.353 (+0.003) | 0.348 (+0.053) | 0.279 (+0.044) | 0.375 (-0.018) | 0.397 (+0.143) | **0.347** (+0.021) |
+
+### 3. Default Threshold (0.5 Argmax) — Baseline F1 → Face-Mod F1
+
+| Model | Hemg | ThinothW | FF++ Cropped | WildDeepfake | DF40 | FFHQ-FaceFusion | **Macro Mean** |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Gemini Decision 2** | 0.151 → **0.348** | 0.458 → **0.613** | 0.342 → **0.521** | 0.139 → **0.551** | 0.399 → **0.602** | 0.487 → **0.546** | 0.330 → **0.530** |
+| **Liquid D1 Ultra** | 0.035 → **0.114** | 0.335 → **0.513** | 0.179 → **0.513** | 0.100 → **0.520** | 0.199 → **0.447** | 0.144 → 0.091 | 0.165 → **0.367** |
+| **Microsoft Decision 1.1** | 0.084 → **0.102** | 0.402 → **0.427** | 0.081 → **0.188** | 0.102 → **0.248** | 0.321 → **0.383** | **0.645** → 0.636† | 0.272 → **0.331** |
+| **TypeSafe Jev 1.14** | 0.069 → **0.131** | 0.329 → **0.427** | 0.135 → **0.343** | 0.176 → **0.397** | 0.165 → **0.306** | 0.201 → **0.261** | 0.179 → **0.311** |
+| **Cloudflare Clef** | 0.012 → **0.072** | 0.109 → **0.233** | 0.091 → **0.222** | 0.012 → **0.135** | 0.084 → **0.151** | 0.173 → 0.159 | 0.080 → **0.162** |
+| **Perplexity Decider v1.2** | 0.024 → **0.032** | 0.091 → 0.047 | 0.016 → **0.031** | 0.004 → **0.035** | 0.024 → **0.028** | 0.000 → 0.000 | 0.026 → **0.029** |
+| **GPT-6 Luna (ens.*)** | 0.008 → **0.681*** | 0.158 → **0.634*** | 0.043 → **0.552*** | 0.000 → **0.639*** | 0.102 → **0.528*** | 0.039 → **0.660*** | 0.058 → **0.616*** |
+
+**GPT-6 Luna is strongly conservative at default 0.5 argmax (single-view Face-Mod argmax F1 is `0.004–0.069`); `ens.` is the offline 50/50 rank-average ensemble of `forensic` + `two_view` evaluated at median rank 0.5 (WildDeepfake single-view `forensic` AUROC is `0.695`, ensemble `0.678`).*
+*†Microsoft Decision 1.1 over-predicts `deepfake` on 1024 px PNG `FFHQ-FaceFusion` (high recall, high FPR; AUROC is only `0.571`).*
+
+### Key Takeaways
+
+1. **Gemini Decision 2 + Direct binary Face-Mod prompt** is the **#1 overall model** on Face-Mod AUROC (`0.714` macro mean, #1 on 4/6 datasets), F1@FPR≤10% (`0.511` macro mean, #1 on 3/6 datasets), and single-view argmax F1 (`0.530` macro mean, improving on **6/6 datasets** by `+0.059` to `+0.412`).
+2. **Microsoft Decision 1.1** (`~$0.017/1k`) is the **#2 overall model** (`0.688` macro AUROC, `+0.046` largest average AUROC gain from the Face-Mod prompt) and **#1 on DF40 (`0.724` AUROC, `0.581` F1@10%) and FF++ (`0.686` AUROC, `0.477` F1@10%)**, but struggles on 1024 px PNG `FFHQ-FaceFusion` (`0.571` AUROC).
+3. **Liquid D1 Ultra** (`~$0.011/1k`) is the strongest ultra-low-cost generalizer on cropped and high-res sets: **#2 on ThinothW (`0.741` AUROC) and WildDeepfake (`0.721` AUROC)**, and **#1 on FFHQ F1@FPR≤10% (`0.481`)**, lifting argmax F1 by `+0.248` to `+0.420` on FF++, WildDeepfake, and DF40.
+4. **Cloudflare Clef** (`~$0.068/1k`, using automatic JPEG q92 fallback on >3.5 MB PNGs) improves AUROC on **5/6 datasets** (all cropped sets: `DF40 0.699`, `ThinothW 0.678`, `FFHQ 0.673`) and is **#1 on DF40 Face-Reenactment** (`0.659` AUROC — see [ERROR_ANALYSIS.md](ERROR_ANALYSIS.md)).
+5. **Perplexity Decider v1.2** (`~$0.0055/1k`, 23× cheaper than Gemini Decision 2) is ultra-conservative at 0.5 argmax (`0.000–0.047` F1) and requires threshold calibration, but its probability ranking improves with Face-Mod on **5/6 datasets** (`DF40 0.687`, `FFHQ 0.679`) and ranks **#2 on DF40 Face-Reenactment** (`0.619` AUROC).
+6. **TypeSafe Jev 1.14** (`~$0.014/1k`, `~130 ms` median latency) is the fastest model tested, improves argmax F1 on **6/6 datasets**, and hits `0.701` AUROC on ThinothW and `0.688` AUROC on DF40.
+7. **Every single model's macro-mean AUROC and F1@FPR≤10% improves** when switching from the whole-image Mode 1 baseline prompt to the dedicated Face-Mod prompt (`+0.013` to `+0.046` AUROC across all 7 models).
 
 ---
 
@@ -12,16 +79,12 @@ This directory provides a standalone, specialized face-modification evaluation h
 
 ### Prompts & Decision States
 
-Two binary face-modification prompt families were designed and compared against the published Mode 1 `baseline`:
-
 #### 1. Baseline (Published Mode 1 Prompt)
 - **Caption:** `Image under review:`
 - **Instructions:** `Was the image under review created or altered by an AI image generator, or is it authentic?`
-- **States:**
-  - `generated`: *"Fully or partly produced by an AI image generator (diffusion model, GAN, Midjourney, DALL-E, Stable Diffusion, or similar), including images where a region was AI-inpainted or AI-edited."*
-  - `authentic`: *"Not produced or altered by an AI image generator: a camera photograph or other human-made image, even if resized, cropped, compressed, or conventionally edited."*
+- **States:** `generated` / `authentic` (identical to `src/jev.rs`).
 
-#### 2. Face-Mod Direct Prompt (`--prompt direct --states binary`) — Best for Gemini Decision 1 & TypeSafe Jev
+#### 2. Face-Mod Direct Prompt (`--prompt direct --states binary`) — Used for All OpenRouter Decision Models
 - **Caption:** `Image under review:`
 - **Instructions:**
   > Is this a deepfake image, meaning at least one person's face was swapped, replaced, or altered by deepfake or AI face manipulation? Or is it a real, unaltered photograph of real people? Answer deepfake even if most of the picture looks like a normal photo.
@@ -30,60 +93,15 @@ Two binary face-modification prompt families were designed and compared against 
   - `deepfake`: *"A deepfake: at least one face was swapped, replaced, or altered by deepfake or AI face manipulation."*
 
 #### 3. Face-Mod Forensic Checklist Prompt (`--prompt forensic --states binary`) — Best for GPT-6 Luna
-- **Caption:** varies by view method (e.g., `Image under review:` for `forensic`; `Image under review: the full photo first, then an enlarged view of its central area.` for `two_view`).
-- **Instructions:**
-  > Look only at the faces in the image under review. Has any face been modified: swapped with another person's face, replaced or re-enacted by a deepfake model, or generated or heavily retouched by AI? Or is every face an unmodified camera capture? The rest of the photo (background, body, clothes, other people) may be a completely real photograph even when a face was modified, so do not judge the image as a whole and do not look for a fully AI-generated scene. Check each face for: a visible seam, halo, or blur where the face meets the hair, ears, jawline, or neck; skin texture, sharpness, noise, or colour on the face that does not match the neck, ears, or hands; lighting or shadows on the face that disagree with the rest of the scene; warped or asymmetric eyes, teeth, glasses, or face outline; a face that looks pasted on, airbrushed, or oddly smooth. The images are small and JPEG-compressed, so ordinary blur, low resolution, compression, makeup, unusual lighting, or an odd expression alone do not mean a face was modified.
-- **States (`binary`):**
-  - `authentic_face`: *"Every face is an unmodified camera capture of a real person, even if blurry, compressed, low resolution, made up, or oddly lit."*
-  - `face_modified`: *"At least one face was swapped, replaced, re-enacted, generated, or heavily altered by a deepfake or AI face model, even if the rest of the photo is real."*
+- **Caption:** `Image under review:` (`forensic`) or `Image under review: the full photo first, then an enlarged view of its central area.` (`two_view`).
+- **States (`binary`):** `authentic_face` / `face_modified`.
 
-> **Why binary states?** On 100-image Hemg pilots with GPT-6 Luna, expanding to 3 states (adding `uncertain`) or 4 states (splitting `face_swap_splice` vs `synthetic_or_retouched_face` + `uncertain`) dropped AUROC from `0.726` down to `0.506–0.531` by splitting probability mass across too many labels. Binary states performed best across every model.
+> **Why binary states?** On 100-image Hemg pilots with GPT-6 Luna, expanding to 3 states (adding `uncertain`) or 4 states (splitting `face_swap_splice` vs `synthetic_or_retouched_face` + `uncertain`) dropped AUROC from `0.726` down to `0.506–0.531` by splitting probability mass across too many labels.
 
-### View Methods
+### Image Handling & View Methods
 
-| Method | Input Sent to Model | Notes |
-|---|---|---|
-| `baseline` | Single image (passthrough JPEG if ≥280 px, else Lanczos-upscaled to 280 px floor) | Identical to published Mode 1 |
-| `forensic` | Single image (same preprocessing as `baseline`) | Isolates prompt effect |
-| `upscale` | Single image Lanczos-upscaled by `--scale` (default `3×`) | Tested on pilots |
-| `two_view` | Two images: (1) full image, (2) enlarged 70% center crop (`--scale 3` for low-res, `--scale 1` for 1024 px) | Combined offline with `forensic` via 50/50 rank-average ensemble (`luna_ensemble`) |
-| `residual` | Two images: (1) full image, (2) amplified high-frequency residual (`128 + 6*(img - blur)`) | Tested on pilots |
-
----
-
-## Cross-Dataset Benchmark Results
-
-All 6 datasets are balanced 50% real / 50% fake (`n = 1,000` each except FFHQ-FaceFusion at `n = 500`), evaluated with 0 API errors.
-
-| Dataset | Domain | Model | Baseline F1 (argmax) | Face-Mod F1 (argmax) | Baseline AUROC | Face-Mod AUROC | Face-Mod F1@FPR≤10% |
-|---|---|---|---:|---:|---:|---:|---:|
-| **Hemg** (`n=1,000`) | Full-scene 256×256 face swaps | Gemini Decision 1 | 0.399 | **0.464** (+0.065) | **0.772** | 0.729 | 0.599 |
-| | | GPT-6 Luna (ens.*) | 0.008 | **0.681*** | 0.567 | **0.727** (+0.160) | **0.544** (+0.343) |
-| | | TypeSafe Jev | 0.069 | — | 0.632 | — | — |
-| **ThinothW** (`n=1,000`) | 260×260 RetinaFace crops (DF40 + OpenFake) | Gemini Decision 1 | 0.564 | **0.707** (+0.143) | 0.695 | **0.772** (+0.077) | **0.558** (+0.166) |
-| | | GPT-6 Luna (ens.*) | 0.158 | **0.634*** | **0.725** | 0.696 | 0.507 |
-| | | TypeSafe Jev | 0.329 | **0.427** (+0.098) | 0.664 | **0.701** (+0.037) | **0.419** (+0.025) |
-| **FF++ Face Cropped** (`n=1,000`) | 224×224 MTCNN crops, 5 methods | Gemini Decision 1 | 0.419 | **0.631** (+0.212) | **0.706** | 0.689 | 0.483 |
-| | | GPT-6 Luna (ens.*) | 0.043 | **0.552*** | 0.587 | **0.606** (+0.019) | **0.368** (+0.066) |
-| | | TypeSafe Jev | 0.135 | **0.343** (+0.208) | **0.655** | 0.651 | **0.372** (+0.011) |
-| **WildDeepfake** (`n=1,000`) | 224×224 in-the-wild internet deepfakes | Gemini Decision 1 | 0.347 | **0.594** (+0.247) | **0.629** | 0.624 | 0.321 |
-| | | GPT-6 Luna (forensic / ens.*) | 0.000 | **0.639*** | 0.582 | **0.695** (+0.113) | **0.403** (+0.231) |
-| | | TypeSafe Jev | 0.176 | **0.397** (+0.221) | 0.584 | **0.609** (+0.025) | 0.398 |
-| **DF40** (`n=1,000`) | 18 modern forgery methods across 4 categories | Gemini Decision 1 | 0.533 | **0.689** (+0.156) | 0.758 | **0.780** (+0.022) | 0.609 |
-| | | GPT-6 Luna (ens.*) | 0.102 | **0.528*** | **0.714** | 0.570 | 0.339 |
-| | | TypeSafe Jev | 0.165 | **0.306** (+0.141) | 0.665 | **0.688** (+0.023) | **0.475** (+0.002) |
-| **FFHQ-FaceFusion** (`n=500`) | 1024×1024 high-res FaceFusion + GPEN swaps | Gemini Decision 1 | 0.680 | **0.711** (+0.031) | 0.693 | **0.763** (+0.070) | **0.543** (+0.155) |
-| | | GPT-6 Luna (ens.*) | 0.039 | **0.660*** | 0.614 | **0.707** (+0.093) | **0.451** (+0.127) |
-| | | TypeSafe Jev | 0.201 | **0.261** (+0.060) | 0.584 | **0.670** (+0.086) | **0.310** (+0.119) |
-
-**GPT-6 Luna is strongly conservative at default 0.5 argmax (single-view argmax F1 is 0.00–0.16); `ens.` is the offline 50/50 rank-average ensemble of `forensic` + `two_view` evaluated at median rank 0.5.*
-
-### Key Takeaways
-
-1. **Gemini Decision 1 + Direct binary Face-Mod prompt** improves argmax F1 on **6/6 datasets** (`+0.031` to `+0.247`), boosts AUROC on modern deepfake benchmarks (`ThinothW 0.772`, `DF40 0.780`, `FFHQ-FaceFusion 0.763`), and cuts median latency nearly in half on cropped datasets (`389–432 ms` vs `699–751 ms`).
-2. **TypeSafe Jev + Direct binary Face-Mod prompt** improves argmax F1 on **5/5 tested datasets** (`+0.060` to `+0.221`) at ~`$0.014` per 1,000 images and ~`130 ms` median latency.
-3. **GPT-6 Luna + Forensic + Two-View ensemble** delivers large AUROC and low-FPR gains on full-scene, noisy, and high-res face swaps (`Hemg +0.160 AUROC`, `WildDeepfake +0.113`, `FFHQ +0.093`), though on tight crops mixing entire-face synthesis and reenactment (`DF40`, `ThinothW`), Luna's general baseline prompt ranks better than the splice-focused forensic checklist.
-4. **Full visual error analysis**—including TP/FP/FN/TN contact sheets, Baseline→Face-Mod flip examples, DF40 18-method and FF++ 5-method breakdowns, sharpness-shortcut controls, and cross-dataset threshold transfer—is in [ERROR_ANALYSIS.md](ERROR_ANALYSIS.md).
+- `baseline` and `forensic` send raw JPEG bytes unchanged when `min(w, h) >= 280`, otherwise Lanczos-upscale to the 280 px floor (matching `src/image_prep.rs`).
+- For providers with payload limits (e.g. Cloudflare Clef's ~4 MB PNG cap on 1024 px `FFHQ-FaceFusion`), `detect_face_mod.py` automatically falls back to high-quality JPEG (q92), yielding 0 API errors across all 5,500 images.
 
 ---
 
@@ -91,18 +109,17 @@ All 6 datasets are balanced 50% real / 50% fake (`n = 1,000` each except FFHQ-Fa
 
 ```bash
 # Dry-run to inspect prompt, image views, and worst-case cost
-python3 face-mod/detect_face_mod.py --dataset hemg --model google/gemini-decision-1 \
+python3 face-mod/detect_face_mod.py --dataset df40 --model google/gemini-decision-2 \
     --method forensic --states binary --prompt direct --dry-run
 
-# Run Gemini Decision 1 (Direct binary Face-Mod) on a prepared manifest
-python3 face-mod/detect_face_mod.py --manifest data/thinothw-deepfake-test/manifest.jsonl \
-    --dataset-name thinothw --model google/gemini-decision-1 \
-    --method forensic --states binary --prompt direct --concurrency 12 --budget 3.00
+# Run Gemini Decision 2 (Direct binary Face-Mod) on a prepared manifest
+python3 face-mod/detect_face_mod.py --dataset df40 --model google/gemini-decision-2 \
+    --method forensic --states binary --prompt direct --concurrency 10 --budget 12.00
 
-# Run GPT-6 Luna two-view (full photo + 3x enlarged center crop)
-python3 face-mod/detect_face_mod.py --dataset hemg --model gpt-6-luna \
-    --method two_view --states binary --prompt forensic --scale 3 --concurrency 12 --budget 3.00
+# Compare against Microsoft Decision 1.1, Liquid D1 Ultra, Cloudflare Clef, or Perplexity Decider v1.2
+python3 face-mod/detect_face_mod.py --dataset df40 --model microsoft/microsoft-decision-1.1 \
+    --method forensic --states binary --prompt direct --concurrency 10 --budget 12.00
 
-# Recompute all cross-dataset metrics, per-method tables, and PNG contact sheets
+# Recompute all cross-dataset metrics, per-method tables, matrix chart, and PNG contact sheets
 python3 face-mod/analyze_errors.py
 ```

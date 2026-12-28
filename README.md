@@ -178,20 +178,21 @@ A threshold here means "generated" when P(generated) is at least that value. The
 
 ### Dedicated Face-Modification Detector (`face-mod/`)
 
-Because Mode 1 asks whether an *entire image* is AI-generated, every model underperforms on face-swap deepfakes where most of the frame is a real photograph. The standalone [`face-mod/`](face-mod/README.md) harness (`face-mod/detect_face_mod.py`) replaces the whole-image prompt with dedicated binary face-modification prompts (`direct` and `forensic`) and multi-view crops (`two_view`), benchmarked across **6 face-manipulation datasets** (`n = 5,500` images):
+Because Mode 1 asks whether an *entire image* is AI-generated, every model underperforms on face-swap deepfakes where most of the frame is a real photograph. The standalone [`face-mod/`](face-mod/README.md) harness (`face-mod/detect_face_mod.py`) replaces the whole-image prompt with dedicated binary face-modification prompts (`direct` and `forensic`) and multi-view crops (`two_view`), benchmarked across **6 face-manipulation datasets** (`n = 5,500` balanced images, 0 API errors) and **all 7 active decision models**:
 
-| Dataset | n | Gemini Base F1 | Gemini Face-Mod F1 (AUROC) | Jev Base → Face-Mod F1 | Luna Base → Ens. AUROC |
-|---|---:|---:|---:|---:|---:|
-| Face-swap deepfakes (Hemg) | 1,000 | 0.399 | **0.464** (0.729) | 0.069 → — | 0.567 → **0.727** |
-| ThinothW (DF40 + OpenFake) | 1,000 | 0.564 | **0.707** (0.772) | 0.329 → **0.427** | 0.725 → 0.696 |
-| FF++ Face Cropped (5 methods) | 1,000 | 0.419 | **0.631** (0.689) | 0.135 → **0.343** | 0.587 → **0.606** |
-| WildDeepfake | 1,000 | 0.347 | **0.594** (0.624) | 0.176 → **0.397** | 0.582 → **0.695*** |
-| DF40 (18 methods, 4 categories) | 1,000 | 0.533 | **0.689** (0.780) | 0.165 → **0.306** | 0.714 → 0.570 |
-| FFHQ-FaceFusion (1024 px) | 500 | 0.680 | **0.711** (0.763) | 0.201 → **0.261** | 0.614 → **0.707** |
+| Model | Hemg (1k) | ThinothW (1k) | FF++ (1k) | WildDF (1k) | DF40 (1k) | FFHQ (500) | **Macro AUROC** | **Macro F1@10%** |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Gemini Decision 2** | **0.732** | **0.762** | 0.640 | **0.722** | 0.668 | **0.757** | **0.714** (+0.020) | **0.511** (+0.039) |
+| **Microsoft Decision 1.1** | 0.720 | 0.716 | **0.686** | 0.712 | **0.724** | 0.571 | **0.688** (+0.046) | **0.445** (+0.042) |
+| **Liquid D1 Ultra** | 0.597 | 0.741 | 0.651 | 0.721 | 0.595 | 0.717 | **0.670** (+0.015) | **0.407** (+0.014) |
+| **GPT-6 Luna (ens.*)** | 0.727 | 0.696 | 0.606 | 0.678 | 0.570 | 0.707 | **0.664** (+0.033) | **0.435** (+0.103) |
+| **Cloudflare Clef** | 0.588 | 0.678 | 0.649 | 0.653 | 0.699 | 0.673 | **0.657** (+0.024) | **0.379** (+0.032) |
+| **TypeSafe Jev 1.14** | 0.566 | 0.701 | 0.651 | 0.609 | 0.688 | 0.670 | **0.647** (+0.017) | **0.379** (+0.013) |
+| **Perplexity Decider v1.2** | 0.606 | 0.640 | 0.635 | 0.582 | 0.687 | 0.679 | **0.638** (+0.013) | **0.347** (+0.021) |
 
-**WildDeepfake Luna `forensic` AUROC is 0.695 (ensemble 0.678).*
+**Cells show Face-Mod AUROC (Δ vs Mode 1 baseline in macro columns). GPT-6 Luna uses the 50/50 rank-average ensemble of `forensic` + `two_view`; all other models use the single-image Direct binary Face-Mod prompt.*
 
-Gemini Decision 1 (`direct` binary prompt) improves argmax F1 on **6/6 datasets** (`+0.031` to `+0.247`), and TypeSafe Jev improves on **5/5 tested datasets** (`+0.060` to `+0.221`). Per-method analysis on DF40 and FF++ shows strong detection on identity swaps and face synthesis (`CollabDiff` 0.968, `StyleGAN2` 0.939, `e4s` 0.934, `FaceSwap` 0.928 AUROC), while single-frame lip-sync/reenactment (`wav2lip` 0.410, `sadtalker` 0.539, `NeuralTextures` 0.511) remains the main blind spot. Full methodology, verbatim prompts, TP/FP/FN/TN contact sheets, flip analysis, sharpness controls, and threshold transfer are in [`face-mod/README.md`](face-mod/README.md) and [`face-mod/ERROR_ANALYSIS.md`](face-mod/ERROR_ANALYSIS.md).
+Every model improves macro AUROC and F1@FPR≤10% over Mode 1 baseline: **Gemini Decision 2** leads overall (`0.714` macro AUROC, `0.511` F1@10%, improving argmax F1 on **6/6 datasets**), **Microsoft Decision 1.1** (`~$0.017/1k`) leads on compressed multi-method benchmarks (**DF40 `0.724`**, **FF++ `0.686`**), **Liquid D1 Ultra** (`~$0.011/1k`) excels on ThinothW/WildDeepfake/FFHQ, and **Cloudflare Clef** (`0.659`) and **Perplexity Decider v1.2** (`0.619`) lead on DF40 single-frame face-reenactment. Full matrices, visual heatmap, TP/FP/FN/TN contact sheets, DF40 18-method and FF++ 5-method tables, sharpness controls, and threshold transfer are in [`face-mod/README.md`](face-mod/README.md) and [`face-mod/ERROR_ANALYSIS.md`](face-mod/ERROR_ANALYSIS.md).
 
 **Which generator made it? (Mode 2)** Attribution is much harder than detection: no model goes above 0.43 macro-F1. The production question offers 15 generator families, but each dataset contains only 4 to 10, so we score three ways:
 - **open:** all 15 offered.

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Cross-dataset face-modification evaluation, error analysis, and visual contact-sheet generator."""
+"""Cross-dataset face-modification evaluation, error analysis, and visual generator
+for all 7 active decision models across 6 face-manipulation benchmarks."""
 from __future__ import annotations
 
 import collections
@@ -10,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
 REPO = Path("/workspace/gendetect-xpost/gen-detect")
 RES = REPO / "face-mod" / "results"
@@ -18,28 +19,50 @@ OUT = REPO / "face-mod" / "error-analysis"
 OUT.mkdir(parents=True, exist_ok=True)
 
 DATASETS = [
-    ("hemg", "Hemg (Face-swap)", "", REPO / "data" / "deepfake-faces" / "images"),
-    ("thinothw", "ThinothW (DF40+OF)", "thinothw-", REPO / "data" / "thinothw-deepfake-test" / "manifest.jsonl"),
-    ("ffpp", "FF++ Face Cropped", "ffpp-", REPO / "data" / "ffpp-face-cropped" / "manifest.jsonl"),
+    ("hemg", "Hemg (256px)", "", REPO / "data" / "deepfake-faces" / "images"),
+    ("thinothw", "ThinothW (260px)", "thinothw-", REPO / "data" / "thinothw-deepfake-test" / "manifest.jsonl"),
+    ("ffpp", "FF++ Cropped", "ffpp-", REPO / "data" / "ffpp-face-cropped" / "manifest.jsonl"),
     ("wilddeepfake", "WildDeepfake", "wilddeepfake-", REPO / "data" / "wilddeepfake-test" / "manifest.jsonl"),
-    ("df40", "DF40 (18 methods)", "df40-", REPO / "data" / "df40-test-fast" / "manifest.jsonl"),
-    ("ffhq", "FFHQ-FaceFusion (n=500)", "ffhq-", REPO / "data" / "ffhq-facefusion" / "manifest.jsonl"),
+    ("df40", "DF40 (18 meth.)", "df40-", REPO / "data" / "df40-test" / "manifest.jsonl"),
+    ("ffhq", "FFHQ-FaceFusion", "ffhq-", REPO / "data" / "ffhq-facefusion" / "manifest.jsonl"),
 ]
 
-# Map (ds, run_key) -> folder name under RES
+ACTIVE_MODELS = [
+    ("gemini2", "Gemini Decision 2", "gemini2_baseline", "gemini2_forensic"),
+    ("msft", "Microsoft Decision 1.1", "msft_baseline", "msft_forensic"),
+    ("liquid", "Liquid D1 Ultra", "liquid_baseline", "liquid_forensic"),
+    ("clef", "Cloudflare Clef", "clef_baseline", "clef_forensic"),
+    ("jev", "TypeSafe Jev 1.14", "jev_baseline", "jev_forensic"),
+    ("pplx", "Perplexity Decider v1.2", "pplx_baseline", "pplx_forensic"),
+    ("luna", "GPT-6 Luna (ens.*)", "luna_baseline", "luna_ensemble"),
+]
+
+
 def run_dir(ds: str, prefix: str, key: str) -> Path:
     suffix = "pilot500" if ds == "ffhq" else "full"
     scale = "x1" if ds == "ffhq" else "x3"
     mapping = {
+        "gemini2_baseline": f"{prefix}google_gemini-decision-2-baseline-{suffix}",
+        "gemini2_forensic": f"{prefix}google_gemini-decision-2-forensic-binary-direct-{suffix}",
+        "msft_baseline": f"{prefix}microsoft_microsoft-decision-1.1-baseline-{suffix}",
+        "msft_forensic": f"{prefix}microsoft_microsoft-decision-1.1-forensic-binary-direct-{suffix}",
+        "clef_baseline": f"{prefix}cloudflare_clef-baseline-{suffix}",
+        "clef_forensic": f"{prefix}cloudflare_clef-forensic-binary-direct-{suffix}",
+        "pplx_baseline": f"{prefix}perplexity_pplx-decider-v1.2-baseline-{suffix}",
+        "pplx_forensic": f"{prefix}perplexity_pplx-decider-v1.2-forensic-binary-direct-{suffix}",
+        "liquid_baseline": f"{prefix}liquid_d1-ultra-baseline-{suffix}",
+        "liquid_forensic": f"{prefix}liquid_d1-ultra-forensic-binary-direct-{suffix}",
+        "jev_baseline": f"{prefix}typesafe_jev-latest-baseline-{suffix}",
+        "jev_forensic": f"{prefix}typesafe_jev-latest-forensic-binary-direct-{suffix}",
         "luna_baseline": f"{prefix}gpt-6-luna-baseline-{suffix}",
         "luna_forensic": f"{prefix}gpt-6-luna-forensic-binary-{suffix}",
         "luna_two_view": f"{prefix}gpt-6-luna-two_view-binary-{scale}-{suffix}",
-        "gemini_baseline": f"{prefix}google_gemini-decision-1-baseline-{suffix}",
-        "gemini_forensic": f"{prefix}google_gemini-decision-1-forensic-binary-direct-{suffix}",
-        "jev_baseline": f"{prefix}typesafe_jev-latest-baseline-{suffix}",
-        "jev_forensic": f"{prefix}typesafe_jev-latest-forensic-binary-direct-{suffix}",
     }
     return RES / mapping[key]
+
+
+def img_key(path: str) -> str:
+    return Path(path).name
 
 
 def load_manifest_meta(ds: str, mpath: Path) -> dict[str, dict[str, Any]]:
@@ -49,24 +72,27 @@ def load_manifest_meta(ds: str, mpath: Path) -> dict[str, dict[str, Any]]:
             if not line.strip():
                 continue
             r = json.loads(line)
-            meta[r["image"]] = r
+            meta[img_key(r["image"])] = r
+    elif mpath.is_dir():
+        for p in mpath.iterdir():
+            if p.is_file():
+                meta[p.name] = {"image": str(p.resolve())}
     return meta
 
 
 def load_run(ds: str, prefix: str, key: str) -> dict[str, dict[str, Any]] | None:
-    # Special case: Hemg luna_baseline is embedded in luna_forensic rows
     if ds == "hemg" and key == "luna_baseline":
         forensic = load_run(ds, prefix, "luna_forensic")
         if not forensic:
             return None
         out = {}
-        for img, r in forensic.items():
+        for k, r in forensic.items():
             s = r.get("baseline_p_generated")
             p = r.get("baseline_pred")
             if s is None:
                 continue
-            out[img] = {
-                "image": img,
+            out[k] = {
+                "image": r["image"],
                 "truth": r["truth"],
                 "score": float(s),
                 "predicted": p,
@@ -85,7 +111,7 @@ def load_run(ds: str, prefix: str, key: str) -> dict[str, dict[str, Any]] | None
         r = json.loads(line)
         if r.get("error"):
             continue
-        by[r["image"]] = r
+        by[img_key(r["image"])] = r
     return by if by else None
 
 
@@ -142,85 +168,78 @@ def eval_at(scores: list[float], labels: list[int], thresh: float) -> dict[str, 
             fn += 1
         else:
             tn += 1
-    m = prf(tp, fp, fn, tn)
-    m["threshold"] = round(thresh, 6)
-    return m
+    d = prf(tp, fp, fn, tn)
+    d["threshold"] = round(thresh, 6)
+    return d
 
 
-def sweep(scores: list[float], labels: list[int]) -> dict[str, Any]:
+def sweep(scores: list[float], labels: list[int]) -> tuple[dict[str, Any], dict[str, Any]]:
+    cands = sorted(set(scores))
     best = None
-    best_nt = None  # non-trivial: fpr < 0.80
-    low10 = None
-    for t in sorted(set(scores)):
+    best10 = None
+    for t in cands:
         m = eval_at(scores, labels, t)
         if best is None or m["f1"] > best["f1"]:
             best = m
-        if m["fpr"] < 0.80 and (best_nt is None or m["f1"] > best_nt["f1"]):
-            best_nt = m
-        if m["fpr"] <= 0.10 + 1e-12 and (low10 is None or m["f1"] > low10["f1"]):
-            low10 = m
-    return {"best_f1": best, "best_f1_nontrivial": best_nt, "f1_fpr_le_0_10": low10}
+        if m["fpr"] <= 0.10 and (best10 is None or m["f1"] > best10["f1"]):
+            best10 = m
+    return best or {}, best10 or {}
 
 
 def summarize_rows(rows: dict[str, dict[str, Any]]) -> dict[str, Any]:
-    imgs = sorted(rows)
-    labels = [1 if rows[i]["truth"] == "generated" else 0 for i in imgs]
-    scores = [float(rows[i]["score"]) for i in imgs]
-    tp = fp = fn = tn = 0
-    for i, y in zip(imgs, labels):
-        pred = 1 if rows[i]["predicted"] == "generated" else 0
-        if y == 1 and pred == 1:
-            tp += 1
-        elif y == 0 and pred == 1:
-            fp += 1
-        elif y == 1 and pred == 0:
-            fn += 1
-        else:
-            tn += 1
-    lats = [r["latency_ms"] for r in rows.values() if r.get("latency_ms") is not None]
-    cost = sum(float(r.get("cost") or 0.0) for r in rows.values())
-    sw = sweep(scores, labels)
+    items = list(rows.values())
+    tp = sum(1 for r in items if r["truth"] == "generated" and r.get("predicted") == "generated")
+    fp = sum(1 for r in items if r["truth"] == "authentic" and r.get("predicted") == "generated")
+    fn = sum(1 for r in items if r["truth"] == "generated" and r.get("predicted") == "authentic")
+    tn = sum(1 for r in items if r["truth"] == "authentic" and r.get("predicted") == "authentic")
+    scored = [r for r in items if r.get("score") is not None]
+    scores = [float(r["score"]) for r in scored]
+    labels = [1 if r["truth"] == "generated" else 0 for r in scored]
     auc = auroc(scores, labels)
+    best, best10 = sweep(scores, labels)
+    lats = [r["latency_ms"] for r in items if r.get("latency_ms") is not None]
+    cost = sum(float(r.get("cost") or 0.0) for r in items)
     return {
-        "n": len(imgs),
+        "n": len(items),
         "argmax": prf(tp, fp, fn, tn),
         "auroc": round(auc, 4) if auc is not None else None,
-        **sw,
-        "latency_ms_median": round(statistics.median(lats)) if lats else None,
-        "cost_usd": round(cost, 4),
+        "best_f1": best,
+        "best_f1_fpr_le_0_10": best10,
+        "latency_ms_median": int(statistics.median(lats)) if lats else None,
+        "cost_usd": round(cost, 6),
     }
 
 
-def rank_normalize(vals: list[float]) -> list[float]:
-    n = len(vals)
-    order = sorted(range(n), key=lambda i: vals[i])
-    ranks = [0.0] * n
+def rank_norm(scores: dict[str, float]) -> dict[str, float]:
+    keys = list(scores.keys())
+    order = sorted(range(len(keys)), key=lambda i: scores[keys[i]])
+    ranks = [0.0] * len(keys)
     i = 0
-    while i < n:
+    while i < len(order):
         j = i
-        while j + 1 < n and vals[order[j + 1]] == vals[order[i]]:
+        while j + 1 < len(order) and scores[keys[order[j + 1]]] == scores[keys[order[i]]]:
             j += 1
         avg = (i + j) / 2.0
         for k in range(i, j + 1):
-            ranks[order[k]] = avg / max(1, n - 1)
+            ranks[order[k]] = avg / max(1, len(keys) - 1)
         i = j + 1
-    return ranks
+    return {keys[idx]: ranks[idx] for idx in range(len(keys))}
 
 
 def build_luna_ensemble(f_rows: dict[str, dict[str, Any]], tv_rows: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    imgs = sorted(set(f_rows) & set(tv_rows))
-    rf = rank_normalize([float(f_rows[i]["score"]) for i in imgs])
-    rt = rank_normalize([float(tv_rows[i]["score"]) for i in imgs])
+    common = sorted(set(f_rows) & set(tv_rows))
+    rf = rank_norm({k: float(f_rows[k]["score"]) for k in common})
+    rt = rank_norm({k: float(tv_rows[k]["score"]) for k in common})
     out = {}
-    for idx, img in enumerate(imgs):
-        s = 0.5 * (rf[idx] + rt[idx])
-        out[img] = {
-            "image": img,
-            "truth": f_rows[img]["truth"],
+    for k in common:
+        s = 0.5 * rf[k] + 0.5 * rt[k]
+        out[k] = {
+            "image": f_rows[k]["image"],
+            "truth": f_rows[k]["truth"],
             "score": s,
             "predicted": "generated" if s >= 0.5 else "authentic",
             "latency_ms": None,
-            "cost": float(f_rows[img].get("cost") or 0.0) + float(tv_rows[img].get("cost") or 0.0),
+            "cost": float(f_rows[k].get("cost") or 0.0) + float(tv_rows[k].get("cost") or 0.0),
         }
     return out
 
@@ -228,18 +247,17 @@ def build_luna_ensemble(f_rows: dict[str, dict[str, Any]], tv_rows: dict[str, di
 def compute_sharpness(path: str) -> float:
     with Image.open(path) as im:
         g = np.asarray(im.convert("L"), dtype=np.float32)
-    # 4-neighbor discrete Laplacian variance
     lap = -4.0 * g[1:-1, 1:-1] + g[:-2, 1:-1] + g[2:, 1:-1] + g[1:-1, :-2] + g[1:-1, 2:]
     return float(np.var(lap))
 
 
 def flip_analysis(base: dict[str, dict[str, Any]], fm: dict[str, dict[str, Any]]) -> dict[str, int]:
-    imgs = sorted(set(base) & set(fm))
+    keys = sorted(set(base) & set(fm))
     c = collections.Counter()
-    for img in imgs:
-        y = base[img]["truth"] == "generated"
-        pb = base[img]["predicted"] == "generated"
-        pf = fm[img]["predicted"] == "generated"
+    for k in keys:
+        y = base[k]["truth"] == "generated"
+        pb = base[k]["predicted"] == "generated"
+        pf = fm[k]["predicted"] == "generated"
         if y:
             if not pb and pf:
                 c["fn_to_tp"] += 1
@@ -263,14 +281,23 @@ def flip_analysis(base: dict[str, dict[str, Any]], fm: dict[str, dict[str, Any]]
     return dict(c)
 
 
-def load_font(size: int) -> ImageFont.ImageFont:
-    for p in (
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-    ):
+def load_font(size: int, bold: bool = True) -> ImageFont.ImageFont:
+    candidates = (
+        ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]
+        if bold
+        else ["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]
+    )
+    for p in candidates:
         if Path(p).exists():
             return ImageFont.truetype(p, size)
     return ImageFont.load_default()
+
+
+def resolve_img(meta: dict[str, dict[str, Any]], k: str, fallback: str) -> str:
+    m = meta.get(k)
+    if m and m.get("image") and Path(m["image"]).exists():
+        return m["image"]
+    return fallback
 
 
 def make_contact_sheet(
@@ -292,11 +319,11 @@ def make_contact_sheet(
 
     canvas = Image.new("RGB", (width, height), (20, 22, 27))
     draw = ImageDraw.Draw(canvas)
-    f_title = load_font(22)
-    f_sub = load_font(13)
-    f_row = load_font(15)
-    f_lbl = load_font(12)
-    f_lbl_sm = load_font(11)
+    f_title = load_font(22, True)
+    f_sub = load_font(13, False)
+    f_row = load_font(15, True)
+    f_lbl = load_font(12, True)
+    f_lbl_sm = load_font(11, False)
 
     draw.text((pad, 12), title, fill=(245, 247, 250), font=f_title)
     draw.text((pad, 42), subtitle, fill=(170, 178, 192), font=f_sub)
@@ -316,7 +343,6 @@ def make_contact_sheet(
             try:
                 with Image.open(item["image"]) as im:
                     im = im.convert("RGB")
-                    # center crop to square then resize
                     w, h = im.size
                     m = min(w, h)
                     im = im.crop(((w - m) // 2, (h - m) // 2, (w + m) // 2, (h + m) // 2))
@@ -325,9 +351,7 @@ def make_contact_sheet(
             except Exception:
                 draw.rectangle([x, y, x + tile_size, y + tile_size], fill=(60, 40, 40))
 
-            # thin colored border around image
             draw.rectangle([x, y, x + tile_size - 1, y + tile_size - 1], outline=accent, width=2)
-            # label box below image
             draw.rectangle([x, y + tile_size, x + tile_size - 1, y + tile_size + label_h - 2], fill=(28, 31, 38))
             draw.text((x + 5, y + tile_size + 4), item["line1"][:30], fill=(238, 240, 244), font=f_lbl)
             draw.text((x + 5, y + tile_size + 21), item["line2"][:34], fill=(185, 195, 210), font=f_lbl_sm)
@@ -336,6 +360,132 @@ def make_contact_sheet(
         y += cell_h
 
     canvas.save(out_path, format="PNG", optimize=True)
+
+
+def lerp_color(v: float, lo: float, hi: float, c_lo: tuple[int, int, int], c_mid: tuple[int, int, int], c_hi: tuple[int, int, int]) -> tuple[int, int, int]:
+    t = max(0.0, min(1.0, (v - lo) / max(1e-9, hi - lo)))
+    if t < 0.5:
+        u = t * 2.0
+        return tuple(int(c_lo[i] + u * (c_mid[i] - c_lo[i])) for i in range(3))
+    u = (t - 0.5) * 2.0
+    return tuple(int(c_mid[i] + u * (c_hi[i] - c_mid[i])) for i in range(3))
+
+
+def make_matrix_chart(summary: dict[str, Any], out_path: Path) -> None:
+    """Clean two-panel heatmap matrix: Face-Mod AUROC (top) and Face-Mod F1@FPR<=10% (bottom),
+    showing value and delta vs Mode 1 baseline across all 7 active decision models x 6 datasets + Mean."""
+    ds_list = [(ds, lbl) for ds, lbl, _, _ in DATASETS]
+    cols = [lbl for _, lbl in ds_list] + ["Macro Mean"]
+    rows = ACTIVE_MODELS
+
+    pad_x = 28
+    label_w = 215
+    cell_w = 122
+    cell_h = 46
+    gap_y = 52
+    top_h = 84
+    panel_hdr_h = 34
+    col_hdr_h = 34
+    panel_h = panel_hdr_h + col_hdr_h + len(rows) * cell_h
+    foot_h = 44
+
+    width = pad_x * 2 + label_w + len(cols) * cell_w
+    height = top_h + panel_h * 2 + gap_y + foot_h
+
+    img = Image.new("RGB", (width, height), (250, 251, 253))
+    draw = ImageDraw.Draw(img)
+
+    f_title = load_font(22, True)
+    f_sub = load_font(13, False)
+    f_phdr = load_font(15, True)
+    f_chdr = load_font(12, True)
+    f_row = load_font(13, True)
+    f_val = load_font(14, True)
+    f_delta = load_font(11, False)
+    f_foot = load_font(11, False)
+
+    draw.text((pad_x, 18), "Face-Modification Detection Across All 7 Decision Models", fill=(18, 24, 38), font=f_title)
+    draw.text(
+        (pad_x, 48),
+        "Balanced benchmarks (n = 5,500 images, 0 API errors). Each cell shows Face-Mod score and delta vs Mode 1 baseline.",
+        fill=(82, 94, 112),
+        font=f_sub,
+    )
+
+    panels = [
+        ("A. Ranking Quality — Face-Mod AUROC (higher is better)", "auroc", 0.55, 0.77),
+        ("B. Low-False-Positive Operating Point — Face-Mod F1 at FPR <= 10%", "f1_10", 0.20, 0.64),
+    ]
+
+    for p_idx, (ptitle, metric, lo, hi) in enumerate(panels):
+        py = top_h + p_idx * (panel_h + gap_y)
+        draw.text((pad_x, py), ptitle, fill=(24, 34, 52), font=f_phdr)
+        hy = py + panel_hdr_h
+
+        # Column headers
+        for c_idx, cname in enumerate(cols):
+            cx = pad_x + label_w + c_idx * cell_w
+            is_mean = c_idx == len(cols) - 1
+            bg = (232, 237, 245) if is_mean else (241, 244, 249)
+            draw.rectangle([cx + 2, hy, cx + cell_w - 2, hy + col_hdr_h - 4], fill=bg)
+            bb = draw.textbbox((0, 0), cname, font=f_chdr)
+            tw = bb[2] - bb[0]
+            draw.text((cx + (cell_w - tw) // 2, hy + 8), cname, fill=(30, 41, 59), font=f_chdr)
+
+        # Compute matrix values first to highlight per-column best
+        mat_val: list[list[float]] = []
+        mat_del: list[list[float]] = []
+        for _, _, bk, fk in rows:
+            vals = []
+            dels = []
+            for ds, _ in ds_list:
+                runs = summary["datasets"][ds]["runs"]
+                br = runs[bk]
+                fr = runs[fk]
+                if metric == "auroc":
+                    bv = float(br["auroc"] or 0.0)
+                    fv = float(fr["auroc"] or 0.0)
+                else:
+                    bv = float((br.get("best_f1_fpr_le_0_10") or {}).get("f1") or 0.0)
+                    fv = float((fr.get("best_f1_fpr_le_0_10") or {}).get("f1") or 0.0)
+                vals.append(fv)
+                dels.append(fv - bv)
+            vals.append(statistics.mean(vals))
+            dels.append(statistics.mean(dels))
+            mat_val.append(vals)
+            mat_del.append(dels)
+
+        col_best = [max(mat_val[r][c] for r in range(len(rows))) for c in range(len(cols))]
+
+        for r_idx, (_, mlabel, _, _) in enumerate(rows):
+            ry = hy + col_hdr_h + r_idx * cell_h
+            # Row label
+            draw.text((pad_x + 4, ry + 14), mlabel, fill=(24, 34, 52), font=f_row)
+            for c_idx in range(len(cols)):
+                cx = pad_x + label_w + c_idx * cell_w
+                v = mat_val[r_idx][c_idx]
+                dv = mat_del[r_idx][c_idx]
+                fill = lerp_color(v, lo, hi, (248, 226, 224), (249, 245, 222), (186, 232, 206))
+                is_best = abs(v - col_best[c_idx]) < 1e-6
+                outline = (22, 101, 52) if is_best else (226, 232, 240)
+                ow = 2 if is_best else 1
+                draw.rectangle([cx + 2, ry + 2, cx + cell_w - 2, ry + cell_h - 2], fill=fill, outline=outline, width=ow)
+
+                vs = f"{v:.3f}"
+                ds_str = f"{dv:+.3f}"
+                bb1 = draw.textbbox((0, 0), vs, font=f_val)
+                bb2 = draw.textbbox((0, 0), ds_str, font=f_delta)
+                draw.text((cx + (cell_w - (bb1[2] - bb1[0])) // 2, ry + 7), vs, fill=(15, 23, 42), font=f_val)
+                dcol = (21, 128, 61) if dv > 0.005 else ((185, 28, 28) if dv < -0.005 else (100, 116, 139))
+                draw.text((cx + (cell_w - (bb2[2] - bb2[0])) // 2, ry + 26), ds_str, fill=dcol, font=f_delta)
+
+    draw.text(
+        (pad_x, height - 30),
+        "*GPT-6 Luna uses the 50/50 rank-average ensemble of forensic + two_view; all other models use single-image Direct binary Face-Mod prompt. Green border = column best.",
+        fill=(100, 116, 139),
+        font=f_foot,
+    )
+    img.save(out_path, format="PNG", optimize=True)
 
 
 def main() -> None:
@@ -347,16 +497,17 @@ def main() -> None:
         "per_method": {},
         "sharpness": {},
         "threshold_transfer": {},
+        "macro_means": {},
     }
 
     run_keys = [
-        "luna_baseline",
-        "luna_forensic",
-        "luna_two_view",
-        "gemini_baseline",
-        "gemini_forensic",
-        "jev_baseline",
-        "jev_forensic",
+        "gemini2_baseline", "gemini2_forensic",
+        "msft_baseline", "msft_forensic",
+        "liquid_baseline", "liquid_forensic",
+        "clef_baseline", "clef_forensic",
+        "jev_baseline", "jev_forensic",
+        "pplx_baseline", "pplx_forensic",
+        "luna_baseline", "luna_forensic", "luna_two_view",
     ]
 
     for ds, label, prefix, mpath in DATASETS:
@@ -375,19 +526,44 @@ def main() -> None:
         if ds_out["runs"]:
             summary["datasets"][ds] = ds_out
 
-    # Flip analysis
+    # Macro means across all 6 datasets for each active model
+    for mid, mlabel, bk, fk in ACTIVE_MODELS:
+        b_f1, f_f1, b_auc, f_auc, b_10, f_10 = [], [], [], [], [], []
+        for ds in summary["datasets"]:
+            br = summary["datasets"][ds]["runs"].get(bk)
+            fr = summary["datasets"][ds]["runs"].get(fk)
+            if br and fr:
+                b_f1.append(br["argmax"]["f1"])
+                f_f1.append(fr["argmax"]["f1"])
+                b_auc.append(br["auroc"] or 0.0)
+                f_auc.append(fr["auroc"] or 0.0)
+                b_10.append((br.get("best_f1_fpr_le_0_10") or {}).get("f1") or 0.0)
+                f_10.append((fr.get("best_f1_fpr_le_0_10") or {}).get("f1") or 0.0)
+        summary["macro_means"][mid] = {
+            "label": mlabel,
+            "baseline_f1": round(statistics.mean(b_f1), 4),
+            "facemod_f1": round(statistics.mean(f_f1), 4),
+            "baseline_auroc": round(statistics.mean(b_auc), 4),
+            "facemod_auroc": round(statistics.mean(f_auc), 4),
+            "baseline_f1_fpr10": round(statistics.mean(b_10), 4),
+            "facemod_f1_fpr10": round(statistics.mean(f_10), 4),
+        }
+
+    # Flip analysis across all 6 single-view direct models + Luna
     for ds in summary["datasets"]:
         summary["flips"][ds] = {}
-        for name, bk, fk in [
-            ("gemini", "gemini_baseline", "gemini_forensic"),
-            ("luna", "luna_baseline", "luna_forensic"),
-            ("jev", "jev_baseline", "jev_forensic"),
-        ]:
-            if bk in all_runs[ds] and fk in all_runs[ds]:
-                summary["flips"][ds][name] = flip_analysis(all_runs[ds][bk], all_runs[ds][fk])
+        for mid, _, bk, fk in ACTIVE_MODELS:
+            fk_actual = "luna_forensic" if mid == "luna" else fk
+            if bk in all_runs[ds] and fk_actual in all_runs[ds]:
+                summary["flips"][ds][mid] = flip_analysis(all_runs[ds][bk], all_runs[ds][fk_actual])
 
-    # Per-method breakdowns for df40, ffpp, thinothw
-    for ds in ("df40", "ffpp", "thinothw"):
+    # Per-method breakdowns for df40 and ffpp across all 7 active models
+    pm_keys = [
+        "gemini2_baseline", "gemini2_forensic",
+        "msft_forensic", "liquid_forensic", "clef_forensic",
+        "jev_forensic", "pplx_forensic", "luna_ensemble",
+    ]
+    for ds in ("df40", "ffpp"):
         if ds not in all_runs or not all_meta[ds]:
             continue
         meta = all_meta[ds]
@@ -395,237 +571,228 @@ def main() -> None:
         if not methods:
             continue
         pm: dict[str, Any] = {"by_method": {}, "by_category": {}}
-        for rk in ("gemini_baseline", "gemini_forensic", "luna_forensic", "luna_ensemble", "jev_forensic"):
+        for rk in pm_keys:
             if rk not in all_runs[ds]:
                 continue
             rows = all_runs[ds][rk]
-            real_imgs = [img for img, r in rows.items() if r["truth"] == "authentic"]
-            real_scores = [float(rows[i]["score"]) for i in real_imgs]
-            # threshold at 10% FPR on reals
+            real_keys = [k for k, r in rows.items() if r["truth"] == "authentic"]
+            real_scores = [float(rows[k]["score"]) for k in real_keys]
             t10 = sorted(real_scores)[int(math.floor(0.90 * len(real_scores)))] if real_scores else 0.5
             for meth in methods:
-                f_imgs = [img for img, r in rows.items() if r["truth"] == "generated" and meta.get(img, {}).get("method") == meth]
-                if not f_imgs:
+                f_keys = [k for k, r in rows.items() if r["truth"] == "generated" and meta.get(k, {}).get("method") == meth]
+                if not f_keys:
                     continue
-                f_scores = [float(rows[i]["score"]) for i in f_imgs]
+                f_scores = [float(rows[k]["score"]) for k in f_keys]
                 auc = auroc(f_scores + real_scores, [1] * len(f_scores) + [0] * len(real_scores))
-                rec_arg = sum(1 for i in f_imgs if rows[i]["predicted"] == "generated") / len(f_imgs)
+                rec_arg = sum(1 for k in f_keys if rows[k]["predicted"] == "generated") / len(f_keys)
                 rec_10 = sum(1 for s in f_scores if s >= t10) / len(f_scores)
-                cat = meta[f_imgs[0]].get("category", "")
-                pm["by_method"].setdefault(meth, {"n": len(f_imgs), "category": cat})[rk] = {
+                cat = meta[f_keys[0]].get("category", "")
+                pm["by_method"].setdefault(meth, {"n": len(f_keys), "category": cat})[rk] = {
                     "auroc": round(auc, 4) if auc is not None else None,
                     "recall_argmax": round(rec_arg, 4),
                     "recall_fpr10": round(rec_10, 4),
                     "mean_score": round(statistics.mean(f_scores), 4),
                 }
-            # By category (for DF40)
-            cats = sorted({meta[i].get("category") for i in rows if rows[i]["truth"] == "generated" and meta.get(i, {}).get("category")})
+            cats = sorted({meta[k].get("category") for k in rows if rows[k]["truth"] == "generated" and meta.get(k, {}).get("category")})
             for cat in cats:
-                f_imgs = [img for img, r in rows.items() if r["truth"] == "generated" and meta.get(img, {}).get("category") == cat]
-                f_scores = [float(rows[i]["score"]) for i in f_imgs]
+                f_keys = [k for k, r in rows.items() if r["truth"] == "generated" and meta.get(k, {}).get("category") == cat]
+                f_scores = [float(rows[k]["score"]) for k in f_keys]
                 auc = auroc(f_scores + real_scores, [1] * len(f_scores) + [0] * len(real_scores))
-                rec_arg = sum(1 for i in f_imgs if rows[i]["predicted"] == "generated") / len(f_imgs)
+                rec_arg = sum(1 for k in f_keys if rows[k]["predicted"] == "generated") / len(f_keys)
                 rec_10 = sum(1 for s in f_scores if s >= t10) / len(f_scores)
-                pm["by_category"].setdefault(cat, {"n": len(f_imgs)})[rk] = {
+                pm["by_category"].setdefault(cat, {"n": len(f_keys)})[rk] = {
                     "auroc": round(auc, 4) if auc is not None else None,
                     "recall_argmax": round(rec_arg, 4),
                     "recall_fpr10": round(rec_10, 4),
                 }
         summary["per_method"][ds] = pm
 
-    # Cross-dataset threshold transfer (Gemini forensic & Luna forensic)
-    for rk in ("gemini_forensic", "luna_forensic"):
+    # Cross-dataset threshold transfer (Gemini Decision 2 & Microsoft Decision 1.1)
+    for rk in ("gemini2_forensic", "msft_forensic"):
         tt: dict[str, Any] = {}
         avail = [ds for ds in summary["datasets"] if rk in all_runs[ds]]
         for src in avail:
-            src_best_t = summary["datasets"][src]["runs"][rk]["best_f1_nontrivial"]["threshold"]
-            src_10_t = summary["datasets"][src]["runs"][rk]["f1_fpr_le_0_10"]["threshold"]
-            tt[src] = {"t_best_f1": src_best_t, "t_fpr10": src_10_t, "targets": {}}
-            for tgt in avail:
-                rows = all_runs[tgt][rk]
-                imgs = sorted(rows)
-                labels = [1 if rows[i]["truth"] == "generated" else 0 for i in imgs]
-                scores = [float(rows[i]["score"]) for i in imgs]
-                tt[src]["targets"][tgt] = {
-                    "at_src_best_f1": eval_at(scores, labels, src_best_t),
-                    "at_src_fpr10": eval_at(scores, labels, src_10_t),
-                }
+            src_rows = all_runs[src][rk]
+            src_scores = [float(r["score"]) for r in src_rows.values()]
+            src_labels = [1 if r["truth"] == "generated" else 0 for r in src_rows.values()]
+            _, b10 = sweep(src_scores, src_labels)
+            t10 = b10.get("threshold", 0.5)
+            applied = {}
+            for dst in avail:
+                d_rows = all_runs[dst][rk]
+                d_scores = [float(r["score"]) for r in d_rows.values()]
+                d_labels = [1 if r["truth"] == "generated" else 0 for r in d_rows.values()]
+                m = eval_at(d_scores, d_labels, t10)
+                applied[dst] = {"f1": m["f1"], "fpr": m["fpr"], "recall": m["recall"], "precision": m["precision"]}
+            tt[src] = {"threshold_fpr10": round(t10, 4), "applied": applied}
         summary["threshold_transfer"][rk] = tt
 
-    # Sharpness-shortcut check across every dataset
+    # Sharpness shortcut check (Gemini Decision 2)
     for ds in summary["datasets"]:
-        if "gemini_forensic" not in all_runs[ds]:
+        rk = "gemini2_forensic"
+        if rk not in all_runs[ds]:
             continue
-        rows = all_runs[ds]["gemini_forensic"]
-        imgs = sorted(rows)
-        sh = {img: compute_sharpness(img) for img in imgs}
-        med = statistics.median(sh.values())
-        real_sh = [sh[i] for i in imgs if rows[i]["truth"] == "authentic"]
-        fake_sh = [sh[i] for i in imgs if rows[i]["truth"] == "generated"]
-        sh_auc = auroc([sh[i] for i in imgs], [1 if rows[i]["truth"] == "generated" else 0 for i in imgs])
-        blurry = [i for i in imgs if sh[i] <= med]
-        sharp = [i for i in imgs if sh[i] > med]
-        ds_sh: dict[str, Any] = {
-            "median_laplacian_var": round(med, 2),
-            "real_median_sharpness": round(statistics.median(real_sh), 2),
-            "fake_median_sharpness": round(statistics.median(fake_sh), 2),
-            "sharpness_only_auroc": round(sh_auc, 4) if sh_auc is not None else None,
-            "models": {},
-        }
-        for rk in ("gemini_forensic", "luna_forensic", "luna_ensemble", "jev_forensic"):
-            if rk not in all_runs[ds]:
-                continue
-            r2 = all_runs[ds][rk]
-            b_auc = auroc([float(r2[i]["score"]) for i in blurry], [1 if r2[i]["truth"] == "generated" else 0 for i in blurry])
-            s_auc = auroc([float(r2[i]["score"]) for i in sharp], [1 if r2[i]["truth"] == "generated" else 0 for i in sharp])
-            ds_sh["models"][rk] = {
-                "blurry_half_auroc": round(b_auc, 4) if b_auc is not None else None,
-                "sharp_half_auroc": round(s_auc, 4) if s_auc is not None else None,
-            }
-        summary["sharpness"][ds] = ds_sh
-
-    # ---------------- Contact Sheet 1: TP / FP / FN / TN (Gemini) ----------------
-    ds_order = [d for d in ("hemg", "thinothw", "ffpp", "wilddeepfake", "df40") if d in all_runs and "gemini_forensic" in all_runs[d]]
-    tp_items, fp_items, fn_items, tn_items = [], [], [], []
-    for ds in ds_order:
-        gb = all_runs[ds]["gemini_baseline"]
-        gf = all_runs[ds]["gemini_forensic"]
+        rows = all_runs[ds][rk]
         meta = all_meta[ds]
-        imgs = sorted(set(gb) & set(gf))
-        cands = {"TP": [], "FP": [], "FN": [], "TN": []}
-        for img in imgs:
-            y = gf[img]["truth"] == "generated"
-            p = gf[img]["predicted"] == "generated"
-            sf = float(gf[img]["score"])
-            sb = float(gb[img]["score"])
-            meth = meta.get(img, {}).get("method", "")
-            rec = (sf, sb, img, meth)
+        sh = {}
+        for k, r in rows.items():
+            p = resolve_img(meta, k, r["image"])
+            if Path(p).exists():
+                sh[k] = compute_sharpness(p)
+        if len(sh) < 50:
+            continue
+        real_sh = [sh[k] for k in sh if rows[k]["truth"] == "authentic"]
+        fake_sh = [sh[k] for k in sh if rows[k]["truth"] == "generated"]
+        med = statistics.median(sh.values())
+        blur_k = [k for k, v in sh.items() if v < med]
+        sharp_k = [k for k, v in sh.items() if v >= med]
+        summary["sharpness"][ds] = {
+            "real_median_lap_var": round(statistics.median(real_sh), 2),
+            "fake_median_lap_var": round(statistics.median(fake_sh), 2),
+            "gemini2_auroc_blurry_half": round(
+                auroc([float(rows[k]["score"]) for k in blur_k], [1 if rows[k]["truth"] == "generated" else 0 for k in blur_k]) or 0.0, 4
+            ),
+            "gemini2_auroc_sharp_half": round(
+                auroc([float(rows[k]["score"]) for k in sharp_k], [1 if rows[k]["truth"] == "generated" else 0 for k in sharp_k]) or 0.0, 4
+            ),
+        }
+
+    # --- Visual 1: Cross-model x cross-dataset comparison matrix PNG ---
+    make_matrix_chart(summary, OUT / "matrix_all_models.png")
+
+    # --- Visual 2: TP / FP / FN / TN contact sheet (Gemini Decision 2) ---
+    rep_ds = ["hemg", "thinothw", "ffpp", "wilddeepfake", "df40", "ffhq"]
+    quad_items: dict[str, list[dict[str, Any]]] = {"TP": [], "FP": [], "FN": [], "TN": []}
+    for ds in rep_ds:
+        if "gemini2_forensic" not in all_runs.get(ds, {}):
+            continue
+        gf = all_runs[ds]["gemini2_forensic"]
+        mf = all_runs[ds].get("msft_forensic", {})
+        meta = all_meta[ds]
+        buckets: dict[str, list[tuple[float, str]]] = {"TP": [], "FP": [], "FN": [], "TN": []}
+        for k, r in gf.items():
+            s = float(r["score"])
+            y = r["truth"] == "generated"
+            p = r["predicted"] == "generated"
             if y and p:
-                cands["TP"].append(rec)
+                buckets["TP"].append((s, k))
             elif (not y) and p:
-                cands["FP"].append(rec)
+                buckets["FP"].append((s, k))
             elif y and (not p):
-                cands["FN"].append(rec)
+                buckets["FN"].append((-s, k))
             else:
-                cands["TN"].append(rec)
-        # Pick high-confidence clear representative for each cell
-        def pick(lst, high=True):
-            if not lst:
-                return None
-            lst.sort(key=lambda x: x[0], reverse=high)
-            # pick 2nd or 3rd most extreme to avoid degenerate blank/corrupt edge cases
-            return lst[min(2, len(lst) - 1)]
-
-        for bucket, high, dest in [
-            ("TP", True, tp_items),
-            ("FP", True, fp_items),
-            ("FN", False, fn_items),
-            ("TN", False, tn_items),
-        ]:
-            x = pick(cands[bucket], high=high)
-            if x:
-                sf, sb, img, meth = x
-                tag = f"{ds}" + (f" · {meth}" if meth and meth != "real" else "")
-                truth_s = "FAKE" if bucket in ("TP", "FN") else "REAL"
-                dest.append({
-                    "image": img,
-                    "line1": tag,
-                    "line2": f"Truth: {truth_s} | Base: {sb:.2f}",
-                    "line3": f"Face-Mod: {sf:.2f} ({bucket})",
+                buckets["TN"].append((-s, k))
+        for q in ("TP", "FP", "FN", "TN"):
+            buckets[q].sort(reverse=True)
+            if buckets[q]:
+                _, k = buckets[q][0]
+                r = gf[k]
+                ms = float(mf[k]["score"]) if k in mf else -1.0
+                meth = meta.get(k, {}).get("method", "")
+                ds_lbl = f"{ds.upper()}" + (f" · {meth}" if meth and meth != "real" else "")
+                quad_items[q].append({
+                    "image": resolve_img(meta, k, r["image"]),
+                    "line1": ds_lbl,
+                    "line2": f"Truth: {'FAKE' if r['truth']=='generated' else 'REAL'}",
+                    "line3": f"Gem2: {float(r['score']):.2f} | MSFT: {ms:.2f}",
                 })
-
     make_contact_sheet(
-        title="Gemini Decision 1 (Face-Mod Direct) — TP / FP / FN / TN Across Benchmarks",
-        subtitle="One representative example per dataset (Hemg, ThinothW, FF++ Cropped, WildDeepfake, DF40). Scores are P(deepfake).",
+        title="Gemini Decision 2 Face-Mod: Highest-Confidence TP / FP / FN / TN Across All 6 Datasets",
+        subtitle="One representative highest-confidence example per dataset (Hemg, ThinothW, FF++, WildDeepfake, DF40, FFHQ-FaceFusion).",
         rows_spec=[
-            ("TRUE POSITIVES (TP) — Fake correctly caught by Face-Mod", (46, 204, 113), tp_items),
-            ("FALSE POSITIVES (FP) — Real photo over-flagged as deepfake", (243, 156, 18), fp_items),
-            ("FALSE NEGATIVES (FN) — Deepfake missed by Face-Mod", (231, 76, 60), fn_items),
-            ("TRUE NEGATIVES (TN) — Real photo correctly cleared", (52, 152, 219), tn_items),
+            ("TRUE POSITIVES (Fake caught with highest confidence)", (46, 204, 113), quad_items["TP"]),
+            ("FALSE POSITIVES (Real flagged as deepfake)", (231, 76, 60), quad_items["FP"]),
+            ("FALSE NEGATIVES (Fake missed with lowest score)", (243, 156, 18), quad_items["FN"]),
+            ("TRUE NEGATIVES (Real cleared with lowest fake score)", (52, 152, 219), quad_items["TN"]),
         ],
         out_path=OUT / "grid_tp_fp_fn_tn_gemini.png",
-        cols=len(ds_order),
+        tile_size=185,
+        cols=6,
     )
 
-    # ---------------- Contact Sheet 2: Baseline vs Face-Mod Flips ----------------
-    def collect_flips(bk: str, fk: str, want_fn_to_tp: bool) -> list[dict[str, Any]]:
-        out = []
-        for ds in ds_order:
-            if bk not in all_runs[ds] or fk not in all_runs[ds]:
-                continue
-            b = all_runs[ds][bk]
-            f = all_runs[ds][fk]
-            meta = all_meta[ds]
-            cands = []
-            for img in sorted(set(b) & set(f)):
-                y = f[img]["truth"] == "generated"
-                pb = b[img]["predicted"] == "generated"
-                pf = f[img]["predicted"] == "generated"
-                sb = float(b[img]["score"])
-                sf = float(f[img]["score"])
-                if want_fn_to_tp and y and (not pb) and pf:
-                    cands.append((sf - sb, sf, sb, img, meta.get(img, {}).get("method", "")))
-                elif (not want_fn_to_tp) and (not y) and (not pb) and pf:
-                    cands.append((sf - sb, sf, sb, img, meta.get(img, {}).get("method", "")))
-            if cands:
-                cands.sort(key=lambda x: x[0], reverse=True)
-                diff, sf, sb, img, meth = cands[min(1, len(cands) - 1)]
-                tag = f"{ds}" + (f" · {meth}" if meth and meth != "real" else "")
-                out.append({
-                    "image": img,
-                    "line1": tag,
-                    "line2": f"Truth: {'FAKE' if want_fn_to_tp else 'REAL'} | Base: {sb:.2f}",
-                    "line3": f"Face-Mod: {sf:.2f} (+{diff:.2f})",
-                })
-        return out
-
+    # --- Visual 3: Baseline -> Face-Mod flip examples (Gemini Decision 2) ---
+    fn_to_tp_tiles = []
+    tn_to_fp_tiles = []
+    for ds in rep_ds:
+        if "gemini2_baseline" not in all_runs.get(ds, {}) or "gemini2_forensic" not in all_runs.get(ds, {}):
+            continue
+        gb = all_runs[ds]["gemini2_baseline"]
+        gf = all_runs[ds]["gemini2_forensic"]
+        meta = all_meta[ds]
+        wins = []
+        regs = []
+        for k in set(gb) & set(gf):
+            sb = float(gb[k]["score"])
+            sf = float(gf[k]["score"])
+            y = gb[k]["truth"] == "generated"
+            pb = gb[k]["predicted"] == "generated"
+            pf = gf[k]["predicted"] == "generated"
+            if y and (not pb) and pf:
+                wins.append((sf - sb, k, sb, sf))
+            elif (not y) and (not pb) and pf:
+                regs.append((sf - sb, k, sb, sf))
+        wins.sort(reverse=True)
+        regs.sort(reverse=True)
+        if wins:
+            _, k, sb, sf = wins[0]
+            meth = meta.get(k, {}).get("method", "")
+            fn_to_tp_tiles.append({
+                "image": resolve_img(meta, k, gf[k]["image"]),
+                "line1": f"{ds.upper()}" + (f" · {meth}" if meth else ""),
+                "line2": "Truth: FAKE (FN -> TP)",
+                "line3": f"Base {sb:.2f} -> FM {sf:.2f}",
+            })
+        if regs:
+            _, k, sb, sf = regs[0]
+            tn_to_fp_tiles.append({
+                "image": resolve_img(meta, k, gf[k]["image"]),
+                "line1": f"{ds.upper()} (real)",
+                "line2": "Truth: REAL (TN -> FP)",
+                "line3": f"Base {sb:.2f} -> FM {sf:.2f}",
+            })
     make_contact_sheet(
-        title="Baseline vs Face-Mod Flips — Recoveries (FN -> TP) & Regressions (TN -> FP)",
-        subtitle="Largest score jumps across datasets for Gemini Decision 1 (Direct) and GPT-6 Luna (Forensic).",
+        title="Gemini Decision 2: Baseline -> Face-Mod Flips Across All 6 Datasets",
+        subtitle="Top row: Fakes missed by Mode 1 Baseline and caught by Face-Mod Direct. Bottom row: Reals flipped to FP at default 0.5.",
         rows_spec=[
-            ("Gemini FN -> TP (Baseline missed fake, Face-Mod caught it)", (46, 204, 113), collect_flips("gemini_baseline", "gemini_forensic", True)),
-            ("Gemini TN -> FP (Baseline cleared real, Face-Mod over-flagged)", (243, 156, 18), collect_flips("gemini_baseline", "gemini_forensic", False)),
-            ("Luna FN -> TP (Baseline missed fake, Face-Mod caught it)", (39, 174, 96), collect_flips("luna_baseline", "luna_forensic", True)),
-            ("Luna TN -> FP (Baseline cleared real, Face-Mod over-flagged)", (230, 126, 34), collect_flips("luna_baseline", "luna_forensic", False)),
+            ("RECOVERED FAKES (FN -> TP, largest score gain)", (46, 204, 113), fn_to_tp_tiles),
+            ("NEW FALSE POSITIVES (TN -> FP, largest score jump)", (231, 76, 60), tn_to_fp_tiles),
         ],
         out_path=OUT / "grid_flips_baseline_vs_facemod.png",
-        cols=len(ds_order),
+        tile_size=185,
+        cols=6,
     )
 
-    # ---------------- Contact Sheet 3: Hardest False Negatives by Method ----------------
-    hard_rows: list[tuple[str, tuple[int, int, int], list[dict[str, Any]]]] = []
-    if "df40" in all_runs and "gemini_forensic" in all_runs["df40"]:
-        gf = all_runs["df40"]["gemini_forensic"]
-        lf = all_runs["df40"].get("luna_forensic", {})
+    # --- Visual 4: DF40 hardest FN per method (Gemini Decision 2) ---
+    if "df40" in all_runs and "gemini2_forensic" in all_runs["df40"]:
+        gf = all_runs["df40"]["gemini2_forensic"]
+        mf = all_runs["df40"].get("msft_forensic", {})
         meta = all_meta["df40"]
         by_meth: dict[str, list[tuple[float, str, float]]] = collections.defaultdict(list)
-        for img, r in gf.items():
+        for k, r in gf.items():
             if r["truth"] == "generated":
-                m = meta.get(img, {}).get("method", "unknown")
-                ls = float(lf[img]["score"]) if img in lf else -1.0
-                by_meth[m].append((float(r["score"]), img, ls))
-        # Sort methods by hardest (lowest mean score)
+                m = meta.get(k, {}).get("method", "unknown")
+                ms = float(mf[k]["score"]) if k in mf else -1.0
+                by_meth[m].append((float(r["score"]), k, ms))
         meth_order = sorted(by_meth.keys(), key=lambda m: statistics.mean(x[0] for x in by_meth[m]))
         tiles = []
         for m in meth_order[:18]:
             by_meth[m].sort(key=lambda x: x[0])
-            sf, img, ls = by_meth[m][0]
-            cat = meta.get(img, {}).get("category", "")
+            sf, k, ms = by_meth[m][0]
+            cat = meta.get(k, {}).get("category", "")
             tiles.append({
-                "image": img,
+                "image": resolve_img(meta, k, gf[k]["image"]),
                 "line1": f"DF40 · {m}",
                 "line2": f"Cat: {cat}",
-                "line3": f"Gem: {sf:.2f} | Luna: {ls:.2f}",
+                "line3": f"Gem2: {sf:.2f} | MSFT: {ms:.2f}",
             })
-        hard_rows = [
-            ("Hardest DF40 Methods (1–6, lowest mean Gemini score)", (231, 76, 60), tiles[0:6]),
-            ("Hardest DF40 Methods (7–12)", (230, 126, 34), tiles[6:12]),
-            ("Hardest DF40 Methods (13–18)", (241, 196, 15), tiles[12:18]),
-        ]
         make_contact_sheet(
-            title="Hardest False Negatives Across All 18 DF40 Forgery Methods",
-            subtitle="Lowest-scoring fake image from each DF40 method (ordered hardest-to-easiest by mean Gemini Face-Mod score).",
-            rows_spec=hard_rows,
+            title="Hardest False Negatives Across All 18 DF40 Forgery Methods (Gemini Decision 2)",
+            subtitle="Lowest-scoring fake image from each DF40 method (ordered hardest-to-easiest by mean Gemini Decision 2 Face-Mod score).",
+            rows_spec=[
+                ("Hardest DF40 Methods (1-6, lowest mean Gemini 2 score)", (231, 76, 60), tiles[0:6]),
+                ("Hardest DF40 Methods (7-12)", (230, 126, 34), tiles[6:12]),
+                ("Hardest DF40 Methods (13-18)", (241, 196, 15), tiles[12:18]),
+            ],
             out_path=OUT / "grid_hardest_fn_by_method.png",
             tile_size=180,
             cols=6,
@@ -633,7 +800,7 @@ def main() -> None:
 
     (OUT / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print("Wrote", OUT / "summary.json")
-    print("Datasets summarized:", list(summary["datasets"].keys()))
+    print("Macro means:", json.dumps(summary["macro_means"], indent=1))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,93 @@
+{
+  "run": "cloudflare_clef-baseline-full",
+  "dataset": "hemg",
+  "model": "cloudflare/clef",
+  "method": "baseline",
+  "states": null,
+  "prompt_set": null,
+  "scale": null,
+  "pilot": null,
+  "seed": 7,
+  "prompt": {
+    "caption": "Image under review:",
+    "instructions": "Was the image under review created or altered by an AI image generator, or is it authentic?",
+    "states": {
+      "generated": "Fully or partly produced by an AI image generator (diffusion model, GAN, Midjourney, DALL-E, Stable Diffusion, or similar), including images where a region was AI-inpainted or AI-edited.",
+      "authentic": "Not produced or altered by an AI image generator: a camera photograph or other human-made image, even if resized, cropped, compressed, or conventionally edited."
+    }
+  },
+  "n": 1000,
+  "errors": 0,
+  "argmax": {
+    "precision": 1.0,
+    "recall": 0.006,
+    "f1": 0.0119,
+    "accuracy": 0.503,
+    "fpr": 0.0,
+    "tp": 3,
+    "fp": 0,
+    "fn": 497,
+    "tn": 500,
+    "n": 1000
+  },
+  "auroc": 0.6805,
+  "at_0_5": {
+    "precision": 1.0,
+    "recall": 0.006,
+    "f1": 0.0119,
+    "accuracy": 0.503,
+    "fpr": 0.0,
+    "tp": 3,
+    "fp": 0,
+    "fn": 497,
+    "tn": 500,
+    "n": 1000,
+    "threshold": 0.5
+  },
+  "best_f1": {
+    "precision": 0.5312,
+    "recall": 0.936,
+    "f1": 0.6778,
+    "accuracy": 0.555,
+    "fpr": 0.826,
+    "tp": 468,
+    "fp": 413,
+    "fn": 32,
+    "tn": 87,
+    "n": 1000,
+    "threshold": 0.0376
+  },
+  "best_f1_fpr_le_0_10": {
+    "precision": 0.7598,
+    "recall": 0.31,
+    "f1": 0.4403,
+    "accuracy": 0.606,
+    "fpr": 0.098,
+    "tp": 155,
+    "fp": 49,
+    "fn": 345,
+    "tn": 451,
+    "n": 1000,
+    "threshold": 0.095
+  },
+  "choice_counts": {
+    "authentic": 997,
+    "generated": 3
+  },
+  "latency_ms_median": 263,
+  "cost_usd": 0.066671,
+  "input_tokens_mean": 304.0,
+  "luna_baseline_same_images": {
+    "precision": 0.6667,
+    "recall": 0.004,
+    "f1": 0.008,
+    "accuracy": 0.501,
+    "fpr": 0.002,
+    "tp": 2,
+    "fp": 1,
+    "fn": 498,
+    "tn": 499,
+    "n": 1000,
+    "auroc": 0.5666
+  }
+}

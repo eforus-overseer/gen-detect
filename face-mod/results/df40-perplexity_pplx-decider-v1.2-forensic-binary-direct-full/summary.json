@@ -1,0 +1,80 @@
+{
+  "run": "df40-perplexity_pplx-decider-v1.2-forensic-binary-direct-full",
+  "dataset": "df40",
+  "model": "perplexity/pplx-decider-v1.2",
+  "method": "forensic",
+  "states": "binary",
+  "prompt_set": "direct",
+  "scale": null,
+  "pilot": null,
+  "seed": 7,
+  "prompt": {
+    "caption": "Image under review:",
+    "instructions": "Is this a deepfake image, meaning at least one person's face was swapped, replaced, or altered by deepfake or AI face manipulation? Or is it a real, unaltered photograph of real people? Answer deepfake even if most of the picture looks like a normal photo.",
+    "states": {
+      "real": "A real, unaltered photograph: every face is the person's own face as captured by the camera.",
+      "deepfake": "A deepfake: at least one face was swapped, replaced, or altered by deepfake or AI face manipulation."
+    }
+  },
+  "n": 1000,
+  "errors": 0,
+  "argmax": {
+    "precision": 1.0,
+    "recall": 0.014,
+    "f1": 0.0276,
+    "accuracy": 0.507,
+    "fpr": 0.0,
+    "tp": 7,
+    "fp": 0,
+    "fn": 493,
+    "tn": 500,
+    "n": 1000
+  },
+  "auroc": 0.6874,
+  "at_0_5": {
+    "precision": 1.0,
+    "recall": 0.014,
+    "f1": 0.0276,
+    "accuracy": 0.507,
+    "fpr": 0.0,
+    "tp": 7,
+    "fp": 0,
+    "fn": 493,
+    "tn": 500,
+    "n": 1000,
+    "threshold": 0.5
+  },
+  "best_f1": {
+    "precision": 0.5756,
+    "recall": 0.914,
+    "f1": 0.7063,
+    "accuracy": 0.62,
+    "fpr": 0.674,
+    "tp": 457,
+    "fp": 337,
+    "fn": 43,
+    "tn": 163,
+    "n": 1000,
+    "threshold": 0.11220191725990941
+  },
+  "best_f1_fpr_le_0_10": {
+    "precision": 0.7175,
+    "recall": 0.254,
+    "f1": 0.3752,
+    "accuracy": 0.577,
+    "fpr": 0.1,
+    "tp": 127,
+    "fp": 50,
+    "fn": 373,
+    "tn": 450,
+    "n": 1000,
+    "threshold": 0.20814513219495312
+  },
+  "choice_counts": {
+    "real": 993,
+    "deepfake": 7
+  },
+  "latency_ms_median": 217,
+  "cost_usd": 0.005553,
+  "input_tokens_mean": 277.6
+}
