@@ -1,0 +1,80 @@
+{
+  "run": "thinothw-typesafe_jev-latest-forensic-binary-direct-full",
+  "dataset": "thinothw",
+  "model": "~typesafe/jev-latest",
+  "method": "forensic",
+  "states": "binary",
+  "prompt_set": "direct",
+  "scale": null,
+  "pilot": null,
+  "seed": 7,
+  "prompt": {
+    "caption": "Image under review:",
+    "instructions": "Is this a deepfake image, meaning at least one person's face was swapped, replaced, or altered by deepfake or AI face manipulation? Or is it a real, unaltered photograph of real people? Answer deepfake even if most of the picture looks like a normal photo.",
+    "states": {
+      "real": "A real, unaltered photograph: every face is the person's own face as captured by the camera.",
+      "deepfake": "A deepfake: at least one face was swapped, replaced, or altered by deepfake or AI face manipulation."
+    }
+  },
+  "n": 1000,
+  "errors": 0,
+  "argmax": {
+    "precision": 0.7426,
+    "recall": 0.3,
+    "f1": 0.4274,
+    "accuracy": 0.598,
+    "fpr": 0.104,
+    "tp": 150,
+    "fp": 52,
+    "fn": 350,
+    "tn": 448,
+    "n": 1000
+  },
+  "auroc": 0.7011,
+  "at_0_5": {
+    "precision": 0.7343,
+    "recall": 0.304,
+    "f1": 0.43,
+    "accuracy": 0.597,
+    "fpr": 0.11,
+    "tp": 152,
+    "fp": 55,
+    "fn": 348,
+    "tn": 445,
+    "n": 1000,
+    "threshold": 0.5
+  },
+  "best_f1": {
+    "precision": 0.5882,
+    "recall": 0.834,
+    "f1": 0.6898,
+    "accuracy": 0.625,
+    "fpr": 0.584,
+    "tp": 417,
+    "fp": 292,
+    "fn": 83,
+    "tn": 208,
+    "n": 1000,
+    "threshold": 0.22
+  },
+  "best_f1_fpr_le_0_10": {
+    "precision": 0.7449,
+    "recall": 0.292,
+    "f1": 0.4195,
+    "accuracy": 0.596,
+    "fpr": 0.1,
+    "tp": 146,
+    "fp": 50,
+    "fn": 354,
+    "tn": 450,
+    "n": 1000,
+    "threshold": 0.51
+  },
+  "choice_counts": {
+    "deepfake": 202,
+    "real": 798
+  },
+  "latency_ms_median": 131,
+  "cost_usd": 0.013667,
+  "input_tokens_mean": 650.8
+}

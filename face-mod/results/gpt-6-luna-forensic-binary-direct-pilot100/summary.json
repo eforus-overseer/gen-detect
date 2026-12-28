@@ -1,0 +1,91 @@
+{
+  "run": "gpt-6-luna-forensic-binary-direct-pilot100",
+  "model": "gpt-6-luna",
+  "method": "forensic",
+  "states": "binary",
+  "prompt_set": "direct",
+  "scale": null,
+  "pilot": 100,
+  "seed": 7,
+  "prompt": {
+    "caption": "Image under review:",
+    "instructions": "Is this a deepfake image, meaning at least one person's face was swapped, replaced, or altered by deepfake or AI face manipulation? Or is it a real, unaltered photograph of real people? Answer deepfake even if most of the picture looks like a normal photo.",
+    "states": {
+      "real": "A real, unaltered photograph: every face is the person's own face as captured by the camera.",
+      "deepfake": "A deepfake: at least one face was swapped, replaced, or altered by deepfake or AI face manipulation."
+    }
+  },
+  "n": 100,
+  "errors": 0,
+  "argmax": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "accuracy": 0.5,
+    "fpr": 0.0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 50,
+    "tn": 50,
+    "n": 100
+  },
+  "auroc": 0.6506,
+  "at_0_5": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "accuracy": 0.5,
+    "fpr": 0.0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 50,
+    "tn": 50,
+    "n": 100,
+    "threshold": 0.5
+  },
+  "best_f1": {
+    "precision": 0.5,
+    "recall": 1.0,
+    "f1": 0.6667,
+    "accuracy": 0.5,
+    "fpr": 1.0,
+    "tp": 50,
+    "fp": 50,
+    "fn": 0,
+    "tn": 0,
+    "n": 100,
+    "threshold": 0.0
+  },
+  "best_f1_fpr_le_0_10": {
+    "precision": 0.9412,
+    "recall": 0.32,
+    "f1": 0.4776,
+    "accuracy": 0.65,
+    "fpr": 0.02,
+    "tp": 16,
+    "fp": 1,
+    "fn": 34,
+    "tn": 49,
+    "n": 100,
+    "threshold": 0.01
+  },
+  "choice_counts": {
+    "real": 100
+  },
+  "latency_ms_median": 197,
+  "cost_usd": 0.00289,
+  "input_tokens_mean": 289.0,
+  "luna_baseline_same_images": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "accuracy": 0.5,
+    "fpr": 0.0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 50,
+    "tn": 50,
+    "n": 100,
+    "auroc": 0.613
+  }
+}

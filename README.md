@@ -176,6 +176,23 @@ F1 by dataset (best per row in bold; full precision/recall/confusion tables in [
 
 A threshold here means "generated" when P(generated) is at least that value. The default verdict calls an image generated only when P(generated) is above 0.5. Curve data: [`docs/charts/results-roc-luna.json`](docs/charts/results-roc-luna.json).
 
+### Dedicated Face-Modification Detector (`face-mod/`)
+
+Because Mode 1 asks whether an *entire image* is AI-generated, every model underperforms on face-swap deepfakes where most of the frame is a real photograph. The standalone [`face-mod/`](face-mod/README.md) harness (`face-mod/detect_face_mod.py`) replaces the whole-image prompt with dedicated binary face-modification prompts (`direct` and `forensic`) and multi-view crops (`two_view`), benchmarked across **6 face-manipulation datasets** (`n = 5,500` images):
+
+| Dataset | n | Gemini Base F1 | Gemini Face-Mod F1 (AUROC) | Jev Base → Face-Mod F1 | Luna Base → Ens. AUROC |
+|---|---:|---:|---:|---:|---:|
+| Face-swap deepfakes (Hemg) | 1,000 | 0.399 | **0.464** (0.729) | 0.069 → — | 0.567 → **0.727** |
+| ThinothW (DF40 + OpenFake) | 1,000 | 0.564 | **0.707** (0.772) | 0.329 → **0.427** | 0.725 → 0.696 |
+| FF++ Face Cropped (5 methods) | 1,000 | 0.419 | **0.631** (0.689) | 0.135 → **0.343** | 0.587 → **0.606** |
+| WildDeepfake | 1,000 | 0.347 | **0.594** (0.624) | 0.176 → **0.397** | 0.582 → **0.695*** |
+| DF40 (18 methods, 4 categories) | 1,000 | 0.533 | **0.689** (0.780) | 0.165 → **0.306** | 0.714 → 0.570 |
+| FFHQ-FaceFusion (1024 px) | 500 | 0.680 | **0.711** (0.763) | 0.201 → **0.261** | 0.614 → **0.707** |
+
+**WildDeepfake Luna `forensic` AUROC is 0.695 (ensemble 0.678).*
+
+Gemini Decision 1 (`direct` binary prompt) improves argmax F1 on **6/6 datasets** (`+0.031` to `+0.247`), and TypeSafe Jev improves on **5/5 tested datasets** (`+0.060` to `+0.221`). Per-method analysis on DF40 and FF++ shows strong detection on identity swaps and face synthesis (`CollabDiff` 0.968, `StyleGAN2` 0.939, `e4s` 0.934, `FaceSwap` 0.928 AUROC), while single-frame lip-sync/reenactment (`wav2lip` 0.410, `sadtalker` 0.539, `NeuralTextures` 0.511) remains the main blind spot. Full methodology, verbatim prompts, TP/FP/FN/TN contact sheets, flip analysis, sharpness controls, and threshold transfer are in [`face-mod/README.md`](face-mod/README.md) and [`face-mod/ERROR_ANALYSIS.md`](face-mod/ERROR_ANALYSIS.md).
+
 **Which generator made it? (Mode 2)** Attribution is much harder than detection: no model goes above 0.43 macro-F1. The production question offers 15 generator families, but each dataset contains only 4 to 10, so we score three ways:
 - **open:** all 15 offered.
 - **open, re-picked:** the same answers, re-picked among the dataset's classes only, with no new API calls.

@@ -1,0 +1,92 @@
+{
+  "run": "typesafe_jev-latest-forensic-binary-direct-pilot100",
+  "model": "~typesafe/jev-latest",
+  "method": "forensic",
+  "states": "binary",
+  "prompt_set": "direct",
+  "scale": null,
+  "pilot": 100,
+  "seed": 7,
+  "prompt": {
+    "caption": "Image under review:",
+    "instructions": "Is this a deepfake image, meaning at least one person's face was swapped, replaced, or altered by deepfake or AI face manipulation? Or is it a real, unaltered photograph of real people? Answer deepfake even if most of the picture looks like a normal photo.",
+    "states": {
+      "real": "A real, unaltered photograph: every face is the person's own face as captured by the camera.",
+      "deepfake": "A deepfake: at least one face was swapped, replaced, or altered by deepfake or AI face manipulation."
+    }
+  },
+  "n": 100,
+  "errors": 0,
+  "argmax": {
+    "precision": 1.0,
+    "recall": 0.08,
+    "f1": 0.1481,
+    "accuracy": 0.54,
+    "fpr": 0.0,
+    "tp": 4,
+    "fp": 0,
+    "fn": 46,
+    "tn": 50,
+    "n": 100
+  },
+  "auroc": 0.707,
+  "at_0_5": {
+    "precision": 1.0,
+    "recall": 0.08,
+    "f1": 0.1481,
+    "accuracy": 0.54,
+    "fpr": 0.0,
+    "tp": 4,
+    "fp": 0,
+    "fn": 46,
+    "tn": 50,
+    "n": 100,
+    "threshold": 0.5
+  },
+  "best_f1": {
+    "precision": 0.5444,
+    "recall": 0.98,
+    "f1": 0.7,
+    "accuracy": 0.58,
+    "fpr": 0.82,
+    "tp": 49,
+    "fp": 41,
+    "fn": 1,
+    "tn": 9,
+    "n": 100,
+    "threshold": 0.1
+  },
+  "best_f1_fpr_le_0_10": {
+    "precision": 0.8333,
+    "recall": 0.4,
+    "f1": 0.5405,
+    "accuracy": 0.66,
+    "fpr": 0.08,
+    "tp": 20,
+    "fp": 4,
+    "fn": 30,
+    "tn": 46,
+    "n": 100,
+    "threshold": 0.34
+  },
+  "choice_counts": {
+    "real": 96,
+    "deepfake": 4
+  },
+  "latency_ms_median": 133,
+  "cost_usd": 0.001367,
+  "input_tokens_mean": 651.1,
+  "luna_baseline_same_images": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "accuracy": 0.5,
+    "fpr": 0.0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 50,
+    "tn": 50,
+    "n": 100,
+    "auroc": 0.613
+  }
+}

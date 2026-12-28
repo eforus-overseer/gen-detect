@@ -1,0 +1,80 @@
+{
+  "run": "ffpp-gpt-6-luna-forensic-binary-full",
+  "dataset": "ffpp",
+  "model": "gpt-6-luna",
+  "method": "forensic",
+  "states": "binary",
+  "prompt_set": "forensic",
+  "scale": null,
+  "pilot": null,
+  "seed": 7,
+  "prompt": {
+    "caption": "Image under review:",
+    "instructions": "Look only at the faces in the image under review. Has any face been modified: swapped with another person's face, replaced or re-enacted by a deepfake model, or generated or heavily retouched by AI? Or is every face an unmodified camera capture? The rest of the photo (background, body, clothes, other people) may be a completely real photograph even when a face was modified, so do not judge the image as a whole and do not look for a fully AI-generated scene. Check each face for: a visible seam, halo, or blur where the face meets the hair, ears, jawline, or neck; skin texture, sharpness, noise, or colour on the face that does not match the neck, ears, or hands; lighting or shadows on the face that disagree with the rest of the scene; warped or asymmetric eyes, teeth, glasses, or face outline; a face that looks pasted on, airbrushed, or oddly smooth. The images are small and JPEG-compressed, so ordinary blur, low resolution, compression, makeup, unusual lighting, or an odd expression alone do not mean a face was modified.",
+    "states": {
+      "authentic_face": "Every face is an unmodified camera capture of a real person, even if blurry, compressed, low resolution, made up, or oddly lit.",
+      "face_modified": "At least one face was swapped, replaced, re-enacted, generated, or heavily altered by a deepfake or AI face model, even if the rest of the photo is real."
+    }
+  },
+  "n": 1000,
+  "errors": 0,
+  "argmax": {
+    "precision": 0.8182,
+    "recall": 0.018,
+    "f1": 0.0352,
+    "accuracy": 0.507,
+    "fpr": 0.004,
+    "tp": 9,
+    "fp": 2,
+    "fn": 491,
+    "tn": 498,
+    "n": 1000
+  },
+  "auroc": 0.5966,
+  "at_0_5": {
+    "precision": 0.8182,
+    "recall": 0.018,
+    "f1": 0.0352,
+    "accuracy": 0.507,
+    "fpr": 0.004,
+    "tp": 9,
+    "fp": 2,
+    "fn": 491,
+    "tn": 498,
+    "n": 1000,
+    "threshold": 0.5
+  },
+  "best_f1": {
+    "precision": 0.5,
+    "recall": 1.0,
+    "f1": 0.6667,
+    "accuracy": 0.5,
+    "fpr": 1.0,
+    "tp": 500,
+    "fp": 500,
+    "fn": 0,
+    "tn": 0,
+    "n": 1000,
+    "threshold": 0.0
+  },
+  "best_f1_fpr_le_0_10": {
+    "precision": 0.6791,
+    "recall": 0.182,
+    "f1": 0.2871,
+    "accuracy": 0.548,
+    "fpr": 0.086,
+    "tp": 91,
+    "fp": 43,
+    "fn": 409,
+    "tn": 457,
+    "n": 1000,
+    "threshold": 0.12
+  },
+  "choice_counts": {
+    "authentic_face": 989,
+    "face_modified": 11
+  },
+  "latency_ms_median": 192,
+  "cost_usd": 0.0488,
+  "input_tokens_mean": 488.0
+}

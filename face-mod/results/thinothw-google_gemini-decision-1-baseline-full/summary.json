@@ -1,0 +1,80 @@
+{
+  "run": "thinothw-google_gemini-decision-1-baseline-full",
+  "dataset": "thinothw",
+  "model": "google/gemini-decision-1",
+  "method": "baseline",
+  "states": null,
+  "prompt_set": null,
+  "scale": null,
+  "pilot": null,
+  "seed": 7,
+  "prompt": {
+    "caption": "Image under review:",
+    "instructions": "Was the image under review created or altered by an AI image generator, or is it authentic?",
+    "states": {
+      "generated": "Fully or partly produced by an AI image generator (diffusion model, GAN, Midjourney, DALL-E, Stable Diffusion, or similar), including images where a region was AI-inpainted or AI-edited.",
+      "authentic": "Not produced or altered by an AI image generator: a camera photograph or other human-made image, even if resized, cropped, compressed, or conventionally edited."
+    }
+  },
+  "n": 1000,
+  "errors": 0,
+  "argmax": {
+    "precision": 0.6789,
+    "recall": 0.482,
+    "f1": 0.5637,
+    "accuracy": 0.627,
+    "fpr": 0.228,
+    "tp": 241,
+    "fp": 114,
+    "fn": 259,
+    "tn": 386,
+    "n": 1000
+  },
+  "auroc": 0.6947,
+  "at_0_5": {
+    "precision": 0.6789,
+    "recall": 0.482,
+    "f1": 0.5637,
+    "accuracy": 0.627,
+    "fpr": 0.228,
+    "tp": 241,
+    "fp": 114,
+    "fn": 259,
+    "tn": 386,
+    "n": 1000,
+    "threshold": 0.5
+  },
+  "best_f1": {
+    "precision": 0.5585,
+    "recall": 0.936,
+    "f1": 0.6996,
+    "accuracy": 0.598,
+    "fpr": 0.74,
+    "tp": 468,
+    "fp": 370,
+    "fn": 32,
+    "tn": 130,
+    "n": 1000,
+    "threshold": 0.160393910493568
+  },
+  "best_f1_fpr_le_0_10": {
+    "precision": 0.7283,
+    "recall": 0.268,
+    "f1": 0.3918,
+    "accuracy": 0.584,
+    "fpr": 0.1,
+    "tp": 134,
+    "fp": 50,
+    "fn": 366,
+    "tn": 450,
+    "n": 1000,
+    "threshold": 0.7080292485321305
+  },
+  "choice_counts": {
+    "authentic": 645,
+    "generated": 355
+  },
+  "latency_ms_median": 699,
+  "cost_usd": 0.127,
+  "input_tokens_mean": 1270.0
+}

@@ -1,0 +1,92 @@
+{
+  "run": "google_gemini-decision-1-baseline-full",
+  "model": "google/gemini-decision-1",
+  "method": "baseline",
+  "states": null,
+  "prompt_set": null,
+  "scale": null,
+  "pilot": null,
+  "seed": 7,
+  "prompt": {
+    "caption": "Image under review:",
+    "instructions": "Was the image under review created or altered by an AI image generator, or is it authentic?",
+    "states": {
+      "generated": "Fully or partly produced by an AI image generator (diffusion model, GAN, Midjourney, DALL-E, Stable Diffusion, or similar), including images where a region was AI-inpainted or AI-edited.",
+      "authentic": "Not produced or altered by an AI image generator: a camera photograph or other human-made image, even if resized, cropped, compressed, or conventionally edited."
+    }
+  },
+  "n": 1000,
+  "errors": 0,
+  "argmax": {
+    "precision": 0.9618,
+    "recall": 0.252,
+    "f1": 0.3994,
+    "accuracy": 0.621,
+    "fpr": 0.01,
+    "tp": 126,
+    "fp": 5,
+    "fn": 374,
+    "tn": 495,
+    "n": 1000
+  },
+  "auroc": 0.772,
+  "at_0_5": {
+    "precision": 0.9618,
+    "recall": 0.252,
+    "f1": 0.3994,
+    "accuracy": 0.621,
+    "fpr": 0.01,
+    "tp": 126,
+    "fp": 5,
+    "fn": 374,
+    "tn": 495,
+    "n": 1000,
+    "threshold": 0.5
+  },
+  "best_f1": {
+    "precision": 0.7109,
+    "recall": 0.728,
+    "f1": 0.7194,
+    "accuracy": 0.716,
+    "fpr": 0.296,
+    "tp": 364,
+    "fp": 148,
+    "fn": 136,
+    "tn": 352,
+    "n": 1000,
+    "threshold": 0.20844409956159668
+  },
+  "best_f1_fpr_le_0_10": {
+    "precision": 0.8387,
+    "recall": 0.52,
+    "f1": 0.642,
+    "accuracy": 0.71,
+    "fpr": 0.1,
+    "tp": 260,
+    "fp": 50,
+    "fn": 240,
+    "tn": 450,
+    "n": 1000,
+    "threshold": 0.3119690530268682
+  },
+  "choice_counts": {
+    "authentic": 869,
+    "generated": 131
+  },
+  "latency_ms_median": 788,
+  "cost_usd": 0.127,
+  "input_tokens_mean": 1270.0,
+  "luna_baseline_same_images": {
+    "precision": 0.6667,
+    "recall": 0.004,
+    "f1": 0.008,
+    "accuracy": 0.501,
+    "fpr": 0.002,
+    "tp": 2,
+    "fp": 1,
+    "fn": 498,
+    "tn": 499,
+    "n": 1000,
+    "auroc": 0.5666
+  }
+}

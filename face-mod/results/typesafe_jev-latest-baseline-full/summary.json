@@ -1,0 +1,92 @@
+{
+  "run": "typesafe_jev-latest-baseline-full",
+  "model": "~typesafe/jev-latest",
+  "method": "baseline",
+  "states": null,
+  "prompt_set": null,
+  "scale": null,
+  "pilot": null,
+  "seed": 7,
+  "prompt": {
+    "caption": "Image under review:",
+    "instructions": "Was the image under review created or altered by an AI image generator, or is it authentic?",
+    "states": {
+      "generated": "Fully or partly produced by an AI image generator (diffusion model, GAN, Midjourney, DALL-E, Stable Diffusion, or similar), including images where a region was AI-inpainted or AI-edited.",
+      "authentic": "Not produced or altered by an AI image generator: a camera photograph or other human-made image, even if resized, cropped, compressed, or conventionally edited."
+    }
+  },
+  "n": 1000,
+  "errors": 0,
+  "argmax": {
+    "precision": 0.7826,
+    "recall": 0.036,
+    "f1": 0.0688,
+    "accuracy": 0.513,
+    "fpr": 0.01,
+    "tp": 18,
+    "fp": 5,
+    "fn": 482,
+    "tn": 495,
+    "n": 1000
+  },
+  "auroc": 0.6323,
+  "at_0_5": {
+    "precision": 0.7917,
+    "recall": 0.038,
+    "f1": 0.0725,
+    "accuracy": 0.514,
+    "fpr": 0.01,
+    "tp": 19,
+    "fp": 5,
+    "fn": 481,
+    "tn": 495,
+    "n": 1000,
+    "threshold": 0.5
+  },
+  "best_f1": {
+    "precision": 0.5072,
+    "recall": 0.986,
+    "f1": 0.6698,
+    "accuracy": 0.514,
+    "fpr": 0.958,
+    "tp": 493,
+    "fp": 479,
+    "fn": 7,
+    "tn": 21,
+    "n": 1000,
+    "threshold": 0.04
+  },
+  "best_f1_fpr_le_0_10": {
+    "precision": 0.7193,
+    "recall": 0.246,
+    "f1": 0.3666,
+    "accuracy": 0.575,
+    "fpr": 0.096,
+    "tp": 123,
+    "fp": 48,
+    "fn": 377,
+    "tn": 452,
+    "n": 1000,
+    "threshold": 0.23
+  },
+  "choice_counts": {
+    "authentic": 977,
+    "generated": 23
+  },
+  "latency_ms_median": 220,
+  "cost_usd": 0.01354,
+  "input_tokens_mean": 644.8,
+  "luna_baseline_same_images": {
+    "precision": 0.6667,
+    "recall": 0.004,
+    "f1": 0.008,
+    "accuracy": 0.501,
+    "fpr": 0.002,
+    "tp": 2,
+    "fp": 1,
+    "fn": 498,
+    "tn": 499,
+    "n": 1000,
+    "auroc": 0.5666
+  }
+}

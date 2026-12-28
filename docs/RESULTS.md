@@ -177,6 +177,8 @@ At the default 0.5 verdict GPT-6 Luna looks weak on F1, but its saved per-image 
 
 A threshold here means "generated" when P(generated) is at least that value. The default verdict calls an image generated only when P(generated) is above 0.5. Curve data: [`charts/results-roc-luna.json`](charts/results-roc-luna.json).
 
+**Follow-up: dedicated face-modification detector (`face-mod/`).** Because localized face swaps fail under Mode 1's whole-image prompt, [`face-mod/detect_face_mod.py`](../face-mod/detect_face_mod.py) evaluates dedicated binary face-modification prompts and two-view crops across 6 benchmarks (Hemg, ThinothW, FaceForensics++ Face Cropped, WildDeepfake, DF40 18-method, and FFHQ-FaceFusion; `n = 5,500` total). Gemini Decision 1 (`direct` binary prompt) raises argmax F1 on all 6 datasets (e.g. Hemg `0.399 → 0.464`, ThinothW `0.564 → 0.707`, DF40 `0.533 → 0.689`, FFHQ `0.680 → 0.711`), and GPT-6 Luna's `forensic + two_view` ensemble raises Hemg AUROC from `0.567` to `0.727`. See [`face-mod/README.md`](../face-mod/README.md) and [`face-mod/ERROR_ANALYSIS.md`](../face-mod/ERROR_ANALYSIS.md) for full tables, per-method breakdowns, and TP/FP/FN/TN contact sheets.
+
 Mode 2 (which generator) now has its own section below, covering all six models on every dataset with
 generator labels. An earlier 6-class spot check (Jev, n=24) is superseded by it.
 

@@ -31,3 +31,7 @@ __pycache__/
 
 # playwright mcp scratch
 .playwright-mcp/
+
+# face-mod per-image run logs (summaries & error-analysis charts are committed)
+face-mod/results/*/results.jsonl
+face-mod/results/spend_ledger.jsonl
