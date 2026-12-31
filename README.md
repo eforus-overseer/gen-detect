@@ -1,46 +1,37 @@
-# gen-detect
+# GenDetect: Same Image. Different Verdicts.
 
-AI-generated image detection with **decision models**, benchmarked head-to-head. A fast Rust detector and
-web UI that sends the same images to decision models through OpenRouter's Decisions API: TypeSafe
-**Jev** (plus **Jev Box** for localization), **Perplexity Decider**, **Cloudflare Clef**, **Google Gemini Decision 1**,
-**Liquid D1 Ultra** and **Microsoft Decision 1.1**. Results are scored with precision, recall and F1 across
-seven datasets. The web UI dropdown offers all six, plus Google's newest **Gemini Decision 2** (released
-2026-12-15, in the UI but not benchmarked yet).
+[![GenDetect compares AI image detectors on the same inputs. In one demo example, Jev says generated and Decider says authentic. Illustration.](docs/showcase/img/gen-detect-readme.png)](https://eforus-overseer.github.io/gen-detect/)
 
-> **Project page:** [eforus-overseer.github.io/gen-detect](https://eforus-overseer.github.io/gen-detect/) with the benchmark results, ROC curves, UI showcase and the [50-sample gallery](https://eforus-overseer.github.io/gen-detect/#demo).  
-> **Interactive demo:** run [`cargo run --release -- serve`](#use) locally, then click any of the 50 samples or drop your own image and classify it with any model ([demo setup on the project page](https://eforus-overseer.github.io/gen-detect/#local-demo)).
+**GenDetect is a Rust CLI, local web app, and benchmark for AI-generated image detection.** Run the same image through different models, inspect their scores, and see where they disagree.
 
+[Explore the demo gallery](https://eforus-overseer.github.io/gen-detect/#demo) · [Run locally](#setup) · [Read the full results](docs/RESULTS.md)
 
-## What's a decision model?
+| Task | What GenDetect shows |
+|---|---|
+| **Whole-image detection** | Six decision models compared across seven datasets, with a separate partial run for GPT-6 Luna. |
+| **Generator attribution** | Scores across 15 candidate families. A top guess is not proof of origin. |
+| **Face modification** | A separate [benchmark](face-mod/README.md) for edits that may affect just one part of an otherwise real image. |
 
-A decision model is a transformer LLM that is fine-tuned or post-trained to make decisions rather than
-chat. It's the same kind of network as a chat model; for example, Clef is a fine-tune of Qwen3.8-27B. What
-differs is the contract. A chat LLM generates free text autoregressively, sampling one token at a time, and
-you parse a label out of its reply. A decision model reads a **`state`** (here: a caption plus the image)
-and a set of **typed questions**, then returns **typed, probabilistic answers**:
+### What the benchmark makes clear
 
-- `choice` gives a probability for every option, e.g. generated 66% / authentic 34%
-- `noul` gives P(yes) for a yes/no question
-- `score` gives a distribution over the levels of a rubric
-- `box` (Jev only) gives region coordinates plus a confidence
+In the whole-image detection benchmark, **Gemini Decision 1 scored 0.979 F1 on stock photos**. On the Hemg face-swap set, **Jev led with 0.441 F1**. These are different datasets and different winning models, both tested with the whole-image setup. For edits to part of an image, see the separate [face-modification benchmark](face-mod/README.md).
 
-Your code thresholds those numbers; there's no prose to parse. That makes decision models a natural fit
-for classification tasks like this one, and the per-option probabilities are what make the
-precision/recall trade-offs below measurable.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/decision-vs-chat-dark.png">
-  <img alt="Flowchart comparing a chat LLM (prompt, transformer, sample one token and repeat, free text, parse the reply) with a decision model (state plus typed questions, fine-tuned transformer, score the allowed answers, typed probabilistic answers, threshold the numbers)" src="docs/diagrams/decision-vs-chat-light.png">
-</picture>
-
-<sub>Interactive version with hover notes: [`docs/diagrams/decision-vs-chat.html`](docs/diagrams/decision-vs-chat.html). Terminology from the
-models' OpenRouter descriptions.</sub>
-
----
+**Try it:** after [setup](#setup), run `cargo run --release -- serve` and choose a sample or upload your own. The app runs locally; images that need model inference are sent to the selected API provider.
 
 ## Web UI
 
-Drop, pick or paste an image (PNG, JPEG, WebP or AVIF), choose one of the 7 models and a mode, and get an instant verdict with probability bars. For Jev you also get an artifact-region overlay.
+### Same image. Different verdicts.
+
+TypeSafe Jev flags this example as generated and highlights a region. Perplexity Decider calls it authentic. This is one comparison, not a verdict you should rely on by itself.
+
+| TypeSafe Jev → generated (with box) | Perplexity Decider → authentic (no box) |
+|:---:|:---:|
+| ![Jev verdict — generated](docs/showcase/img/ui-model-jev.png) | ![Perplexity verdict — authentic](docs/showcase/img/ui-model-pplx.png) |
+
+<details>
+<summary>UI walkthrough, supported models, and provenance examples</summary>
+
+Drop, pick or paste an image (PNG, JPEG, WebP or AVIF), choose a model and a mode, and get an instant verdict with probability bars. For Jev you also get an artifact-region overlay.
 
 **Sample gallery: 50 AI-generated samples.** Under the drop area, `serve` shows a scrollable gallery of 50 AI-generated benchmark images that you can test with any model in the dropdown: 20 from Defactify (SD 2.1, SDXL, SD 3, DALL-E 3, Midjourney), 11 from Tiny-GenImage, 13 from Community Forensics and 6 from AI art (OmAlve). Filter chips narrow the gallery by dataset. Clicking a thumbnail loads that image and classifies it with the selected model and mode, like a dropped file, and a note under the gallery shows its dataset, generator and ground truth. The images are in [`static/samples/`](static/samples/) with [`samples.json`](static/samples/samples.json) (id, dataset, stratum, generator, truth), embedded in the binary and served at `GET /api/samples` and `GET /samples/<file>`. They are resized copies (at most 720 px, JPEG quality 82) of images from the Hugging Face datasets, which keep their own licenses (Tiny-GenImage and Community Forensics are CC BY-NC-SA 4.0); see [`static/samples/ATTRIBUTION.md`](static/samples/ATTRIBUTION.md).
 
@@ -49,19 +40,13 @@ Drop, pick or paste an image (PNG, JPEG, WebP or AVIF), choose one of the 7 mode
 | TypeSafe Jev (default) | `~typesafe/jev-latest` | ✅ |
 | Perplexity Decider | `perplexity/pplx-decider-v1.2` | — |
 | Cloudflare Clef | `cloudflare/clef` | — |
-| Gemini Decision 2 (new, not benchmarked yet) | `google/gemini-decision-2` | — |
+| Gemini Decision 2 (not in the seven-dataset whole-image table) | `google/gemini-decision-2` | — |
 | Gemini Decision 1 | `google/gemini-decision-1` | — |
 | Liquid D1 Ultra | `liquid/d1-ultra` | — |
 | Microsoft Decision 1.1 | `microsoft/microsoft-decision-1.1` | — |
 | OpenAI GPT-6 Luna (direct, only when `OPENAI_API_KEY` is set) | `gpt-6-luna` on OpenAI directly | — |
 
 ![Live UI classification — a chocolate-lab image flagged generated, red box on the most telling region](docs/showcase/img/ui-live-classification.png)
-
-**Same image, two models — the precision/recall tradeoff in one shot.** Switch between models on the same image (results are cached per model/mode, so you only pay once). Here Jev flags the image **generated** with a red artifact box; Perplexity calls it **authentic**. That's the pattern across the benchmarks: Jev favours recall, Perplexity favours precision.
-
-| TypeSafe Jev → generated (with box) | Perplexity Decider → authentic (no box) |
-|:---:|:---:|
-| ![Jev verdict — generated](docs/showcase/img/ui-model-jev.png) | ![Perplexity verdict — authentic](docs/showcase/img/ui-model-pplx.png) |
 
 **Any model, either mode.** Here Gemini Decision 1 runs Mode 2 on a generated portrait. Flux leads at 37%, then Midjourney at 23%. The footer shows the dated snapshot that answered, the latency, the cost per call ($0.000157), and the size actually sent: the wide image was resized to 1568×466.
 
@@ -129,13 +114,11 @@ This step is **UI only**. Evals and the benchmark numbers below stay pixel-only.
 | real-vs-ai-art | 5 / 972 (0.5%) | — | 4 / 5 (one "real" file says `Software: stability.ai`) |
 | Tiny-GenImage | 0 / 1,301 | — | — |
 
----
+</details>
 
 ## Benchmark results
 
-Across **7 datasets**, all six models scored on identical images. Metrics are precision, recall and F1 for the positive class `generated`.
-
-![Precision, recall and F1 by dataset](docs/charts/prf1-by-dataset-light.png)
+Across **seven datasets**, the six core models were scored on identical images. GPT-6 Luna was run on four of those datasets. Precision, recall, and F1 measure the positive class, `generated`.
 
 ![Operating points by dataset](docs/charts/operating-points-light.png)
 
@@ -154,6 +137,11 @@ F1 by dataset (best per row in bold; full precision/recall/confusion tables in [
 <!-- END mode1-f1 -->
 
 **Gemini Decision 1** has the best F1 on 5 of 7 sets with high recall *and* high precision. **Jev** keeps the lead on face swaps and CIFAKE, where every model is weak. **Perplexity, Clef and Liquid** are high-precision / low-recall, best when a false alarm is costly. **Microsoft** sits in the middle. **OpenAI GPT-6 Luna** (`gpt-6-luna`, run directly on OpenAI's Decisions API, see [Setup](#setup)) is scored on the four Hugging Face sets only; N/A marks the three Kaggle sets, which were not run. It is a high-precision / low-recall model: precision 0.989 on GenImage + CommunityForensics and 0.996 on Defactify, but recall 0.524 and 0.603 there. On AI art it reaches F1 0.848, close to the best models, and on face swaps it flags almost nothing (recall 0.004).
+
+<details>
+<summary>Benchmark charts and GPT-6 Luna threshold analysis</summary>
+
+![Precision, recall and F1 by dataset](docs/charts/prf1-by-dataset-light.png)
 
 **GPT-6 Luna ROC curves and thresholds.** At the default 0.5 verdict GPT-6 Luna looks weak on F1, but its saved per-image probabilities separate generated from real images well on three of the four sets; it is just conservative. The chart draws the full GPT-6 Luna ROC curve for each Hugging Face set (diamond = its default 0.5 verdict, ring = the threshold with the best F1). The other six models appear only as dots at their default 0.5 operating points, because only their confusion-matrix totals were saved, not per-image probabilities.
 
@@ -176,6 +164,8 @@ F1 by dataset (best per row in bold; full precision/recall/confusion tables in [
 
 A threshold here means "generated" when P(generated) is at least that value. The default verdict calls an image generated only when P(generated) is above 0.5. Curve data: [`docs/charts/results-roc-luna.json`](docs/charts/results-roc-luna.json).
 
+</details>
+
 ### Dedicated Face-Modification Detector (`face-mod/`)
 
 Because Mode 1 asks whether an *entire image* is AI-generated, every model underperforms on face-swap deepfakes where most of the frame is a real photograph. The standalone [`face-mod/`](face-mod/README.md) harness (`face-mod/detect_face_mod.py`) replaces the whole-image prompt with dedicated binary face-modification prompts (`direct` and `forensic`) and multi-view crops (`two_view`), benchmarked across **6 face-manipulation datasets** (`n = 5,500` balanced images, 0 API errors) and **all 7 active decision models**:
@@ -190,7 +180,7 @@ Because Mode 1 asks whether an *entire image* is AI-generated, every model under
 | **TypeSafe Jev 1.14** | 0.566 | 0.701 | 0.651 | 0.609 | 0.688 | 0.670 | **0.647** (+0.017) | **0.379** (+0.013) |
 | **Perplexity Decider v1.2** | 0.606 | 0.640 | 0.635 | 0.582 | 0.687 | 0.679 | **0.638** (+0.013) | **0.347** (+0.021) |
 
-**Cells show Face-Mod AUROC (Δ vs Mode 1 baseline in macro columns). GPT-6 Luna uses the 50/50 rank-average ensemble of `forensic` + `two_view`; all other models use the single-image Direct binary Face-Mod prompt.*
+*Cells show Face-Mod AUROC; deltas in the macro columns are relative to Mode 1. GPT-6 Luna uses a 50/50 rank-average ensemble of `forensic` and `two_view`. The other models use the single-image Direct binary Face-Mod prompt.*
 
 Every model improves macro AUROC and F1@FPR≤10% over Mode 1 baseline: **Gemini Decision 2** leads overall (`0.714` macro AUROC, `0.511` F1@10%, improving argmax F1 on **6/6 datasets**), **Microsoft Decision 1.1** (`~$0.017/1k`) leads on compressed multi-method benchmarks (**DF40 `0.724`**, **FF++ `0.686`**), **Liquid D1 Ultra** (`~$0.011/1k`) excels on ThinothW/WildDeepfake/FFHQ, and **Cloudflare Clef** (`0.659`) and **Perplexity Decider v1.2** (`0.619`) lead on DF40 single-frame face-reenactment. Full matrices, visual heatmap, TP/FP/FN/TN contact sheets, DF40 18-method and FF++ 5-method tables, sharpness controls, and threshold transfer are in [`face-mod/README.md`](face-mod/README.md) and [`face-mod/ERROR_ANALYSIS.md`](face-mod/ERROR_ANALYSIS.md).
 
@@ -232,15 +222,46 @@ Details, the research context, per-class P/R/F1 and confusion matrices are in [d
 
 ## Annotated examples
 
+<details>
+<summary>Show more annotated images</summary>
+
+
 Gemini and ChatGPT images correctly flagged **generated**, with a red box marking the most telling region.
 
-| ![](docs/showcase/img/disinfo-ballot-cnn.jpg) | ![](docs/showcase/img/disinfo-climate-cnn.jpg) |
+| ![Synthetic ballot story](docs/showcase/img/disinfo-ballot-cnn.jpg) | ![Synthetic climate story](docs/showcase/img/disinfo-climate-cnn.jpg) |
 |:---:|:---:|
 | Fake CNN: ballot fraud claim — detected **generated 98%** | Fake CNN: climate task force — detected **generated 96%** |
 
-| ![](docs/showcase/img/disinfo-political-cartoon.jpg) | ![](docs/showcase/img/disinfo-fake-portrait.jpg) |
+| ![AI-generated political cartoon](docs/showcase/img/disinfo-political-cartoon.jpg) | ![AI-generated executive portrait](docs/showcase/img/disinfo-fake-portrait.jpg) |
 |:---:|:---:|
 | AI-generated political propaganda — detected **generated 100%** | AI-generated fake executive portrait — detected **generated 96%**, artifact box on wrist |
+
+</details>
+
+## What's a decision model?
+
+A decision model is a transformer LLM that is fine-tuned or post-trained to make decisions rather than
+chat. It's the same kind of network as a chat model; for example, Clef is a fine-tune of Qwen3.8-27B. What
+differs is the contract. A chat LLM generates free text autoregressively, sampling one token at a time, and
+you parse a label out of its reply. A decision model reads a **`state`** (here: a caption plus the image)
+and a set of **typed questions**, then returns **typed, probabilistic answers**:
+
+- `choice` gives a probability for every option, e.g. generated 66% / authentic 34%
+- `noul` gives P(yes) for a yes/no question
+- `score` gives a distribution over the levels of a rubric
+- `box` (Jev only) gives region coordinates plus a confidence
+
+Your code thresholds those numbers; there's no prose to parse. That makes decision models a natural fit
+for classification tasks like this one, and the per-option probabilities are what make the
+precision/recall trade-offs below measurable.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/decision-vs-chat-dark.png">
+  <img alt="Flowchart comparing a chat LLM (prompt, transformer, sample one token and repeat, free text, parse the reply) with a decision model (state plus typed questions, fine-tuned transformer, score the allowed answers, typed probabilistic answers, threshold the numbers)" src="docs/diagrams/decision-vs-chat-light.png">
+</picture>
+
+<sub>Interactive version with hover notes: [`docs/diagrams/decision-vs-chat.html`](docs/diagrams/decision-vs-chat.html). Terminology from the
+models' OpenRouter descriptions.</sub>
 
 ---
 
@@ -259,8 +280,11 @@ For Jev, each request sends the choice question **and** a Jev Box question in a 
 
 ## Setup
 
+Install [Rust](https://www.rust-lang.org/tools/install) and clone the repository. The browser interface and CLI use the same build.
+
 ```bash
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh   # if Rust isn't installed
+git clone https://github.com/eforus-overseer/gen-detect.git
+cd gen-detect
 brew install dav1d              # AVIF decoder (Linux: apt install libdav1d-dev)
 cp .env.example .env            # add OPENROUTER_API_KEY
 cargo build --release           # without AVIF support: cargo build --release --no-default-features
@@ -291,7 +315,7 @@ cargo run --release -- eval --dataset defactify --mode 2 --model openai/gpt-6-lu
 # Offline: how often file metadata names the generator on a fetched dataset (no API calls)
 cargo run --release -- inspect-meta --dataset openfake
 
-# Serve with a custom dropdown (default: Jev plus the six models in the table above)
+# Serve with a custom model selection
 cargo run --release -- serve --compare-model "perplexity/pplx-decider-v1.2,google/gemini-decision-2"
 ```
 
@@ -348,10 +372,6 @@ python3 scripts/kaggle_compare.py --n 4000                         # Jev vs mode
 - `data/`, `runs/`, `.env` are gitignored. Check each dataset's license before reusing its images.
 - `serve` binds to `127.0.0.1` only.
 
+## License
 
-<!-- codex-pixel-art -->
-<!-- ## Project visual
-
-![Pixel-art cover for gen-detect](assets/project-cover.png)
-
-<sub>Pixel-art adaptation of [OpenMoji DNA](https://github.com/hfg-gmuend/openmoji/blob/master/color/618x618/1F9EC.png) by OpenMoji contributors, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Source: OpenMoji.</sub>-->–
+[MIT](LICENSE) for the project code. Sample images retain their [source licenses](static/samples/ATTRIBUTION.md).

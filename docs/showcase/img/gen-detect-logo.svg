@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+<title id="title">GenDetect split-frame G</title>
+<rect width="64" height="64" rx="14" fill="#284C36"/>
+<path d="M15 26V15H32 M15 37V49H33 M31 49H44V35H32 M43 15H49V25" fill="none" stroke="#F1EFE8" stroke-width="4.2" stroke-linecap="square" stroke-linejoin="miter"/>
+</svg>
