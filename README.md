@@ -28,9 +28,6 @@ TypeSafe Jev flags this example as generated and highlights a region. Perplexity
 |:---:|:---:|
 | ![Jev verdict — generated](docs/showcase/img/ui-model-jev.png) | ![Perplexity verdict — authentic](docs/showcase/img/ui-model-pplx.png) |
 
-<details>
-<summary>UI walkthrough, supported models, and provenance examples</summary>
-
 Drop, pick or paste an image (PNG, JPEG, WebP or AVIF), choose a model and a mode, and get an instant verdict with probability bars. For Jev you also get an artifact-region overlay.
 
 **Sample gallery: 50 AI-generated samples.** Under the drop area, `serve` shows a scrollable gallery of 50 AI-generated benchmark images that you can test with any model in the dropdown: 20 from Defactify (SD 2.1, SDXL, SD 3, DALL-E 3, Midjourney), 11 from Tiny-GenImage, 13 from Community Forensics and 6 from AI art (OmAlve). Filter chips narrow the gallery by dataset. Clicking a thumbnail loads that image and classifies it with the selected model and mode, like a dropped file, and a note under the gallery shows its dataset, generator and ground truth. The images are in [`static/samples/`](static/samples/) with [`samples.json`](static/samples/samples.json) (id, dataset, stratum, generator, truth), embedded in the binary and served at `GET /api/samples` and `GET /samples/<file>`. They are resized copies (at most 720 px, JPEG quality 82) of images from the Hugging Face datasets, which keep their own licenses (Tiny-GenImage and Community Forensics are CC BY-NC-SA 4.0); see [`static/samples/ATTRIBUTION.md`](static/samples/ATTRIBUTION.md).
@@ -114,8 +111,6 @@ This step is **UI only**. Evals and the benchmark numbers below stay pixel-only.
 | real-vs-ai-art | 5 / 972 (0.5%) | — | 4 / 5 (one "real" file says `Software: stability.ai`) |
 | Tiny-GenImage | 0 / 1,301 | — | — |
 
-</details>
-
 ## Benchmark results
 
 Across **seven datasets**, the six core models were scored on identical images. GPT-6 Luna was run on four of those datasets. Precision, recall, and F1 measure the positive class, `generated`.
@@ -137,9 +132,6 @@ F1 by dataset (best per row in bold; full precision/recall/confusion tables in [
 <!-- END mode1-f1 -->
 
 **Gemini Decision 1** has the best F1 on 5 of 7 sets with high recall *and* high precision. **Jev** keeps the lead on face swaps and CIFAKE, where every model is weak. **Perplexity, Clef and Liquid** are high-precision / low-recall, best when a false alarm is costly. **Microsoft** sits in the middle. **OpenAI GPT-6 Luna** (`gpt-6-luna`, run directly on OpenAI's Decisions API, see [Setup](#setup)) is scored on the four Hugging Face sets only; N/A marks the three Kaggle sets, which were not run. It is a high-precision / low-recall model: precision 0.989 on GenImage + CommunityForensics and 0.996 on Defactify, but recall 0.524 and 0.603 there. On AI art it reaches F1 0.848, close to the best models, and on face swaps it flags almost nothing (recall 0.004).
-
-<details>
-<summary>Benchmark charts and GPT-6 Luna threshold analysis</summary>
 
 ![Precision, recall and F1 by dataset](docs/charts/prf1-by-dataset-light.png)
 
@@ -163,8 +155,6 @@ F1 by dataset (best per row in bold; full precision/recall/confusion tables in [
 - **Face swaps** (AUROC 0.567): close to chance at every threshold; the best non-trivial F1 is 0.405 at 0.01.
 
 A threshold here means "generated" when P(generated) is at least that value. The default verdict calls an image generated only when P(generated) is above 0.5. Curve data: [`docs/charts/results-roc-luna.json`](docs/charts/results-roc-luna.json).
-
-</details>
 
 ### Dedicated Face-Modification Detector (`face-mod/`)
 
@@ -222,10 +212,6 @@ Details, the research context, per-class P/R/F1 and confusion matrices are in [d
 
 ## Annotated examples
 
-<details>
-<summary>Show more annotated images</summary>
-
-
 Gemini and ChatGPT images correctly flagged **generated**, with a red box marking the most telling region.
 
 | ![Synthetic ballot story](docs/showcase/img/disinfo-ballot-cnn.jpg) | ![Synthetic climate story](docs/showcase/img/disinfo-climate-cnn.jpg) |
@@ -235,8 +221,6 @@ Gemini and ChatGPT images correctly flagged **generated**, with a red box markin
 | ![AI-generated political cartoon](docs/showcase/img/disinfo-political-cartoon.jpg) | ![AI-generated executive portrait](docs/showcase/img/disinfo-fake-portrait.jpg) |
 |:---:|:---:|
 | AI-generated political propaganda — detected **generated 100%** | AI-generated fake executive portrait — detected **generated 96%**, artifact box on wrist |
-
-</details>
 
 ## What's a decision model?
 
